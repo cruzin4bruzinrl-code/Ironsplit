@@ -1,0 +1,61 @@
+name: Android-app
+
+# Bygger IronSplit som Android-app (APK) vid varje ändring på main
+# och lägger den under Releases → "android" så att den kan laddas ner från telefonen.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Installera beroenden
+        run: npm ci
+
+      - name: Kopiera webbappen till Android-projektet
+        run: npm run sync
+
+      - name: Bygg APK
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk ../IronSplit.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IronSplit-apk
+          path: IronSplit.apk
+
+      - name: Publicera på fast länk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android --yes --cleanup-tag || true
+          gh release create android IronSplit.apk \
+            --title "IronSplit för Android (version 1.${{ github.run_number }})" \
+            --notes "Ladda ner IronSplit.apk på telefonen och öppna filen för att installera eller uppdatera. Byggd från ${GITHUB_SHA::7}." \
+            --latest

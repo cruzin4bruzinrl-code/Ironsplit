@@ -1727,7 +1727,33 @@ function localCode(code){
   const k=codeKey(code);
   return [...(S.pantry||[]),...(S.recent||[])].find(x=>x.code&&codeKey(x.code)===k)||null;
 }
+/* I Android-appen: Googles egen skanner (ML Kit) – samma teknik som Lifesum. I webbläsaren: kameran nedan. */
+const IS_APP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+function appScanner(){const C=window.Capacitor;return C&&((C.Plugins&&C.Plugins.BarcodeScanner)||(C.registerPlugin&&C.registerPlugin('BarcodeScanner')))}
 async function startScan(cb){
+  if(!IS_APP)return startScanWeb(cb);
+  const BS=appScanner();if(!BS)return startScanWeb(cb);
+  scanCb=cb;
+  try{
+    let ok=(await BS.isGoogleBarcodeScannerModuleAvailable()).available;
+    if(!ok){
+      toast('Laddar ner Googles skanner – första gången tar det en stund');
+      await BS.installGoogleBarcodeScannerModule();
+      for(let i=0;i<60&&!ok;i++){await new Promise(r=>setTimeout(r,1000));ok=(await BS.isGoogleBarcodeScannerModuleAvailable()).available}
+      if(!ok)throw new Error('module');
+    }
+    const {barcodes}=await BS.scan({formats:['EAN_13','EAN_8','UPC_A','UPC_E'],autoZoom:true});
+    const b=(barcodes||[])[0],c=String(b&&(b.rawValue||b.displayValue)||'').replace(/\D/g,'');
+    if(!c)return;
+    if(!codeOk(c)){toast('Koden lästes fel – försök igen');return}
+    const el=document.getElementById('scan');el.classList.add('show','ok');document.getElementById('scan-msg').textContent='Hämtar innehållet…';
+    gotCode(c);
+  }catch(e){
+    if(/cancel/i.test(String(e&&e.message||e)))return; // användaren stängde skannern
+    startScanWeb(cb); // reserv: kameran i appen
+  }
+}
+async function startScanWeb(cb){
   scanCb=cb;scanLast='';scanTorch=false;scanTick=0;detector=null;zxReader=null;const sess=++scanSess;
   const el=document.getElementById('scan'),msg=document.getElementById('scan-msg'),v=document.getElementById('scan-v');
   document.getElementById('scan-code').value='';document.getElementById('scan-torch').hidden=true;document.getElementById('scan-zoom').hidden=true;
@@ -3380,7 +3406,7 @@ function obRender(){
 }
 
 /* ═════════ PWA & START ═════════ */
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(tab==='settings')render()});
 async function installApp(){if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;render()}

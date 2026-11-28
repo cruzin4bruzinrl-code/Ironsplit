@@ -1,0 +1,8 @@
+{
+  "appId": "se.ironsplit.app",
+  "appName": "IronSplit",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0E1024"
+  }
+}
