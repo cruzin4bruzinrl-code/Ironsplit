@@ -289,26 +289,12 @@ table.tbl{width:100%;border-collapse:collapse;margin-top:.5rem;font-variant-nume
 .scan{position:fixed;inset:0;z-index:95;background:#000;display:none;flex-direction:column}
 .scan.show{display:flex}
 .scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-/* Flytande skanningsanimation: en vätskeyta som böljar upp och ner i rutan */
-.scan-box{--lq:#5ee7ff;position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);width:80%;max-width:360px;height:11rem;border-radius:1.4rem;overflow:hidden;box-shadow:0 0 0 2000px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
-.scan-box .cn{position:absolute;inset:0;border-radius:inherit;border:3px solid rgba(255,255,255,.9);animation:cnp 2.4s ease-in-out infinite}
-.liq{position:absolute;inset:0;animation:sweep 2.6s cubic-bezier(.45,0,.55,1) infinite alternate}
-.liq b{position:absolute;left:0;right:0;top:0;height:1.6rem;background:linear-gradient(var(--lq) 35%,color-mix(in srgb,var(--lq) 22%,transparent));opacity:.85;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 C20 2 40 2 60 12 S100 22 120 12 V24 H0Z'/%3E%3C/svg%3E") repeat-x 0 0/9rem 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 C20 2 40 2 60 12 S100 22 120 12 V24 H0Z'/%3E%3C/svg%3E") repeat-x 0 0/9rem 100%;animation:flow 1.8s linear infinite;filter:drop-shadow(0 0 8px var(--lq));transition:background .3s}
-.liq b+b{top:.25rem;opacity:.35;-webkit-mask-size:6.5rem 100%;mask-size:6.5rem 100%;animation-duration:2.6s;animation-direction:reverse}
-.liq::after{content:'';position:absolute;left:0;right:0;top:calc(1.6rem - 1px);height:200%;background:linear-gradient(color-mix(in srgb,var(--lq) 19%,transparent),transparent 35%);transition:background .3s}
-.ok-mark{position:absolute;left:50%;top:50%;width:3.6rem;height:3.6rem;margin:-1.8rem 0 0 -1.8rem;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;opacity:0}
-@keyframes sweep{from{transform:translateY(78%)}to{transform:translateY(-12%)}}
-@keyframes flow{to{-webkit-mask-position:9rem 0;mask-position:9rem 0}}
-@keyframes cnp{50%{border-color:rgba(94,231,255,.9);box-shadow:inset 0 0 18px rgba(94,231,255,.35)}}
-@keyframes fillup{to{transform:translateY(-45%)}}
+.scan-box{--c:#fff;position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);width:78%;max-width:340px;height:10rem;border-radius:.9rem;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
+.scan-box::before{content:'';position:absolute;inset:-3px;border-radius:inherit;background:linear-gradient(var(--c),var(--c)) 0 0/30px 4px, linear-gradient(var(--c),var(--c)) 0 0/4px 30px, linear-gradient(var(--c),var(--c)) 100% 0/30px 4px, linear-gradient(var(--c),var(--c)) 100% 0/4px 30px, linear-gradient(var(--c),var(--c)) 0 100%/30px 4px, linear-gradient(var(--c),var(--c)) 0 100%/4px 30px, linear-gradient(var(--c),var(--c)) 100% 100%/30px 4px, linear-gradient(var(--c),var(--c)) 100% 100%/4px 30px;background-repeat:no-repeat}
+.ok-mark{position:absolute;left:50%;top:50%;width:3.4rem;height:3.4rem;margin:-1.7rem 0 0 -1.7rem;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;opacity:0}
+.scan.ok .scan-box{--c:#3ddc84;box-shadow:0 0 0 2000px rgba(0,0,0,.45),inset 0 0 0 2px #3ddc84}
+.scan.ok .ok-mark{animation:tick .3s ease-out forwards}
 @keyframes tick{to{stroke-dashoffset:0;opacity:1}}
-.scan.seen .scan-box{--lq:#b9f6ff}
-.scan.seen .liq{animation-duration:.9s}
-.scan.ok .scan-box{--lq:#3ddc84;transform:translate(-50%,-50%) scale(1.04)}
-.scan.ok .liq{animation:fillup .5s cubic-bezier(.3,.7,.3,1) forwards}
-.scan.ok .scan-box .cn{animation:none;border-color:#3ddc84}
-.scan.ok .ok-mark{animation:tick .35s .25s ease-out forwards}
-@media (prefers-reduced-motion:reduce){.liq,.liq b,.scan-box .cn{animation:none}.liq{transform:translateY(45%)}}
 .scan-ui{position:absolute;left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));display:grid;gap:.5rem}
 .scan-msg{text-align:center;color:#fff;background:rgba(0,0,0,.6);padding:.8rem;border-radius:.9rem;font-size:1.05rem}
 .scan-tools{display:flex;justify-content:center;align-items:center;gap:.5rem;flex-wrap:wrap}
@@ -725,6 +711,50 @@ html[data-size=xstor] .big b{font-size:2.6rem}
 .pg-days span b{font-size:.95rem;line-height:1;color:var(--ink2)}
 .pg-days span.s b{color:var(--up)}.pg-days span.c b{color:var(--cardio)}
 .pg-leg{display:flex;gap:.8rem;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin:-.4rem 0 .8rem}
+
+.lbl-btn{margin-top:.8rem;cursor:pointer}
+.lbl-btn[aria-disabled=true]{opacity:.6}
+.co-btn.sec{background:var(--surface)!important;color:var(--ink)!important;border:2px solid var(--line2);margin-top:.45rem}
+/* Animerade figurer */
+.fig-w{margin:1rem 0 0;border-radius:1.1rem;background:var(--surface);border:1.5px solid var(--line);overflow:hidden}
+.fig-stage{position:relative;cursor:pointer;background:linear-gradient(180deg,var(--surface2),var(--surface))}
+.fig{display:block;width:100%;height:auto;aspect-ratio:200/180;max-height:36vh;margin:0 auto}
+.fig .fb{stroke:var(--ink2);fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .ftor,.fig .fh{fill:var(--ink2)}
+.fig .far{opacity:.42}
+.fig .fm{stroke:var(--accent);fill:var(--accent);stroke-linecap:round}
+.fig .fq{fill:var(--line2);stroke:var(--line2);stroke-linecap:round}
+.fig .fe{stroke:var(--line2);stroke-linecap:round;fill:none}
+.fig .fc{stroke:var(--muted);fill:none}
+.fig .fpl{fill:none;stroke:var(--muted);stroke-width:2}
+.fig .fw{fill:var(--cardio)}.fig .fwi{fill:var(--surface)}.fig .fwl{fill:none;stroke:var(--cardio);stroke-width:3}
+.fig .fr{stroke:var(--cardio);stroke-linecap:round}
+.fig .fst{fill:none;stroke:var(--line2);stroke-width:2}.fig .fwb{fill:var(--line2)}.fig .fwk{fill:var(--cardio)}
+.fig .ffl{stroke:var(--line2);stroke-width:2}
+.fig-pz{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:.5rem .8rem;border-radius:.7rem;background:var(--bg);border:1.5px solid var(--line2);font-weight:700;font-size:.95rem;white-space:nowrap}
+.fig-stage.paused .fig-pz{display:block}
+.fig-cap{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem .9rem;border-top:1.5px solid var(--line)}
+.fig-ph{display:flex;align-items:center;gap:.55rem;font-size:1.15rem}
+.fig-ph i{width:.8rem;height:.8rem;border-radius:50%;background:var(--line2);flex:none;transition:background .2s}
+.fig-ph[data-st="1"] i,.fig-ph[data-st="2"] i{background:var(--accent)}
+.fig-ph[data-st="3"] i{background:var(--cardio)}
+.fig-sl{min-height:2.8rem;padding:0 .9rem;border-radius:.8rem;border:1.5px solid var(--line2);background:var(--surface2);font-weight:700;font-size:.95rem}
+.fig-sl[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.fig-tempo{display:flex;flex-wrap:wrap;gap:.3rem .9rem;padding:0 .9rem .75rem;font-size:.9rem;color:var(--muted)}
+.fig-legend{display:inline-flex;align-items:center;gap:.35rem}.fig-legend i{width:.8rem;height:.8rem;border-radius:50%;background:var(--accent)}
+.co-card .fig-w{margin:0 0 .8rem}
+.co-alt{display:flex;align-items:center;justify-content:space-between;gap:.8rem;width:100%;margin-top:1rem;padding:.9rem 1rem;border-radius:1rem;border:2px dashed var(--line2);background:var(--surface);text-align:left;font-size:1.05rem;font-weight:700}
+.co-alt small{display:block;font-weight:400;color:var(--muted);font-size:.95rem}
+.co-alt b{flex:none;padding:.55rem 1rem;border-radius:.8rem;background:var(--accent);color:var(--on)}
+.alts{display:grid;gap:.6rem;margin-top:1rem}
+.alt{display:flex;align-items:center;gap:.8rem;width:100%;padding:.5rem .8rem .5rem .5rem;border-radius:1rem;border:1.5px solid var(--line);background:var(--surface);text-align:left}
+.alt:active{transform:scale(.99)}
+.alt .fig-sm{width:5.2rem;height:auto;flex:none;border-radius:.7rem;background:var(--surface2);aspect-ratio:200/180}
+.alt-t{flex:1;min-width:0}.alt-t b{display:block;font-size:1.05rem;line-height:1.25}
+.alt-t small{display:block;color:var(--muted);font-size:.9rem}.alt-t .alt-m{color:var(--ink2)}
+.alt-go{font-size:1.6rem;color:var(--muted);flex:none}
+.alt-back{margin-top:1rem;border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.fig-ph i{transition:none}}
 </style>
 </head>
 <body>
@@ -738,7 +768,7 @@ html[data-size=xstor] .big b{font-size:2.6rem}
 <div class="coach-ov" id="coach" role="dialog" aria-modal="true" aria-label="Tränarläge"></div>
 <div class="sheet-bg" id="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="sheet-bg" id="dlg-bg" onclick="if(event.target===this)closeDlg()"><div class="sheet" id="dlg" role="dialog" aria-modal="true"></div></div>
-<div class="scan" id="scan" onclick="tapFocus(event)"><video id="scan-v" playsinline muted autoplay></video><span class="scan-ring" id="scan-ring"></span><div class="scan-box" aria-hidden="true"><div class="liq"><b></b><b></b></div><span class="cn"></span><svg class="ok-mark" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+<div class="scan" id="scan" onclick="tapFocus(event)"><video id="scan-v" playsinline muted autoplay></video><span class="scan-ring" id="scan-ring"></span><div class="scan-box" aria-hidden="true"><svg class="ok-mark" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
   <div class="scan-ui"><div class="scan-msg"><span id="scan-msg">Startar kameran…</span><small class="scan-info">Tryck på bilden för att fokusera<br><span id="scan-info"></span></small></div>
   <div class="scan-tools"><div class="scan-zoom" id="scan-zoom" hidden></div><button class="scan-lamp" id="scan-torch" hidden aria-pressed="false" onclick="setTorch(!scanTorch)">Släck lampan</button></div>
   <div class="scan-row"><input id="scan-code" type="number" inputmode="numeric" placeholder="Eller skriv streckkoden" aria-label="Streckkod"><button onclick="manualCode()">Sök</button></div>
@@ -953,6 +983,473 @@ Object.assign(INFO,{
  'Cable Glute Kickback':{set:'Fotledsband i nedre kabelläget. Håll i maskinen, lätt framåtlutad.',how:['Sparka benet rakt bakåt.','Kläm sätet 1 sek.','För tillbaka långsamt.'],miss:'Svankar med ryggen.',mus:'Säte'},
  'Leg Press Calf Raise':{set:'Sitt i benpressen med fotbollarna på plattans nederkant.',how:['Raka ben, lås inte knäna.','Pressa plattan med tårna så långt det går.','Sänk långsamt och känn stretch i vaden.'],miss:'Böjer knäna eller studsar.',mus:'Vader'},
 });
+
+/* ═════════ FLER ÖVNINGAR – fria vikter och kroppsvikt, så att det alltid finns ett alternativ ═════════ */
+EXLIB.push(
+ LX('Push-Up','Armhävningar','brost',3,'8–15',90,'Kroppsvikt'),
+ LX('Barbell Bench Press','Bänkpress med skivstång','brost',3,'6–10',150,'Skivstång'),
+ LX('Incline Dumbbell Press','Lutande hantelpress','brost',3,'8–12',120,'Hantlar'),
+ LX('Dumbbell Fly','Flyes med hantlar','brost',3,'10–15',75,'Hantlar'),
+ LX('Assisted Pull-Up','Chins med stöd i maskin','rygg',3,'6–10',120,'Maskin'),
+ LX('Pull-Up','Chins','rygg',3,'4–8',150,'Kroppsvikt'),
+ LX('One-Arm Dumbbell Row','Enarmsrodd med hantel','rygg',3,'8–12',90,'Hantel'),
+ LX('Barbell Row','Skivstångsrodd','rygg',3,'6–10',120,'Skivstång'),
+ LX('Dumbbell Shoulder Press','Axelpress med hantlar','axlar',3,'8–12',120,'Hantlar'),
+ LX('Bent-Over Reverse Fly','Omvända flyes med hantlar','axlar',3,'12–15',60,'Hantlar'),
+ LX('Barbell Shrug','Axelryckningar med skivstång','traps',3,'10–15',75,'Skivstång'),
+ LX('EZ-Bar Curl','Curl med EZ-stång','biceps',3,'8–12',75,'Skivstång'),
+ LX('Incline Dumbbell Curl','Lutande hantelcurl','biceps',3,'10–12',60,'Hantlar'),
+ LX('Overhead Dumbbell Extension','Tricepsextension med hantel över huvudet','triceps',3,'10–12',75,'Hantel'),
+ LX('Bench Dip','Dips mot bänk','triceps',3,'8–15',75,'Kroppsvikt'),
+ LX('Dumbbell Skull Crusher','Liggande tricepsextension med hantlar','triceps',3,'10–12',75,'Hantlar'),
+ LX('Plank','Plankan','mage',3,'30–60',60,'Kroppsvikt','s'),
+ LX('Crunch','Crunch på golvet','mage',3,'12–20',60,'Kroppsvikt'),
+ LX('Barbell Squat','Knäböj med skivstång','framlar',3,'6–10',180,'Skivstång'),
+ LX('Bulgarian Split Squat','Bulgarisk utfallsböj','framlar',3,'8–12',90,'Hantlar'),
+ LX('Dumbbell Lunge','Utfallssteg med hantlar','framlar',3,'8–12',90,'Hantlar'),
+ LX('Barbell Romanian Deadlift','Rumänsk marklyft med skivstång','baklar',3,'8–10',120,'Skivstång'),
+ LX('Cable Pull-Through','Pull-through i kabel','baklar',3,'12–15',75,'Kabel'),
+ LX('Barbell Hip Thrust','Höftlyft med skivstång','sate',3,'8–12',120,'Skivstång'),
+ LX('Glute Bridge','Höftlyft på golvet','sate',3,'12–20',60,'Kroppsvikt'),
+ LX('Dumbbell Calf Raise','Tåhävningar med hantel','vader',3,'12–20',60,'Hantel'),
+ LX('Smith Machine Calf Raise','Tåhävningar i smithmaskin','vader',4,'10–15',75,'Maskin'),
+ LX('Superman','Superman på golvet','landrygg',3,'10–15',60,'Kroppsvikt'),
+);
+EXLIB.forEach(x=>{EXI[x.n]=x});
+
+Object.assign(INFO,{
+ 'Push-Up':{set:'Händerna i golvet lite bredare än axlarna. Kroppen rak från huvud till hälar. För lätt variant: knäna i golvet.',how:['Spänn magen och sätet.','Sänk bröstet mot golvet med armbågarna snett bakåt.','Pressa upp till raka armar.'],miss:'Höften hänger ner eller sticker upp.',mus:'Bröst, triceps, främre axlar'},
+ 'Barbell Bench Press':{set:'Ligg med ögonen under stången. Grepp lite bredare än axlarna. Fötterna i golvet.',how:['Skulderbladen bak och ner.','Sänk stången kontrollerat till mitten av bröstet.','Pressa upp till nästan raka armar.'],miss:'Studsar stången mot bröstet eller lyfter rumpan.',mus:'Bröst, främre axlar, triceps'},
+ 'Incline Dumbbell Press':{set:'Bänken på ungefär 30°. En hantel i varje hand vid axlarna.',how:['Skulderbladen bak och ner.','Pressa hantlarna rakt upp.','Sänk långsamt tills du känner stretch i övre bröstet.'],miss:'För brant bänk, då tar axlarna över.',mus:'Övre bröst, främre axlar, triceps'},
+ 'Dumbbell Fly':{set:'Ligg på en plan bänk med hantlarna ovanför bröstet, handflatorna mot varandra.',how:['Lätt böjda armbågar som är låsta i den vinkeln.','Sänk ut åt sidorna i en båge tills du känner stretch.','För ihop i samma båge.'],miss:'Böjer och sträcker armarna så att det blir en press.',mus:'Bröst'},
+ 'Assisted Pull-Up':{set:'Ställ in stödet – mer vikt gör det lättare. Knäna på dynan, grepp lite bredare än axlarna.',how:['Börja med raka armar.','Dra upp bröstet mot stången genom att föra armbågarna ner.','Sänk långsamt till raka armar.'],miss:'Gungar eller gör halva rörelsen.',mus:'Latissimus, biceps, mitten av ryggen'},
+ 'Pull-Up':{set:'Ta tag i stången med axelbrett grepp. Kliv upp från en pall om du inte når.',how:['Häng med raka armar och spänd mage.','Dra upp tills hakan är över stången.','Sänk långsamt hela vägen ner.'],miss:'Sparkar med benen för att komma upp.',mus:'Latissimus, biceps'},
+ 'One-Arm Dumbbell Row':{set:'Ena handen mot en bänk, rak rygg. Hanteln i andra handen.',how:['Dra hanteln mot höften med armbågen nära kroppen.','Kläm skulderbladet 1 sek.','Sänk långsamt till rak arm.'],miss:'Vrider upp överkroppen för att lyfta.',mus:'Latissimus, mitten av ryggen, biceps'},
+ 'Barbell Row':{set:'Fäll fram från höften till ungefär 45°. Rak rygg, lätt böjda knän.',how:['Dra stången mot naveln.','Kläm ihop skulderbladen.','Sänk kontrollerat till raka armar.'],miss:'Rundar ryggen eller reser sig upp under lyftet.',mus:'Mitten av ryggen, latissimus, biceps'},
+ 'Dumbbell Shoulder Press':{set:'Sitt på en bänk med rakt ryggstöd. Hantlarna i axelhöjd.',how:['Ryggen mot dynan, magen spänd.','Pressa rakt upp till nästan raka armar.','Sänk till axelhöjd.'],miss:'Svankar kraftigt.',mus:'Främre och mellersta axlar, triceps'},
+ 'Bent-Over Reverse Fly':{set:'Fäll fram från höften med rak rygg. Lätta hantlar som hänger rakt ner.',how:['Lätt böjda armbågar.','Lyft armarna ut åt sidorna till axelhöjd.','Sänk långsamt.'],miss:'Rycker med kroppen eller tar för tungt.',mus:'Bakre axlar, övre rygg'},
+ 'Barbell Shrug':{set:'Stå rakt med stången framför låren, axelbrett grepp.',how:['Dra axlarna rakt upp mot öronen.','Håll 1 sek.','Sänk långsamt.'],miss:'Rullar axlarna eller böjer armarna.',mus:'Trapezius'},
+ 'EZ-Bar Curl':{set:'Stå rakt med EZ-stången framför låren, handflatorna framåt.',how:['Armbågarna stilla vid sidorna.','Curla upp till axelhöjd.','Sänk långsamt till raka armar.'],miss:'Gungar med ryggen.',mus:'Biceps'},
+ 'Incline Dumbbell Curl':{set:'Bänken på ungefär 45°. Låt armarna hänga rakt ner.',how:['Håll överarmarna stilla.','Curla upp hantlarna.','Sänk långsamt hela vägen ner för full stretch.'],miss:'Armbågarna åker fram.',mus:'Biceps'},
+ 'Overhead Dumbbell Extension':{set:'Sitt med rak rygg. Håll en hantel med båda händerna rakt ovanför huvudet.',how:['Överarmarna stilla bredvid huvudet.','Sänk hanteln bakom huvudet.','Sträck armarna upp igen.'],miss:'Armbågarna glider isär.',mus:'Triceps'},
+ 'Bench Dip':{set:'Händerna på kanten av en bänk bakom dig, benen fram. Böj knäna för en lättare variant.',how:['Sänk kroppen genom att böja armbågarna rakt bakåt.','Stanna när överarmarna är vågräta.','Pressa upp till raka armar.'],miss:'Går för djupt så att axlarna gör ont.',mus:'Triceps, bröst'},
+ 'Dumbbell Skull Crusher':{set:'Ligg på en bänk med hantlarna rakt ovanför axlarna.',how:['Håll överarmarna stilla.','Böj armbågarna och sänk hantlarna mot pannan.','Sträck armarna upp igen.'],miss:'Överarmarna åker fram och tillbaka.',mus:'Triceps'},
+ 'Plank':{set:'Underarmarna i golvet, armbågarna under axlarna. Tårna i golvet.',how:['Lyft kroppen så att den är rak från huvud till hälar.','Spänn magen och sätet.','Andas lugnt och håll tiden.'],miss:'Höften hänger eller sticker upp.',mus:'Mage, bål'},
+ 'Crunch':{set:'Ligg på rygg med böjda knän och fötterna i golvet.',how:['Andas ut och rulla upp skuldrorna från golvet.','Håll 1 sek.','Rulla ner långsamt.'],miss:'Drar i nacken med händerna.',mus:'Raka magmuskeln'},
+ 'Barbell Squat':{set:'Stången på övre ryggen, inte på nacken. Fötterna axelbrett.',how:['Bröstet upp, magen spänd.','Sätt dig ner mellan hälarna tills låren är vågräta.','Pressa upp genom hela foten.'],miss:'Hälarna lyfter eller knäna faller inåt.',mus:'Framsida lår, säte'},
+ 'Bulgarian Split Squat':{set:'Bakre foten på en bänk, främre foten ett stort steg fram. En hantel i varje hand.',how:['Sänk bakre knät rakt ner mot golvet.','Främre knät följer tårna.','Pressa upp genom främre hälen. Byt ben.'],miss:'Främre hälen lyfter.',mus:'Framsida lår, säte'},
+ 'Dumbbell Lunge':{set:'Stå rakt med en hantel i varje hand.',how:['Ta ett stort kliv framåt.','Sänk bakre knät mot golvet.','Pressa tillbaka till start. Byt ben.'],miss:'Främre knät faller inåt.',mus:'Framsida lår, säte'},
+ 'Barbell Romanian Deadlift':{set:'Stå med stången framför låren, axelbrett grepp.',how:['Skjut höften bakåt med lätt böjda knän.','Låt stången glida längs benen till strax under knäna.','Res dig genom att pressa höften fram.'],miss:'Rundar ryggen.',mus:'Baksida lår, säte, ländrygg'},
+ 'Cable Pull-Through':{set:'Rep i nedre läget. Stå med ryggen mot maskinen och repet mellan benen.',how:['Fäll fram från höften med rak rygg.','Pressa höften fram tills du står rakt.','Kläm sätet i toppen.'],miss:'Drar med armarna istället för höften.',mus:'Säte, baksida lår'},
+ 'Barbell Hip Thrust':{set:'Övre ryggen mot en bänk, stången över höften (gärna med en dyna).',how:['Fötterna axelbrett, hakan in.','Pressa upp höften tills kroppen är rak från knä till axel.','Kläm sätet 1 sek och sänk.'],miss:'Svankar i toppen.',mus:'Säte, baksida lår'},
+ 'Glute Bridge':{set:'Ligg på rygg med böjda knän och fötterna nära rumpan.',how:['Pressa upp höften genom hälarna.','Kläm sätet 1 sek i toppen.','Sänk långsamt.'],miss:'Svankar istället för att lyfta med sätet.',mus:'Säte, baksida lår'},
+ 'Dumbbell Calf Raise':{set:'Stå med fotbollarna på en kant eller ett steg. Hantel i ena handen, håll i något med den andra.',how:['Sänk hälarna så långt det går.','Pressa upp på tå.','Håll 1–2 sek i toppen.'],miss:'Studsar i botten.',mus:'Vader'},
+ 'Smith Machine Calf Raise':{set:'Stången på övre ryggen. Fotbollarna på en viktskiva eller steg.',how:['Sänk hälarna så långt det går.','Pressa upp på tå.','Håll 1–2 sek i toppen.'],miss:'Böjer knäna.',mus:'Vader'},
+ 'Superman':{set:'Ligg på mage med armarna rakt fram.',how:['Lyft armar, bröst och ben samtidigt.','Håll 2 sek.','Sänk långsamt.'],miss:'Kastar upp huvudet.',mus:'Ländrygg, säte'},
+});
+
+/* Övningar som också tränar andra muskelgrupper – så att de dyker upp som alternativ */
+const ALSO={'Goblet Squat':['framlar','sate'],'Dumbbell Step-Up':['framlar','sate'],'Kettlebell Swing':['sate','baklar'],
+ 'Dumbbell Romanian Deadlift':['sate','landrygg'],'Barbell Romanian Deadlift':['sate','landrygg'],'Hip Thrust Machine':['baklar'],'Barbell Hip Thrust':['baklar'],
+ 'Glute Bridge':['baklar'],'Cable Pull-Through':['sate','landrygg'],'Leg Press':['sate'],'Hack Squat Machine':['sate'],'Smith Machine Squat':['sate'],
+ 'Barbell Squat':['sate'],'Bulgarian Split Squat':['sate'],'Dumbbell Lunge':['sate'],'Push-Up':['triceps'],'Bench Dip':['brost'],'Triceps Dip Machine':['brost'],
+ 'Pull-Up':['biceps'],'Assisted Pull-Up':['biceps'],'Face Pull':['traps'],'Bent-Over Reverse Fly':['traps'],'Reverse Pec Deck':['traps'],
+ 'Dead Hang':['underarm','rygg'],"Farmer's Walk":['underarm','traps'],'Suitcase Carry':['mage','underarm'],'Hammer Curl':['underarm'],
+ '45° Back Extension':['sate','baklar'],'Superman':['sate'],'Plank':['funk'],'Hanging Knee Raise':['funk']};
+/* Alternativ för en övning: samma muskelgrupp först, sedan övningar som också tränar den. Annan utrustning först – maskinen kanske saknas. */
+function altsFor(n){
+  const c=EXI[n];if(!c)return[];
+  return EXLIB.filter(x=>x.n!==n&&(x.m===c.m||(ALSO[x.n]||[]).includes(c.m)))
+    .map(x=>({x,same:x.m===c.m}))
+    .sort((a,b)=>(b.same-a.same)||((a.x.eq===c.eq)-(b.x.eq===c.eq))||a.x.sv.localeCompare(b.x.sv,'sv'));
+}
+function altRow(a,act,cur){
+  const I=INFO[a.x.n]||{},body=a.x.eq==='Kroppsvikt';
+  return `<button class="alt" onclick="${act}">${figHTML(a.x.n)}<span class="alt-t"><b>${escH(a.x.sv)}</b><small>${escH(a.x.eq)}${body?' · ingen utrustning':''}</small><small class="alt-m">${a.same?'Samma muskler':'Tränar också '+MGN[EXI[cur].m].toLowerCase()}${I.mus?' – '+escH(I.mus.toLowerCase()):''}</small></span><span class="alt-go">›</span></button>`;
+}
+
+/* ─── Byt övning mitt i passet ─── */
+function swapSess(s,sw){
+  let i=0;
+  const groups=s.groups.map(g=>({...g,ex:g.ex.map(e=>{const n=sw[i++];if(!n||!EXI[n])return e;const L=EXI[n];return{n,sv:L.sv,s:e.s,r:L.r,rest:L.rest,swapped:e.n}})}));
+  return{...s,groups};
+}
+function coAltOpen(){const C=S.coach,st=coSteps(C)[C.i];C.alt={ei:st.ei};save();coRender();const b=document.querySelector('.co-body');if(b)b.scrollTop=0}
+function coAltClose(){delete S.coach.alt;save();coRender()}
+function coAltPick(n){S.coach.alt.pick=n;save();coRender();const b=document.querySelector('.co-body');if(b)b.scrollTop=0}
+function coAltBack(){delete S.coach.alt.pick;save();coRender()}
+function coAltApply(forever){
+  const C=S.coach,ei=C.alt.ei,n=C.alt.pick,s=coSess(C),ex=allEx(s)[ei],orig=ex.swapped||ex.n,x=EXI[n];
+  C.swap=C.swap||{};
+  if(forever){
+    const L=(sessionList(C.sid)||templateOf(C.sid).ex).map(e=>({...e}));
+    if(L[ei]){L[ei]={n,s:L[ei].s,r:x.r,rest:x.rest}}
+    S.prog=S.prog||{id:PROG.id,mod:{}};S.prog.mod=S.prog.mod||{};S.prog.mod[C.sid]=L;delete C.swap[ei];applyProgram();
+  }else if(n===orig)delete C.swap[ei];
+  else C.swap[ei]=n;
+  delete C.alt;C.draft={};C.rest=null;save();
+  const steps=coSteps(C),j=steps.findIndex(t=>t.t==='find'&&t.ei===ei);
+  toast(forever?`${x.sv} finns nu i passet för gott`:`Idag kör du ${x.sv}`);
+  coGo(j>=0?j:C.i);
+}
+function coAltScreen(s){
+  const C=S.coach,ex=allEx(s)[C.alt.ei],orig=ex.swapped||ex.n,cx=EXI[ex.n];
+  if(C.alt.pick){
+    const n=C.alt.pick,x=EXI[n],I=INFO[n]||{};
+    return `<div class="co-body">
+      <div class="co-kicker">Byt ut ${escH(ex.sv)}</div>
+      <div class="co-h">${escH(x.sv)}</div>
+      <div class="co-gym">På gymmet heter den <b>${escH(n)}</b> · ${escH(x.eq)}</div>
+      ${figHTML(n,true)}
+      ${I.mus?`<p class="co-p">Tränar: ${escH(I.mus.toLowerCase())}.</p>`:''}
+      <div class="co-card"><h3>Förbered</h3><p class="co-p" style="margin:0">${escH(I.set||'')}</p></div>
+      <div class="co-card"><h3>Så gör du</h3><ol class="co-steps">${(I.how||[]).map(h=>`<li><span>${escH(h)}</span></li>`).join('')}</ol></div>
+      ${I.miss?`<div class="co-sug amber"><b>Undvik:</b> ${escH(I.miss)}</div>`:''}
+    </div>${foot(`<button class="co-btn" onclick="coAltApply(false)">Byt bara idag</button>`,
+      `<button class="co-btn sec" onclick="coAltApply(true)">Byt för alltid i passet</button><div class="co-links"><button class="co-link" onclick="coAltBack()">‹ Välj en annan</button></div>`)}`;
+  }
+  const used=new Set(allEx(s).map(e=>e.n)),alts=altsFor(ex.n).filter(a=>!used.has(a.x.n)||a.x.n===orig);
+  const back=ex.swapped?`<button class="alt alt-back" onclick="coAltPick(${jsA(orig)})">${figHTML(orig)}<span class="alt-t"><b>Tillbaka till ${escH(EXI[orig].sv)}</b><small>Programmets övning</small></span><span class="alt-go">›</span></button>`:'';
+  return `<div class="co-body">
+    <div class="co-kicker">Maskinen saknas eller är upptagen?</div>
+    <div class="co-h">Välj en annan övning</div>
+    <p class="co-p">De här tränar samma muskler som <b>${escH(ex.sv)}</b> (${MGN[cx.m].toLowerCase()}). Tryck på en för att se hur den görs.</p>
+    ${back}<div class="alts">${alts.map(a=>altRow(a,`coAltPick(${jsA(a.x.n)})`,ex.n)).join('')||'<p class="co-p">Inga fler övningar för den här muskelgruppen.</p>'}</div>
+  </div>${foot(`<button class="co-btn sec" onclick="coAltClose()">‹ Behåll ${escH(ex.sv)}</button>`)}`;
+}
+
+
+/* ═════════ ANIMERADE ÖVNINGSFIGURER ═════════
+   En figur per övning, ritad i SVG. Varje övning har ett startläge (A) och ett slutläge (B).
+   Figuren rör sig i träningstakt: lyft på ~1 sek, sänk på ~2,5 sek. Musklerna som jobbar lyser. */
+const FG={T:50,UA:29,FA:27,TH:42,SH:40,FT:12,HN:8,HR:9.5,FLOOR:170};
+const FGR=Math.PI/180;
+const ldir=a=>[Math.sin(a*FGR),Math.cos(a*FGR)];   // lem: 0 = rakt ner, 90 = framåt, 180 = upp
+const tdir=a=>[Math.sin(a*FGR),-Math.cos(a*FGR)];  // bål: 0 = upprätt, 90 = framåtfälld, -90 = liggande på rygg
+const fadd=(p,d,l)=>[p[0]+d[0]*l,p[1]+d[1]*l];
+const flerp=(a,b,t)=>a+(b-a)*t;
+function fik(P,T,L1,L2,pref){
+  const dx=T[0]-P[0],dy=T[1]-P[1];let d=Math.hypot(dx,dy)||.01;
+  d=Math.min(Math.max(d,Math.abs(L1-L2)+.01),L1+L2-.01);
+  const base=Math.atan2(dy,dx),off=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));
+  const c1=[P[0]+L1*Math.cos(base+off),P[1]+L1*Math.sin(base+off)],c2=[P[0]+L1*Math.cos(base-off),P[1]+L1*Math.sin(base-off)];
+  const k={f:0,b:0,u:1,d:1}[pref]??0,sg=pref==='f'||pref==='d'?1:-1;
+  const j=(c1[k]-c2[k])*sg>=0?c1:c2;
+  const r=Math.hypot(T[0]-j[0],T[1]-j[1])||1;
+  return[j,[j[0]+(T[0]-j[0])/r*L2,j[1]+(T[1]-j[1])/r*L2]];
+}
+/* Interpolera två lägen fält för fält */
+function fmix(A,B,t){
+  const o={};
+  for(const k of new Set([...Object.keys(A),...Object.keys(B)])){
+    const a=A[k],b=B[k]??a,aa=a??b;
+    if(typeof aa==='number')o[k]=flerp(aa,b,t);
+    else if(Array.isArray(aa)&&typeof aa[0]==='number')o[k]=aa.map((v,i)=>flerp(v,b[i],t));
+    else o[k]=t<.5?aa:b;
+  }
+  return o;
+}
+/* Räkna ut lederna */
+function fjoints(p,front){
+  const J={},ff=p.ff??1,af=p.af??1,af2=p.af2??af,tf=p.tf??1,tf2=p.tf2??tf;
+  const hp=p.h;J.hp=hp;
+  if(!front){
+    const td=tdir(p.t||0),sh=fadd(hp,td,FG.T);sh[1]+=p.sy||0;J.sh=sh;
+    J.hd=fadd(sh,tdir((p.t||0)+(p.n||0)),FG.HR+6.5);J.td=td;
+    const arm=(a,w,pref,af)=>{
+      if(w)return fik(sh,w,FG.UA*af,FG.FA*ff,pref);
+      const e=fadd(sh,ldir(a[0]),FG.UA*af);return[e,fadd(e,ldir(a[1]),FG.FA*ff)];
+    };
+    const leg=(l,k,pref,tf)=>{
+      if(k)return fik(hp,k,FG.TH*tf,FG.SH,pref);
+      const kn=fadd(hp,ldir(l[0]),FG.TH*tf);return[kn,fadd(kn,ldir(l[1]),FG.SH)];
+    };
+    [J.el,J.wr]=arm(p.a||[0,0],p.w,p.eb||'b',af);
+    [J.el2,J.wr2]=(p.a2||p.w2)?arm(p.a2||p.a||[0,0],p.w2,p.eb2||p.eb||'b',af2):[[J.el[0]-3,J.el[1]-2],[J.wr[0]-3,J.wr[1]-2]];
+    [J.kn,J.an]=leg(p.l||[0,0],p.k,p.kb||'f',tf);
+    [J.kn2,J.an2]=(p.l2||p.k2)?leg(p.l2||p.l||[0,0],p.k2,p.kb2||p.kb||'f',tf2):[[J.kn[0]-3,J.kn[1]-2],[J.an[0]-3,J.an[1]-2]];
+    const sa=Math.atan2(J.an[1]-J.kn[1],J.an[0]-J.kn[0])/FGR,sa2=Math.atan2(J.an2[1]-J.kn2[1],J.an2[0]-J.kn2[0])/FGR;
+    const fd=f=>[Math.sin(f*FGR),Math.cos(f*FGR)];
+    J.to=fadd(J.an,p.f!=null?fd(p.f):[Math.cos((sa-90)*FGR),Math.sin((sa-90)*FGR)],FG.FT);
+    J.to2=fadd(J.an2,p.f2!=null?fd(p.f2):p.f!=null&&!(p.l2||p.k2)?fd(p.f):[Math.cos((sa2-90)*FGR),Math.sin((sa2-90)*FGR)],FG.FT);
+    if(!(p.l2||p.k2)){J.to2=[J.to[0]-3,J.to[1]-2]}
+    if(p.hd!=null)J.hn=fadd(J.wr,ldir(p.hd),FG.HN);
+    return J;
+  }
+  /* Framifrån: höger sida (i bild) = sh, el, wr …  vänster = sh2 … */
+  const cx=hp[0],lean=p.t||0,top=[cx+lean,hp[1]-FG.T*(p.tl??1)];
+  J.shc=top;J.sh=[top[0]+16,top[1]+4+(p.sy||0)];J.sh2=[top[0]-16,top[1]+4+(p.sy||0)];
+  J.hp=[cx+9,hp[1]];J.hp2=[cx-9,hp[1]];J.hc=hp;J.hd=[top[0],top[1]+(p.hy??(-FG.HR-4.5))];
+  const mir=([x,y])=>[2*cx-x,y];
+  const arm=(sh,a,w,mirror,af,pref)=>{
+    if(w)return fik(sh,w,FG.UA*af,FG.FA,pref);
+    const d1=ldir(a[0]),d2=ldir(a[1]);if(mirror){d1[0]*=-1;d2[0]*=-1}
+    const e=fadd(sh,d1,FG.UA*af);return[e,fadd(e,d2,FG.FA)];
+  };
+  const leg=(hp,l,k,mirror,tf,pref)=>{
+    if(k)return fik(hp,k,FG.TH*tf,FG.SH,pref);
+    const d1=ldir(l[0]),d2=ldir(l[1]);if(mirror){d1[0]*=-1;d2[0]*=-1}
+    const kn=fadd(hp,d1,FG.TH*tf);return[kn,fadd(kn,d2,FG.SH)];
+  };
+  const a=p.a||[0,0],a2=p.a2||a,l=p.l||[0,0],l2=p.l2||l;
+  [J.el,J.wr]=arm(J.sh,a,p.w,false,af,p.eb||'d');
+  [J.el2,J.wr2]=arm(J.sh2,a2,p.w2||(p.w&&!p.a2?mir(p.w):null),true,af2,p.eb2||p.eb||'d');
+  [J.kn,J.an]=leg(J.hp,l,p.k,false,tf,'d');
+  [J.kn2,J.an2]=leg(J.hp2,l2,p.k2||(p.k&&!p.l2?mir(p.k):null),true,tf2,'d');
+  J.to=[J.an[0]+7,J.an[1]+1];J.to2=[J.an2[0]-7,J.an2[1]+1];
+  return J;
+}
+/* ─── rita ─── */
+const fpt=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+const fln=(a,b,w,cls,extra='')=>`<path d="M${fpt(a)}L${fpt(b)}" stroke-width="${w}" class="${cls}" ${extra}/>`;
+function fP(v,J){
+  if(typeof v==='string')return J[v];
+  if(Array.isArray(v)&&typeof v[0]==='string'){const b=J[v[0]];return[b[0]+v[1],b[1]+v[2]]}
+  return v;
+}
+function fprop(pr,J,ph,front){
+  const[k,...a]=pr;
+  switch(k){
+    case 'seat':{const[x,y,w]=a;return `<rect x="${x-w/2}" y="${y}" width="${w}" height="7" rx="3.5" class="fq"/>${fln([x,y+7],[x,FG.FLOOR],4,'fe')}`}
+    case 'back':return fln(fP(a[0],J),fP(a[1],J),9,'fq');
+    case 'bench':{const[x1,x2,y]=a;return `<rect x="${x1}" y="${y}" width="${x2-x1}" height="8" rx="4" class="fq"/>${fln([x1+8,y+8],[x1+8,FG.FLOOR],4,'fe')}${fln([x2-8,y+8],[x2-8,FG.FLOOR],4,'fe')}`}
+    case 'ln':return fln(fP(a[0],J),fP(a[1],J),a[2]||4,a[3]||'fe');
+    case 'lev':{const p1=fP(a[0],J),p2=fP(a[1],J);return fln(p1,p2,5,'fe')+`<circle cx="${p1[0]}" cy="${p1[1]}" r="4" class="fq"/>`}
+    case 'cab':{const p1=fP(a[0],J),p2=fP(a[1],J);return `<circle cx="${p1[0]}" cy="${p1[1]}" r="5" class="fpl"/>`+fln(p1,p2,1.6,'fc')}
+    case 'grip':{const p=fP(a[0],J);return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.2" class="fq"/>`}
+    case 'db':{const p=fP(a[0],J);
+      if(front||a[1])return `<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})"><rect x="-9" y="-1.6" width="18" height="3.2" rx="1.6" class="fw"/><rect x="-11" y="-5" width="5" height="10" rx="1.5" class="fw"/><rect x="6" y="-5" width="5" height="10" rx="1.5" class="fw"/></g>`;
+      return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6.5" class="fw"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2" class="fwi"/>`}
+    case 'bb':{const p=fP(a[0],J);
+      if(front)return `<g transform="translate(${J.shc?J.shc[0]:p[0]} ${p[1].toFixed(1)})"><rect x="-62" y="-2" width="124" height="4" rx="2" class="fw"/><rect x="-58" y="-11" width="8" height="22" rx="2" class="fw"/><rect x="50" y="-11" width="8" height="22" rx="2" class="fw"/></g>`;
+      return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="10" class="fw"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.5" class="fwi"/>`}
+    case 'kb':{const p=fP(a[0],J);return `<circle cx="${p[0].toFixed(1)}" cy="${(p[1]+8).toFixed(1)}" r="7.5" class="fw"/><path d="M${p[0]-4} ${p[1]+3}Q${p[0]} ${p[1]-5} ${p[0]+4} ${p[1]+3}" class="fwl"/>`}
+    case 'rope':{const p=fP(a[0],J);return fln(p,[p[0]+2,p[1]+9],3.5,'fr')}
+    case 'pad':{const p=fP(a[0],J);return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${a[1]||6}" class="fq"/>`}
+    case 'plat':{const p=fP(a[0],J),d=ldir(a[1]),h=(a[2]||40)/2;return fln([p[0]-d[0]*h,p[1]-d[1]*h],[p[0]+d[0]*h,p[1]+d[1]*h],6,'fq')}
+    case 'stk':{const[x,y,h]=a,lift=ph*14;let s=`<rect x="${x-9}" y="${y}" width="18" height="${h}" rx="3" class="fst"/>`;
+      for(let i=0;i<6;i++){const yy=y+h-8-i*6-(i>=4?lift:0);s+=`<rect x="${x-7}" y="${yy.toFixed(1)}" width="14" height="5" rx="1" class="${i>=4?'fwk':'fwb'}"/>`}
+      return s}
+    case 'box':{const[x,y,w,h]=a;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" class="fq"/>`}
+    case 'bar':{const p=fP(a[0],J);return `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" class="fq"/>${a[1]?fln([p[0]-40,p[1]],[p[0]+40,p[1]],4,'fe'):''}`}
+    case 'grnd':return '';
+  }
+  return '';
+}
+/* Muskler: [led a, led b, sida (+ fram / − bak), bredd] eller cirkel */
+const FMUS={
+  chest:(J,f)=>f?[['C',[J.shc[0]-8,J.shc[1]+13],7],['C',[J.shc[0]+8,J.shc[1]+13],7]]:[['T',.6,.92,6,8]],
+  abs:(J,f)=>f?[['L',[J.shc[0],J.shc[1]+24],[J.shc[0],J.hc[1]-6],9]]:[['T',.12,.55,6,7]],
+  back:(J,f)=>f?[['L',[J.sh[0]-4,J.sh[1]+8],[J.hp[0]-2,J.hp[1]-18],7],['L',[J.sh2[0]+4,J.sh2[1]+8],[J.hp2[0]+2,J.hp2[1]-18],7]]:[['T',.42,.9,-6,8]],
+  lowback:(J,f)=>f?[]:[['T',.05,.4,-6,7]],
+  traps:(J,f)=>f?[['L',[J.shc[0]-4,J.shc[1]-2],[J.sh2[0]+3,J.sh2[1]-1],6],['L',[J.shc[0]+4,J.shc[1]-2],[J.sh[0]-3,J.sh[1]-1],6]]:[['T',.88,1.05,-5,7]],
+  delt:(J,f)=>f?[['C',J.sh,6.5],['C',J.sh2,6.5]]:[['C',J.sh,7]],
+  rdelt:(J,f)=>f?[['C',J.sh,6.5],['C',J.sh2,6.5]]:[['C',[J.sh[0]-J.td[1]*-3,J.sh[1]],6.5]],
+  bi:J=>[['S','sh','el',5.5],['S','sh2','el2',5.5,1]],
+  tri:J=>[['S','sh','el',5.5],['S','sh2','el2',5.5,1]],
+  fore:J=>[['S','el','wr',5],['S','el2','wr2',5,1]],
+  quad:J=>[['S','hp','kn',8],['S','hp2','kn2',8,1]],
+  ham:J=>[['S','hp','kn',8],['S','hp2','kn2',8,1]],
+  glute:(J,f)=>f?[['C',[J.hp[0]+2,J.hp[1]-2],7],['C',[J.hp2[0]-2,J.hp2[1]-2],7]]:[['G']],
+  calf:J=>[['S','kn','an',7],['S','kn2','an2',7,1]],
+};
+function fmus(m,J,front,e){
+  let s='';const op=(.32+.62*e).toFixed(2);
+  m.forEach(k=>{const f=FMUS[k];if(!f)return;
+    f(J,front).forEach(x=>{
+      if(x[0]==='C'&&x[2])s+=`<circle cx="${x[1][0].toFixed(1)}" cy="${x[1][1].toFixed(1)}" r="${x[2]}" class="fm" opacity="${op}"/>`;
+      else if(x[0]==='L')s+=fln(x[1],x[2],x[3],'fm',`opacity="${op}"`);
+      else if(x[0]==='S'){if(x[4]&&!front)return;s+=fln(J[x[1]],J[x[2]],x[3],'fm',`opacity="${op}"`)}
+      else if(x[0]==='T'){const td=J.td,nm=[-td[1],td[0]],a=fadd(J.hp,td,FG.T*x[1]),b=fadd(J.hp,td,FG.T*x[2]),o=x[3];
+        s+=fln([a[0]+nm[0]*o,a[1]+nm[1]*o],[b[0]+nm[0]*o,b[1]+nm[1]*o],x[4],'fm',`opacity="${op}"`)}
+      else if(x[0]==='G'){const td=J.td,nm=[-td[1],td[0]];const c=[J.hp[0]-nm[0]*7-td[0]*2,J.hp[1]-nm[1]*7-td[1]*2];
+        s+=`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="8" class="fm" opacity="${op}"/>`}
+    })});
+  return s;
+}
+function fbody(J,front,p,D){
+  const far='class="fb far"',hn=J.hn?fln(J.wr,J.hn,6,'fb'):'';
+  if(!front){
+    return `<g class="far">${fln(J.sh,J.el2,9,'fb')}${fln(J.el2,J.wr2,8,'fb')}${fln(J.hp,J.kn2,13,'fb')}${fln(J.kn2,J.an2,10,'fb')}${fln(J.an2,J.to2,6,'fb')}</g>`+
+      fln(J.hp,J.sh,21,'fb')+`<circle cx="${J.hd[0].toFixed(1)}" cy="${J.hd[1].toFixed(1)}" r="${FG.HR}" class="fh"/>`+
+      fln(J.hp,J.kn,13,'fb')+fln(J.kn,J.an,10,'fb')+fln(J.an,J.to,6,'fb');
+  }
+  const t=J.shc,h=J.hc;
+  return `${fln(J.hp,J.kn,12,'fb')}${fln(J.kn,J.an,10,'fb')}${fln(J.an,J.to,5,'fb')}${fln(J.hp2,J.kn2,12,'fb')}${fln(J.kn2,J.an2,10,'fb')}${fln(J.an2,J.to2,5,'fb')}`+
+    `<path d="M${t[0]-17} ${t[1]+3}L${t[0]+17} ${t[1]+3}L${h[0]+12} ${h[1]}L${h[0]-12} ${h[1]}Z" class="fb ftor"/>`+
+    fln([t[0],t[1]+2],[t[0],t[1]-6],8,'fb')+`<circle cx="${J.hd[0].toFixed(1)}" cy="${J.hd[1].toFixed(1)}" r="${FG.HR}" class="fh"/>`;
+}
+function farms(J,front){
+  if(!front)return fln(J.sh,J.el,9,'fb')+fln(J.el,J.wr,8,'fb')+(J.hn?fln(J.wr,J.hn,6,'fb'):'');
+  return fln(J.sh,J.el,9,'fb')+fln(J.el,J.wr,8,'fb')+fln(J.sh2,J.el2,9,'fb')+fln(J.el2,J.wr2,8,'fb');
+}
+const FFRONT={db:1,bb:1,kb:1,grip:1,rope:1,pad2:1};
+const FPAR_S=[['sh','hp'],['hd','sh'],['el','sh'],['wr','el'],['hn','wr'],['el2','sh'],['wr2','el2'],['kn','hp'],['an','kn'],['to','an'],['kn2','hp'],['an2','kn2'],['to2','an2']];
+const FPAR_F=[['shc','hc'],['hd','shc'],['sh','shc'],['sh2','shc'],['hp','hc'],['hp2','hc'],['el','sh'],['wr','el'],['el2','sh2'],['wr2','el2'],['kn','hp'],['an','kn'],['to','an'],['kn2','hp2'],['an2','kn2'],['to2','an2']];
+/* Blanda två färdiga skelett genom att vrida varje led – då behåller armar och ben sin längd */
+function fmixJ(JA,JB,t,front){
+  const root=front?'hc':'hp',J={[root]:[flerp(JA[root][0],JB[root][0],t),flerp(JA[root][1],JB[root][1],t)]};
+  (front?FPAR_F:FPAR_S).forEach(([c,p])=>{
+    if(!JA[c]&&!JB[c])return;
+    const a=JA[c]||JB[c],b=JB[c]||JA[c],pa=JA[p],pb=JB[p];
+    const va=[a[0]-pa[0],a[1]-pa[1]],vb=[b[0]-pb[0],b[1]-pb[1]];
+    const aa=Math.atan2(va[1],va[0]);let d=Math.atan2(vb[1],vb[0])-aa;
+    while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+    const an=aa+d*t,ln=flerp(Math.hypot(...va),Math.hypot(...vb),t);
+    J[c]=[J[p][0]+Math.cos(an)*ln,J[p][1]+Math.sin(an)*ln];
+  });
+  if(!front){const dx=J.sh[0]-J.hp[0],dy=J.sh[1]-J.hp[1],l=Math.hypot(dx,dy)||1;J.td=[dx/l,dy/l]}
+  return J;
+}
+function fdraw(D,J,ph,e){
+  const front=D.v==='f';
+  let back='',fr='';
+  (D.pr||[]).forEach(pr=>{const s=fprop(pr,J,ph,front);if(FFRONT[pr[0]]||pr[pr.length-1]==='top')fr+=s;else back+=s});
+  const floor=D.nf?'':`<path d="M0 ${FG.FLOOR+.5}H200" class="ffl"/>`;
+  return floor+back+fbody(J,front)+fmus(D.m||[],J,front,e)+farms(J,front)+fr;
+}
+/* ─── takt ─── */
+function fcycle(D,ms,slow){
+  const k=slow?1.9:1;
+  if(D.mode==='hold')return{t:0,e:.8+.2*Math.sin(ms/600),lab:D.ph?D.ph[0]:'Håll stilla',st:0};
+  if(D.mode==='walk')return{t:(ms/(1100*k))%1,e:.85,lab:D.ph?D.ph[0]:'Gå lugnt',st:0,walk:1};
+  const T=D.tp||[.5,1.1,.5,2.5,.4],tot=T.reduce((a,b)=>a+b)*k,x=(ms/1000)%tot/k;
+  const ease=v=>v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2;
+  let acc=0;
+  if(x<(acc+=T[0]))return{t:0,e:0,lab:'Startläge',st:0};
+  if(x<acc+T[1]){const v=(x-acc)/T[1];return{t:ease(v),e:ease(v),lab:(D.ph||['Lyft'])[0],st:1}}acc+=T[1];
+  if(x<acc+T[2])return{t:1,e:1,lab:D.hl||'Håll kvar',st:2};acc+=T[2];
+  if(x<acc+T[3]){const v=(x-acc)/T[3];return{t:1-ease(v),e:1-v,lab:(D.ph||['','Sänk långsamt'])[1],st:3}}
+  return{t:0,e:0,lab:'Startläge',st:0};
+}
+function fpose(D,c){
+  if(c.walk){
+    const s=Math.sin(c.t*2*Math.PI),A=D.A,o={...A};
+    o.l=[s*22,s*22-Math.max(0,s)*20];o.l2=[-s*22,-s*22-Math.max(0,-s)*20];
+    o.h=[A.h[0],A.h[1]-Math.abs(Math.cos(c.t*2*Math.PI))*2];
+    if(!D.still){o.a=[-s*12+(A.a?A.a[0]:0),-s*8+(A.a?A.a[1]:0)];o.a2=[s*12+(A.a2?A.a2[0]:0),s*8+(A.a2?A.a2[1]:0)]}
+    delete o.k;delete o.k2;
+    return fjoints(o,D.v==='f');
+  }
+  if(!D._A){D._A=fjoints(D.A,D.v==='f');D._B=fjoints({...D.A,...(D.B||{})},D.v==='f')}
+  return fmixJ(D._A,D._B,c.t,D.v==='f');
+}
+/* ─── montering ─── */
+let FIG_T0=performance.now(),FIG_RAF=0,FIG_LAST=0;
+function figHTML(n,big){
+  if(!FIGS[n])return '';
+  const lab=FIGS[n].mode==='walk'?'Gå lugnt':FIGS[n].mode==='hold'?'Håll stilla':'Startläge';
+  return big
+    ?`<figure class="fig-w"><div class="fig-stage" onclick="figToggle(this)" role="img" aria-label="Animerad figur som visar ${escH(EXI[n]?EXI[n].sv:n)}"><svg class="fig" viewBox="${FIGS[n].vb||'0 0 200 180'}" data-ex="${escH(n)}"></svg><span class="fig-pz">❚❚ Pausad – tryck för att fortsätta</span></div>
+      <figcaption class="fig-cap"><span class="fig-ph"><i></i><b>${lab}</b></span><button class="fig-sl" onclick="figSlow()" aria-pressed="${!!S.figSlow}">${S.figSlow?'Normal takt':'Långsamt'}</button></figcaption>
+      <div class="fig-tempo"><span>Lyft ≈ 1 sek</span><span>Sänk ≈ 2–3 sek</span><span class="fig-legend"><i></i>Muskeln som jobbar</span></div></figure>`
+    :`<svg class="fig fig-sm" viewBox="${FIGS[n].vb||'0 0 200 180'}" data-ex="${escH(n)}" aria-hidden="true"></svg>`;
+}
+function figToggle(el){el.classList.toggle('paused')}
+function figSlow(){S.figSlow=!S.figSlow;save();document.querySelectorAll('.fig-sl').forEach(b=>{b.textContent=S.figSlow?'Normal takt':'Långsamt';b.setAttribute('aria-pressed',S.figSlow)})}
+function figTick(now){
+  FIG_RAF=requestAnimationFrame(figTick);
+  if(now-FIG_LAST<33)return;FIG_LAST=now;
+  const vh=innerHeight;
+  document.querySelectorAll('svg.fig').forEach(svg=>{
+    const D=FIGS[svg.dataset.ex];if(!D)return;
+    const st=svg.parentNode.classList.contains('paused');
+    if(st&&svg._drawn)return;
+    const r=svg.getBoundingClientRect();if(r.bottom<0||r.top>vh||!r.width)return;
+    const c=fcycle(D,now-FIG_T0,!!S.figSlow);
+    svg.innerHTML=fdraw(D,fpose(D,c),c.t,c.e);svg._drawn=1;
+    const cap=svg.closest('.fig-w');
+    if(cap){const b=cap.querySelector('.fig-ph');if(b&&b._l!==c.lab){b._l=c.lab;b.querySelector('b').textContent=c.lab;b.dataset.st=c.st}}
+  });
+}
+function figStart(){if(!FIG_RAF)FIG_RAF=requestAnimationFrame(figTick)}
+
+
+/* ─── Rörelserna. A = startläge, B = slutläge. w = handens mål, k = fotens mål (lederna räknas ut automatiskt). ─── */
+const PH_PRESS=['Pressa ut','Sänk långsamt'],PH_UP=['Pressa upp','Sänk långsamt'],PH_PULL=['Dra','Släpp tillbaka långsamt'],PH_LIFT=['Lyft','Sänk långsamt'];
+const FSEAT=x=>[['seat',x,132,36],['ln',[x-16,132],[x-16,170],0,'fe']];
+const FIGS={
+ 'Machine Chest Press':{A:{h:[74,126],t:-10,l:[90,0],w:[68,90],af:.8},B:{w:[122,82],af:1},pr:[['stk',16,52,118],...FSEAT(74),['back',[60,128],[50,76]],['lev',[30,26],'wr'],['grip','wr']],m:['chest','delt','tri'],ph:PH_PRESS},
+ 'Incline Chest Press Machine':{A:{h:[76,126],t:-24,l:[90,0],w:[66,96],af:.7},B:{w:[104,40],af:1},pr:[['stk',16,52,118],...FSEAT(76),['back',[64,130],[42,78]],['lev',[26,120],'wr'],['grip','wr']],m:['chest','delt','tri'],ph:PH_PRESS},
+ 'Pec Deck':{v:'f',A:{h:[100,114],tf:.32,l:[10,0],a:[94,180]},B:{a:[38,176],af:.42},pr:[['ln',[100,118],[100,40],18,'fq'],['seat',100,120,48],['pad',['el',0,-6],6,'top'],['pad',['el2',0,-6],6,'top'],['grip','wr'],['grip','wr2']],m:['chest'],ph:['För ihop','Öppna långsamt']},
+ 'Cable Crossover':{v:'f',A:{h:[100,86],l:[6,0],w:[160,42],eb:'d'},B:{w:[106,104]},pr:[['ln',[188,8],[188,170],5,'fe'],['ln',[12,8],[12,170],5,'fe'],['cab',[186,16],'wr'],['cab',[14,16],'wr2'],['grip','wr'],['grip','wr2']],m:['chest'],ph:['För ihop','Öppna långsamt']},
+ 'Dumbbell Bench Press':{A:{h:[122,119],t:-90,k:[156,166],kb:'u',w:[78,106],af:.55,eb:'d'},B:{w:[72,64],af:1},pr:[['bench',34,140,126],['db','wr']],m:['chest','delt','tri'],ph:PH_UP},
+ 'Barbell Bench Press':{A:{h:[122,119],t:-90,k:[156,166],kb:'u',w:[80,108],af:.55,eb:'d'},B:{w:[74,64],af:1},pr:[['bench',34,140,126],['ln',[66,126],[66,58],4,'fe'],['bb','wr']],m:['chest','delt','tri'],ph:PH_UP},
+ 'Incline Dumbbell Press':{A:{h:[118,124],t:-62,k:[154,166],kb:'u',w:[82,92],af:.55,eb:'d'},B:{w:[84,44],af:1},pr:[['ln',[124,131],[58,96],9,'fq'],['ln',[100,134],[100,170],4,'fe'],['db','wr']],m:['chest','delt','tri'],ph:PH_UP},
+ 'Dumbbell Fly':{A:{h:[122,119],t:-90,k:[156,166],kb:'u',w:[84,124],af:.6,eb:'d'},B:{w:[74,64],af:1},pr:[['bench',34,140,126],['db','wr']],m:['chest'],ph:['För upp i en båge','Sänk ut åt sidorna']},
+ 'Push-Up':{A:{h:[94,147],t:78,l:[-78,-78],f:10,w:[142,163],eb:'b'},B:{h:[95,128],t:64,l:[-64,-64],w:[141,163]},m:['chest','tri','abs'],ph:['Pressa upp','Sänk långsamt']},
+ 'Lat Pulldown':{A:{h:[80,126],t:-12,l:[90,0],w:[80,20]},B:{w:[78,82],eb:'b'},pr:[['stk',22,40,128],...FSEAT(80),['pad',[116,116],6],['cab',[80,4],'wr'],['ln',['wr',-14,0],['wr',14,0],4,'fw','top']],m:['back','bi'],ph:['Dra ner','Släpp upp långsamt']},
+ 'Close-Grip Lat Pulldown':{A:{h:[80,126],t:-14,l:[90,0],w:[80,20]},B:{t:-20,w:[80,88],eb:'b'},pr:[['stk',22,40,128],...FSEAT(80),['pad',[116,116],6],['cab',[80,4],'wr'],['grip','wr']],m:['back','bi'],ph:['Dra ner','Släpp upp långsamt']},
+ 'Assisted Pull-Up':{vb:'0 -16 200 216',nf:1,A:{h:[100,104],t:0,l:[2,-80],w:[100,-6]},B:{h:[96,76],w:[104,-6],eb:'f'},pr:[['bar',[100,-8],1],['pad',['kn',0,8],7]],m:['back','bi'],ph:['Dra upp','Sänk långsamt']},
+ 'Pull-Up':{vb:'0 -16 200 216',nf:1,A:{h:[100,104],t:0,l:[6,-30],w:[100,-6]},B:{h:[96,76],w:[104,-6],eb:'f'},pr:[['bar',[100,-8],1]],m:['back','bi'],ph:['Dra upp','Sänk långsamt']},
+ 'Seated Cable Row':{A:{h:[66,138],t:14,k:[150,150],kb:'u',f:170,w:[136,96]},B:{t:-4,w:[86,112],eb:'b'},pr:[['ln',[176,96],[176,170],6,'fq'],['seat',66,144,38],['plat',['an',6,-6],0,30],['cab',[178,104],'wr'],['grip','wr']],m:['back','bi','rdelt'],ph:PH_PULL},
+ 'High Row Machine':{A:{h:[72,126],t:8,l:[90,0],w:[114,22]},B:{w:[84,90],eb:'b'},pr:[...FSEAT(72),['ln',[102,64],[102,104],9,'fq'],['lev',[150,14],'wr'],['grip','wr']],m:['back','rdelt','bi'],ph:PH_PULL},
+ 'Seated Machine Row':{A:{h:[70,126],t:6,l:[90,0],w:[130,82]},B:{w:[74,94],eb:'b'},pr:[...FSEAT(70),['ln',[99,62],[99,108],9,'fq'],['lev',[150,166],'wr'],['grip','wr']],m:['back','rdelt','bi'],ph:PH_PULL},
+ 'Straight-Arm Pulldown':{vb:'0 -12 200 192',A:{h:[92,88],t:22,k:[100,168],a:[140,145]},B:{a:[12,10]},pr:[['ln',[186,-12],[186,170],5,'fe'],['cab',[184,-6],'wr'],['grip','wr']],m:['back','tri'],ph:['Dra ner i en båge','Släpp upp långsamt']},
+ 'One-Arm Dumbbell Row':{A:{h:[80,92],t:75,k:[98,168],k2:[62,168],a:[0,0],w2:[152,120]},B:{w:[112,98],eb:'b'},pr:[['bench',130,192,124],['db','wr']],m:['back','bi'],ph:PH_PULL},
+ 'Barbell Row':{A:{h:[82,94],t:60,k:[100,168],a:[0,0]},B:{w:[110,104],eb:'b'},pr:[['bb','wr']],m:['back','bi'],ph:PH_PULL},
+ 'Machine Shoulder Press':{A:{h:[74,126],t:-6,l:[90,0],w:[74,66],af:.55,eb:'d'},B:{w:[72,22],af:1},pr:[['stk',20,52,118],...FSEAT(74),['back',[60,128],[56,70]],['lev',[24,12],'wr'],['grip','wr']],m:['delt','tri'],ph:PH_UP},
+ 'Dumbbell Shoulder Press':{A:{h:[80,126],t:-4,l:[90,0],w:[82,66],af:.55,eb:'d'},B:{w:[78,22],af:1},pr:[...FSEAT(80),['back',[66,128],[64,70]],['db','wr',1]],m:['delt','tri'],ph:PH_UP},
+ 'Cable Lateral Raise':{v:'f',A:{h:[100,86],l:[6,0],a:[6,2],a2:[30,60]},B:{a:[86,80]},pr:[['ln',[40,20],[40,170],6,'fq'],['cab',[46,164],'wr'],['grip','wr']],m:['delt'],ph:['Lyft ut åt sidan','Sänk långsamt']},
+ 'Machine Lateral Raise':{v:'f',A:{h:[100,114],tf:.32,l:[10,0],a:[8,12]},B:{a:[86,92]},pr:[['ln',[100,118],[100,40],18,'fq'],['seat',100,120,48],['pad',['el',4,0],6,'top'],['pad',['el2',-4,0],6,'top']],m:['delt'],ph:['Lyft ut åt sidan','Sänk långsamt']},
+ 'Dumbbell Lateral Raise':{v:'f',A:{h:[100,86],l:[6,0],a:[8,4]},B:{a:[86,82]},pr:[['db','wr'],['db','wr2']],m:['delt'],ph:['Lyft ut åt sidan','Sänk långsamt']},
+ 'Face Pull':{A:{h:[96,86],t:-2,w:[148,40]},B:{t:-6,w:[112,24],af:.7,eb:'b'},pr:[['ln',[190,0],[190,170],6,'fq'],['cab',[188,36],'wr'],['rope','wr']],m:['rdelt','traps'],ph:['Dra mot ansiktet','Släpp långsamt']},
+ 'Reverse Pec Deck':{v:'f',A:{h:[100,114],tf:.32,l:[10,0],a:[50,74],af:.45},B:{a:[92,90],af:1},pr:[['ln',[100,118],[100,40],18,'fq'],['seat',100,120,48],['grip','wr'],['grip','wr2']],m:['rdelt','traps'],ph:['För armarna bakåt','Släpp långsamt']},
+ 'Bent-Over Reverse Fly':{v:'f',A:{h:[100,104],tl:.42,hy:-4,l:[8,-4],a:[6,2]},B:{a:[84,80]},pr:[['db','wr'],['db','wr2']],m:['rdelt','traps'],ph:['Lyft ut åt sidorna','Sänk långsamt']},
+ 'Dumbbell Shrug':{v:'f',A:{h:[100,86],l:[6,0],a:[4,0]},B:{sy:-9},pr:[['db','wr'],['db','wr2']],m:['traps'],ph:['Dra upp axlarna','Sänk långsamt'],tp:[.4,.8,1,1.6,.3]},
+ 'Cable Shrug':{v:'f',A:{h:[100,86],l:[6,0],a:[4,0]},B:{sy:-9},pr:[['cab',[124,170],'wr'],['cab',[76,170],'wr2'],['grip','wr'],['grip','wr2']],m:['traps'],ph:['Dra upp axlarna','Sänk långsamt'],tp:[.4,.8,1,1.6,.3]},
+ 'Barbell Shrug':{v:'f',A:{h:[100,86],l:[6,0],a:[2,0]},B:{sy:-9},pr:[['bb','wr']],m:['traps'],ph:['Dra upp axlarna','Sänk långsamt'],tp:[.4,.8,1,1.6,.3]},
+ 'Dumbbell Biceps Curl':{A:{h:[100,86],a:[3,3]},B:{a:[6,150]},pr:[['db','wr']],m:['bi'],ph:PH_LIFT},
+ 'Hammer Curl':{A:{h:[100,86],a:[3,3]},B:{a:[6,150]},pr:[['db','wr',1]],m:['bi','fore'],ph:PH_LIFT},
+ 'Cable Biceps Curl':{A:{h:[100,86],a:[3,3]},B:{a:[6,150]},pr:[['ln',[156,100],[156,170],6,'fq'],['cab',[152,164],'wr'],['grip','wr']],m:['bi'],ph:PH_LIFT},
+ 'EZ-Bar Curl':{A:{h:[100,86],a:[3,3]},B:{a:[6,150]},pr:[['bb','wr']],m:['bi'],ph:PH_LIFT},
+ 'Incline Dumbbell Curl':{A:{h:[92,128],t:-40,l:[95,0],a:[-8,-8]},B:{a:[-6,150]},pr:[['ln',[98,134],[52,82],9,'fq'],['seat',92,134,34],['db','wr']],m:['bi'],ph:PH_LIFT},
+ 'Preacher Curl Machine':{A:{h:[66,126],t:12,l:[90,0],a:[50,58]},B:{a:[50,172]},pr:[...FSEAT(66),['ln',[84,86],[112,108],10,'fq'],['lev','el','wr'],['grip','wr']],m:['bi'],ph:PH_LIFT},
+ 'Cable Triceps Pushdown':{vb:'0 -12 200 192',A:{h:[100,86],t:8,a:[4,150]},B:{a:[4,4]},pr:[['ln',[138,-12],[138,170],6,'fq'],['cab',[134,-6],'wr'],['grip','wr']],m:['tri'],ph:['Pressa ner','Släpp upp långsamt']},
+ 'Overhead Cable Triceps Extension':{vb:'0 -12 200 192',A:{h:[96,90],t:38,k:[124,168],k2:[68,168],a:[150,-28]},B:{a:[150,145]},pr:[['ln',[10,20],[10,170],6,'fq'],['cab',[14,40],'wr'],['rope','wr']],m:['tri'],ph:['Sträck armarna','Böj tillbaka långsamt']},
+ 'Overhead Dumbbell Extension':{A:{h:[90,126],t:-2,l:[90,0],a:[176,-22]},B:{a:[176,178]},pr:[...FSEAT(90),['db','wr',1]],m:['tri'],ph:['Sträck upp','Sänk bakom huvudet']},
+ 'Triceps Dip Machine':{A:{h:[76,126],t:0,l:[90,0],w:[84,100],eb:'b'},B:{w:[80,132]},pr:[...FSEAT(76),['back',[62,128],[60,74]],['lev',[24,110],'wr'],['grip','wr']],m:['tri','chest'],ph:['Pressa ner','Släpp upp långsamt']},
+ 'Bench Dip':{A:{h:[66,112],t:0,k:[152,166],kb:'u',w:[60,118]},B:{h:[68,140],w:[60,118],eb:'b'},pr:[['bench',8,64,122]],m:['tri','chest'],ph:['Pressa upp','Sänk långsamt']},
+ 'Dumbbell Skull Crusher':{A:{h:[122,119],t:-90,k:[156,166],kb:'u',a:[184,182]},B:{a:[192,316]},pr:[['bench',34,140,126],['db','wr',1]],m:['tri'],ph:['Sträck armarna','Sänk mot pannan']},
+ 'Dumbbell Wrist Curl':{A:{h:[70,126],t:30,l:[90,0],w:[126,114],eb:'b',hd:30},B:{hd:150},pr:[...FSEAT(70),['db','hn']],m:['fore'],ph:['Böj upp handleden','Sänk långsamt']},
+ 'Reverse Wrist Curl':{A:{h:[70,126],t:30,l:[90,0],w:[126,114],eb:'b',hd:24},B:{hd:128},pr:[...FSEAT(70),['db','hn']],m:['fore'],ph:['Lyft handryggen','Sänk långsamt']},
+ 'Cable Crunch':{vb:'0 -12 200 192',A:{h:[100,124],t:16,l:[0,-90],f:-90,w:[128,60],eb:'d'},B:{t:84,w:[160,110]},pr:[['ln',[150,-12],[150,8],6,'fq'],['cab',[150,-4],'wr'],['rope','wr']],m:['abs'],ph:['Rulla ihop','Rulla upp långsamt']},
+ 'Ab Machine':{A:{h:[72,126],t:-4,l:[90,0],w:[82,74],eb:'d'},B:{t:38,w:[110,98]},pr:[...FSEAT(72),['pad','wr',5,'top']],m:['abs'],ph:['Rulla ihop','Rulla tillbaka långsamt']},
+ 'Hanging Knee Raise':{vb:'0 -16 200 216',nf:1,A:{h:[100,104],t:0,l:[4,-2],w:[100,-6]},B:{l:[96,4]},pr:[['bar',[100,-8],1]],m:['abs'],ph:['Lyft knäna','Sänk långsamt']},
+ 'Plank':{mode:'hold',A:{h:[89,151],t:78,l:[-78,-78],f:10,w:[164,164],eb:'d'},m:['abs'],ph:['Håll kroppen rak']},
+ 'Crunch':{A:{h:[98,160],t:-90,k:[132,166],kb:'u',w:[100,158],eb:'u'},B:{t:-66,w:[118,136]},m:['abs'],ph:['Rulla upp','Sänk långsamt']},
+ 'Leg Press':{A:{h:[72,130],t:-55,l:[175,72],f:215,w:[88,140],eb:'u'},B:{l:[125,125]},pr:[['ln',[92,116],[192,50],4,'fe'],['ln',[76,140],[18,100],10,'fq'],['seat',70,138,30],['plat',['an',3,-2],35,46]],m:['quad','glute'],ph:['Pressa ut','Sänk långsamt']},
+ 'Hack Squat Machine':{A:{h:[84,84],t:-20,k:[124,166],a:[20,150]},B:{h:[100,122]},pr:[['ln',[40,-4],[104,170],5,'fe'],['ln',['hp',-12,4],['sh',-10,-4],9,'fq'],['ln',[98,170],[146,162],6,'fq'],['pad',['sh',-2,-7],6,'top']],m:['quad','glute'],ph:['Pressa upp','Sänk långsamt']},
+ 'Leg Extension':{A:{h:[70,124],t:-8,l:[90,6],a:[20,40]},B:{l:[90,88]},pr:[...FSEAT(70),['back',[56,126],[48,76]],['lev','kn','an'],['pad',['an',5,0],6,'top']],m:['quad'],ph:['Sträck benen','Sänk långsamt']},
+ 'Smith Machine Squat':{A:{h:[100,86],t:4,k:[100,168],w:[106,34],eb:'d'},B:{h:[72,124],t:42,w:[108,84]},pr:[['ln',[101,-2],[101,170],3,'fe'],['bb',['sh',-3,-4]]],m:['quad','glute'],ph:['Res dig','Sätt dig ner långsamt']},
+ 'Barbell Squat':{A:{h:[100,86],t:4,k:[100,168],w:[106,34],eb:'d'},B:{h:[72,124],t:42,w:[108,84]},pr:[['bb',['sh',-3,-4]]],m:['quad','glute'],ph:['Res dig','Sätt dig ner långsamt']},
+ 'Goblet Squat':{A:{h:[100,86],t:2,k:[100,168],w:[114,54],eb:'d'},B:{h:[84,130],t:30,w:[124,104]},pr:[['db','wr',1]],m:['quad','glute'],ph:['Res dig','Sätt dig ner långsamt']},
+ 'Bulgarian Split Squat':{A:{h:[96,86],t:6,k:[122,168],k2:[50,124],kb2:'d',f2:-80},B:{h:[92,122],t:14}, pr:[['bench',6,60,128],['db','wr']],m:['quad','glute'],ph:['Pressa upp','Sänk långsamt']},
+ 'Dumbbell Lunge':{A:{h:[100,86],k:[104,168],k2:[96,168]},B:{h:[94,124],k:[134,168],k2:[52,166],kb2:'d',f2:-60},pr:[['db','wr']],m:['quad','glute'],ph:['Kliv fram och sjunk','Pressa tillbaka']},
+ 'Dumbbell Step-Up':{vb:'0 -26 200 206',A:{h:[92,88],t:6,k:[128,132],k2:[88,168]},B:{h:[124,56],t:2,k:[126,132],k2:[108,124],kb2:'b'},pr:[['box',112,136,52,34],['db','wr']],m:['quad','glute'],ph:['Kliv upp','Kliv ner långsamt']},
+ 'Seated Leg Curl':{A:{h:[70,124],t:-8,l:[90,84],a:[20,40]},B:{l:[90,-26]},pr:[...FSEAT(70),['back',[56,126],[48,76]],['lev','kn','an'],['pad',['an',0,7],6,'top'],['pad',['kn',-12,-10],6,'top']],m:['ham'],ph:['Böj benen','Släpp ut långsamt']},
+ 'Lying Leg Curl':{A:{h:[90,117],t:90,l:[-90,-90],w:[158,134],eb:'u'},B:{l:[-90,160]},pr:[['bench',30,162,126],['lev','kn','an'],['pad',['an',0,-7],6,'top']],m:['ham'],ph:['Böj benen','Sänk långsamt']},
+ 'Dumbbell Romanian Deadlift':{A:{h:[100,86],t:0,k:[100,168],a:[0,0]},B:{h:[74,92],t:62},pr:[['db','wr']],m:['ham','glute','lowback'],ph:['Res dig med höften','Fäll fram långsamt'],tp:[.5,1.1,.4,2.5,.4]},
+ 'Barbell Romanian Deadlift':{A:{h:[100,86],t:0,k:[100,168],a:[0,0]},B:{h:[74,92],t:62},pr:[['bb','wr']],m:['ham','glute','lowback'],ph:['Res dig med höften','Fäll fram långsamt']},
+ 'Cable Pull-Through':{A:{h:[96,92],t:64,k:[104,168],a:[-26,-26]},B:{h:[100,86],t:0,a:[10,10]},pr:[['ln',[14,120],[14,170],6,'fq'],['cab',[18,160],'wr'],['rope','wr']],m:['glute','ham'],ph:['Pressa höften fram','Fäll bakåt långsamt']},
+ 'Hip Thrust Machine':{A:{h:[95,156],t:-52,k:[148,166],kb:'u',w:[92,146],eb:'u'},B:{h:[104,126],t:-88,w:[102,114]},pr:[['bench',8,54,130],['pad',['hp',0,-12],7,'top']],m:['glute','ham'],ph:['Pressa upp höften','Sänk långsamt']},
+ 'Barbell Hip Thrust':{A:{h:[95,156],t:-52,k:[148,166],kb:'u',w:[92,142],eb:'u'},B:{h:[104,126],t:-88,w:[102,112]},pr:[['bench',8,54,130],['bb',['hp',0,-14]]],m:['glute','ham'],ph:['Pressa upp höften','Sänk långsamt']},
+ 'Glute Bridge':{A:{h:[98,160],t:-90,k:[132,166],kb:'u',w:[72,165],eb:'u'},B:{h:[93,138],t:-116}, m:['glute','ham'],ph:['Pressa upp höften','Sänk långsamt']},
+ 'Hip Abduction Machine':{v:'f',A:{h:[100,114],tf:.32,l:[6,0],a:[14,-14]},B:{l:[46,8]},pr:[['ln',[100,118],[100,40],18,'fq'],['seat',100,120,48],['pad',['kn',7,0],6,'top'],['pad',['kn2',-7,0],6,'top']],m:['glute'],ph:['Pressa isär knäna','För ihop långsamt']},
+ 'Cable Glute Kickback':{A:{h:[96,88],t:28,l:[4,0],l2:[2,0],w:[150,72]},B:{l:[-40,-28]},pr:[['ln',[176,40],[176,170],6,'fq'],['cab',[172,160],'an']],m:['glute'],ph:['Sparka bakåt','För tillbaka långsamt']},
+ 'Standing Calf Raise Machine':{A:{h:[100,84],f:108,w:[112,36],eb:'d'},B:{h:[100,74],f:48,w:[112,26]},pr:[['box',94,164,34,6],['ln',[132,0],[132,170],6,'fq'],['pad',['sh',0,-8],6,'top']],m:['calf'],ph:['Upp på tå','Sänk hälarna långsamt'],tp:[.4,.9,.8,2,.4]},
+ 'Dumbbell Calf Raise':{A:{h:[100,84],f:108,a:[0,0]},B:{h:[100,74],f:48},pr:[['box',94,164,34,6],['db','wr']],m:['calf'],ph:['Upp på tå','Sänk hälarna långsamt'],tp:[.4,.9,.8,2,.4]},
+ 'Smith Machine Calf Raise':{A:{h:[100,84],f:108,w:[106,32],eb:'d'},B:{h:[100,74],f:48,w:[106,22]},pr:[['box',94,164,34,6],['ln',[97,-2],[97,170],3,'fe'],['bb',['sh',-3,-4]]],m:['calf'],ph:['Upp på tå','Sänk hälarna långsamt'],tp:[.4,.9,.8,2,.4]},
+ 'Seated Calf Raise Machine':{A:{h:[70,126],l:[90,0],f:108,w:[112,112],eb:'b'},B:{l:[102,2],f:50,w:[112,104]},pr:[...FSEAT(70),['box',106,164,30,6],['pad',['kn',0,-9],6,'top']],m:['calf'],ph:['Upp på tå','Sänk hälarna långsamt'],tp:[.4,.9,.8,2,.4]},
+ 'Leg Press Calf Raise':{A:{h:[72,130],t:-55,l:[125,125],f:212,w:[88,140],eb:'u'},B:{f:160},pr:[['ln',[92,116],[192,50],4,'fe'],['ln',[76,140],[18,100],10,'fq'],['seat',70,138,30],['plat',['to',3,-2],35,46]],m:['calf'],ph:['Pressa med tårna','Släpp tillbaka långsamt']},
+ '45° Back Extension':{A:{h:[100,102],t:140,l:[-45,-45],w:[118,140],eb:'f'},B:{t:45,w:[128,84]},pr:[['ln',[106,116],[84,170],5,'fe'],['ln',[50,158],[40,170],5,'fe'],['pad',[108,106],8],['pad',[50,152],5,'top']],m:['lowback','glute','ham'],ph:['Res dig till rak linje','Fäll ner långsamt']},
+ 'Superman':{vb:'-8 0 214 180',A:{h:[90,158],t:90,l:[-90,-90],a:[90,90]},B:{t:78,l:[-100,-100],a:[104,104]},m:['lowback','glute'],ph:['Lyft armar och ben','Sänk långsamt'],tp:[.5,1,1.2,2,.4]},
+ "Farmer's Walk":{mode:'walk',still:1,A:{h:[100,86],a:[2,0]},pr:[['db','wr'],['db',['wr2',0,0]]],m:['fore','traps','abs'],ph:['Gå med korta steg']},
+ 'Suitcase Carry':{mode:'walk',A:{h:[100,86],a:[2,0]},pr:[['db','wr']],m:['abs','fore'],ph:['Gå rakt – luta dig inte']},
+ 'Dead Hang':{mode:'hold',vb:'0 -16 200 216',nf:1,A:{h:[100,104],t:0,l:[4,-6],w:[100,-6]},pr:[['bar',[100,-8],1]],m:['fore','back'],ph:['Häng med raka armar']},
+ 'Kettlebell Swing':{A:{h:[86,90],t:68,k:[100,168],a:[-31,-31]},B:{h:[100,86],t:-4,a:[94,94]},pr:[['kb','wr']],m:['glute','ham'],ph:['Pressa höften fram','Låt den svinga ner'],tp:[.1,.6,.25,.8,.1],hl:'Svävar'},
+};
+
 
 /* ═════════ PROGRAMLÄNGD ═════════ */
 const BLOCK=8;
@@ -1195,10 +1692,11 @@ async function searchOFF(q){
 }
 
 /* ═════════ SKANNER ═════════
-   Kameran: 1920×1080, autofokus, 2× zoom och ficklampa när telefonen stöder det.
+   Telefonens inbyggda läsare (Android) eller ZXing (t.ex. iPhone).
+   Kameran: 1920×1080, autofokus, valbar zoom och ficklampa när telefonen stöder det.
    En kod godkänns först när den lästs likadant två gånger i rad och kontrollsiffran stämmer. */
 let scanSess=0,scanStream=null,scanCb=null,scanOn=false,detector=null,zxReader=null,zxCanvas=null,scanLast='',scanTorch=false,scanTick=0;
-const SCAN_TIP='Håll varan 25–30 cm bort – zooma in om koden blir liten';
+const SCAN_TIP='Håll streckkoden i rutan, 10–20 cm bort';
 /* Kontrollsiffra för EAN-8, UPC-A (12) och EAN-13 */
 function gtinOk(c){
   if(!/^\d+$/.test(c)||![8,12,13,14].includes(c.length))return false;
@@ -1244,12 +1742,12 @@ async function startScan(cb){
         if(want.length)detector=new BarcodeDetector({formats:want});
       }catch(e){detector=null}
     }
-    const zx=loadZX().then(()=>{
+    if(detector)return; // telefonens egen läsare är snabbast – ZXing behövs bara som reserv (t.ex. iPhone)
+    await loadZX().then(()=>{
       const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);
-      if(!detector)hints.set(ZXing.DecodeHintType.TRY_HARDER,true); // grundligare men långsammare – bara när ZXing är ensam
+      hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
       const r=new ZXing.MultiFormatReader();r.setHints(hints);if(sess===scanSess)zxReader=r;
     }).catch(()=>{});
-    if(!detector)await zx; // utan inbyggd läsare måste ZXing vara klar innan vi börjar
   })();
   /* Senast använda kamera direkt (sparas efter första gången), annars bakre kameran */
   let camId='';try{camId=localStorage.getItem('scanCam')||''}catch(e){}
@@ -1268,7 +1766,7 @@ async function startScan(cb){
   tuneCamera().then(()=>{const inf=document.getElementById('scan-info');inf.textContent=[inf.textContent,detector?'inbyggd läsare':'ZXing'].filter(Boolean).join(' · ')});
 }
 /* Klipp ut det som syns i rutan (varannan gång ett bredare band) och skala ner – snabbare och säkrare */
-function scanCrop(v){
+function scanCrop(v,max){
   const vw=v.videoWidth,vh=v.videoHeight,er=v.getBoundingClientRect(),br=document.querySelector('.scan-box').getBoundingClientRect();
   const k=Math.max(er.width/vw,er.height/vh),ox=er.left+(er.width-vw*k)/2,oy=er.top+(er.height-vh*k)/2;
   let x,y,w,h;
@@ -1276,7 +1774,7 @@ function scanCrop(v){
   else{x=0;w=vw;h=vh*.5;y=((br.top+br.height/2-oy)/k)-h/2}
   x=Math.max(0,x);y=Math.max(0,y);w=Math.min(vw-x,w);h=Math.min(vh-y,h);
   if(!(w>20&&h>20)){x=0;y=vh*.25;w=vw;h=vh*.5}
-  const s=Math.min(1,960/w),c=zxCanvas||(zxCanvas=document.createElement('canvas'));
+  const s=Math.min(1,(max||960)/w),c=zxCanvas||(zxCanvas=document.createElement('canvas'));
   c.width=Math.round(w*s);c.height=Math.round(h*s);
   c.getContext('2d',{willReadFrequently:true}).drawImage(v,x,y,w,h,0,0,c.width,c.height);
   return c;
@@ -1287,7 +1785,8 @@ async function scanLoop(){
   if(v.readyState>=2&&v.videoWidth){
     scanTick++;
     try{
-      if(detector&&(!zxReader||scanTick%3!==0)){const c=await detector.detect(v);if(c.length)onRead(c[0].rawValue)}
+      /* Varannan gång hela bilden, varannan gång bara rutan i full upplösning – då hittas även små koder */
+      if(detector){const c=await detector.detect(scanTick%2?v:scanCrop(v,4000));if(c.length)onRead(c[0].rawValue)}
       else if(zxReader){
         const src=new ZXing.HTMLCanvasElementLuminanceSource(scanCrop(v));
         let r=null;try{r=zxReader.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(src)))}catch(e){}
@@ -1295,7 +1794,7 @@ async function scanLoop(){
       }
     }catch(e){}
   }
-  if(scanOn){autoRefocus();setTimeout(scanLoop,detector?60:40)}
+  if(scanOn){autoRefocus();setTimeout(scanLoop,30)}
 }
 /* Kamerainställningar. applyConstraints ersätter ALLA tidigare inställningar,
    så hela uppsättningen skickas varje gång (annars tappas fokus, zoom och upplösning). */
@@ -1325,11 +1824,12 @@ async function pickMainCamera(){
     keep(main.deviceId);
   }catch(e){}
 }
-/* Autofokus, 2× zoom och ficklampa – bara det kameran faktiskt klarar */
+/* Autofokus, zoom och ficklampa – bara det kameran faktiskt klarar */
 async function tuneCamera(){
   const t=scanStream&&scanStream.getVideoTracks()[0];if(!t||!t.getCapabilities)return;
   camCap={};camZoom=null;try{camCap=t.getCapabilities()}catch(e){}
-  if(camCap.zoom&&camCap.zoom.max>=1)camZoom=Math.max(camCap.zoom.min||1,Math.min(2,camCap.zoom.max));
+  let zPref=1;try{zPref=+localStorage.getItem('scanZoom')||1}catch(e){}
+  if(camCap.zoom&&camCap.zoom.max>=1)camZoom=Math.max(camCap.zoom.min||1,Math.min(zPref,camCap.zoom.max));
   scanTorch=!!camCap.torch;document.getElementById('scan-torch').hidden=!camCap.torch;torchBtn();
   const zs=camCap.zoom?[1,2,3,4].filter(z=>z>=(camCap.zoom.min||1)&&z<=camCap.zoom.max):[],zb=document.getElementById('scan-zoom');
   zb.hidden=zs.length<2;zb.innerHTML=zs.map(z=>`<button aria-pressed="${z===camZoom}" onclick="setZoom(${z})">${z}×</button>`).join('');
@@ -1338,14 +1838,14 @@ async function tuneCamera(){
   document.getElementById('scan-info').textContent=[st.width&&st.height?st.width+'×'+st.height:'',st.focusMode?'fokus: '+st.focusMode:'',st.zoom?'zoom '+(Math.round(st.zoom*10)/10)+'×':''].filter(Boolean).join(' · ');
 }
 async function setZoom(z){
-  camZoom=z;document.querySelectorAll('#scan-zoom button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===z+'×'));
+  camZoom=z;try{localStorage.setItem('scanZoom',z)}catch(e){}document.querySelectorAll('#scan-zoom button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===z+'×'));
   scanLastFocus=0;await camApply();
 }
 /* Hittas ingen kod på en stund: be kameran fokusera om mitt i rutan (många Android-kameror fastnar annars) */
 let scanLastFocus=0,scanLastHit=0;
 async function autoRefocus(){
   const now=Date.now(),fm=camCap.focusMode||[];
-  if(!fm.includes('single-shot')||now-scanLastHit<3000||now-scanLastFocus<3500)return;
+  if(!fm.includes('single-shot')||now-scanLastHit<2000||now-scanLastFocus<2500)return;
   scanLastFocus=now;
   const v=document.getElementById('scan-v'),r=v.getBoundingClientRect(),br=document.querySelector('.scan-box').getBoundingClientRect();
   const y=Math.min(1,Math.max(0,(br.top+br.height/2-r.top)/(r.height||1)));
@@ -1393,7 +1893,7 @@ async function gotCode(code){
   }
   stopScan();
   if(prod){scanCb&&scanCb(prod,code)}
-  else{toast(name?'Näringsvärde saknas – fyll i eller fotografera det':'Varan hittades inte – fyll i eller fotografera näringsvärdet');scanCb&&scanCb(null,code,name)}
+  else{toast(name?'Näringsvärde saknas – fyll i eller fotografera det':'Varan hittades inte – fyll i eller fotografera näringsvärdet');scanCb&&scanCb(null,code,name?{n:name}:null)}
 }
 function stopScan(){
   scanOn=false;detector=null;scanSess++;
@@ -1401,14 +1901,6 @@ function stopScan(){
   document.getElementById('scan').classList.remove('seen','ok');
   if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}
   document.getElementById('scan').classList.remove('show');
-}
-
-/* ═════════ MÅLTIDSREDIGERARE ═════════ */
-let ED=null;
-function mealSub(i){
-  const e=(S.eaten[today()]||{})[i];
-  if(e){const L=loggedOf(i),m=L||scaledPlan()[i];return `Ätit ${m.kcal} kcal · ${m.p} g protein`}
-  const n=mealNeed(i);return `Behöver ca ${n.kcal} kcal · ${n.p} g protein`;
 }
 function macroChips(v,ref){
   const w=(k,tol)=>ref&&v[k]<ref[k]-tol?' warn':'';
@@ -1544,7 +2036,7 @@ function nextMealIdx(){const plan=scaledPlan(),e=S.eaten[today()]||{},m=nowMin()
 function quickScan(){openEditor(nextMealIdx(),'scan')}
 function pantryScan(){startScan((prod,code)=>{if(prod){toast(prod.n+' sparad i skafferiet');render()}else{openEditor(nextMealIdx());ED.mode='manual';ED.manual={code};renderSheet()}})}
 
-/* ═════════ CLAUDE: BALANSERA DAGEN ═════════ */
+/* ═════════ AI: BALANSERA DAGEN ═════════ */
 async function balanceDay(){
   if(aiBusy)return;
   const wish=(document.getElementById('ai-wish').value||'').trim();
@@ -1712,7 +2204,7 @@ function coSteps(C){
   st.push({t:'cool'},{t:'done'});
   return st;
 }
-const coSess=C=>findSession((C||S.coach).sid);
+const coSess=C=>{C=C||S.coach;const s=findSession(C.sid);return s&&C.swap&&Object.keys(C.swap).length?swapSess(s,C.swap):s};
 const activeCoach=()=>S.coach&&S.coach.date===today()?S.coach:null;
 let coIsOpen=false,coInt=null,wl=null,actx=null;
 
@@ -1755,7 +2247,7 @@ function coRender(){
   el.style.setProperty('--c',s.c);
   el.innerHTML=`<div class="co-top"><button class="co-x" onclick="coClose()">${st.t==='done'?'✕ Stäng':'✕ Pausa'}</button><div class="co-where">${where}</div><button class="co-snd" onclick="toggleVoice()" aria-label="${S.voice?'Stäng av uppläsning':'Slå på uppläsning'}">${S.voice?'🔊':'🔇'}</button></div>
     <div class="co-bar"><i style="width:${Math.round(C.i/(steps.length-1)*100)}%"></i></div>
-    ${restFull?coRestScreen(s,steps):({intro:coIntro,warm:coWarm,find:coFind,set:coSetScreen,rate:coRate,cool:coCool,done:coDone})[st.t](st,s,steps)}`;
+    ${C.alt?coAltScreen(s):restFull?coRestScreen(s,steps):({intro:coIntro,warm:coWarm,find:coFind,set:coSetScreen,rate:coRate,cool:coCool,done:coDone})[st.t](st,s,steps)}`;
 }
 const foot=(main,extra='')=>`<div class="co-foot">${main}${extra}</div>`;
 const backLink=()=>`<button class="co-link" onclick="coPrev()">‹ Tillbaka</button>`;
@@ -1809,7 +2301,10 @@ function coFind(st,s){
     ${I.mus?`<p class="co-p">Tränar: ${I.mus.toLowerCase()}.</p>`:''}
     <div class="co-card"><h3>Ställ in maskinen</h3><p class="co-p" style="margin:0">${I.set||'Ställ in sätet så att du sitter stadigt och bekvämt.'}</p>
       ${ex.note?`<p class="co-p co-note">${ex.note}</p>`:''}</div>
+    ${figHTML(ex.n,true)}
     <div class="co-sug"><b>Idag: ${n} set × ${ex.r} ${uw(ex)}${p.first?'':` med ${kgTxt(p.kg)} kg`}.</b><br>${p.msg}</div>
+    ${ex.swapped?`<div class="co-sug"><b>Utbytt idag.</b> Programmets övning är ${escH(EXI[ex.swapped].sv)}.</div>`:''}
+    <button class="co-alt" onclick="coAltOpen()"><span>Finns inte maskinen här?<small>Visa övningar som tränar samma muskler</small></span><b>Byt</b></button>
     ${videoBtn(ex)}
   </div>${foot(`<button class="co-btn" onclick="coNext()">Jag är redo</button>`,
     `<div class="co-links">${backLink()}${left>0?`<button class="co-link" onclick="coBusy()">Upptagen? Ta en annan först</button>`:''}</div>`)}`;
@@ -1834,7 +2329,8 @@ function coSetScreen(st,s){
     reps=d.reps??(cur.ok?cur.reps:p.reps[k]);
   }
   const last=!st.w&&st.k===n-1;
-  const how=`<ol class="co-steps">${(I.how||[]).map(x=>`<li><span>${x}</span></li>`).join('')}</ol><p class="co-tempo">Lyft på 1 sekund, sänk långsamt på 2–3 sekunder. Andas ut när du lyfter.</p>`;
+  const how=`${figHTML(ex.n,true)}<ol class="co-steps">${(I.how||[]).map(x=>`<li><span>${x}</span></li>`).join('')}</ol><p class="co-tempo">Lyft på 1 sekund, sänk långsamt på 2–3 sekunder. Andas ut när du lyfter.</p>`;
+  const noneYet=!log.some(x=>x&&x.ok);
   const showHow=st.w||st.k===0;
   return `<div class="co-body">${restBanner()}
     <div class="co-kicker">${ex.sv}</div>
@@ -1845,7 +2341,7 @@ function coSetScreen(st,s){
     <div class="st-lbl"><span>${{m:'Meter du gick',s:'Sekunder du höll'}[unitOf(ex)]||'Repetitioner du gjorde'}</span></div>
     <div class="stepper"><button aria-label="Färre repetitioner" onclick="coStep('reps',-${unitOf(ex)==='m'?5:unitOf(ex)==='s'?5:1})">−</button><div class="st-val"><input id="co-reps" type="number" inputmode="numeric" min="0" value="${reps}" oninput="coDraft('reps',this.value)"><em>${ue(ex)}</em></div><button aria-label="Fler repetitioner" onclick="coStep('reps',${unitOf(ex)?5:1})">+</button></div>
     ${showHow?`<div class="co-card"><h3>Så gör du</h3>${how}</div>`:`<details class="co-card co-more"><summary>Visa hur du gör</summary>${how}</details>`}
-  </div>${foot(`<button class="co-btn" onclick="coSetDone()">${last?'Klart – sista setet':`Klart – vila ${durSv(st.w?60:ex.rest)}`}</button>`,`<div class="co-links">${backLink()}${!st.w&&!last?'<button class="co-link" onclick="coSkipEx()">Hoppa över resten av övningen</button>':''}</div>`)}`;
+  </div>${foot(`<button class="co-btn" onclick="coSetDone()">${last?'Klart – sista setet':`Klart – vila ${durSv(st.w?60:ex.rest)}`}</button>`,`<div class="co-links">${backLink()}${noneYet?'<button class="co-link" onclick="coAltOpen()">Byt övning</button>':''}${!st.w&&!last?'<button class="co-link" onclick="coSkipEx()">Hoppa över resten av övningen</button>':''}</div>`)}`;
 }
 function coSkipEx(){const C=S.coach,steps=coSteps(C),st=steps[C.i];let j=C.i+1;while(j<steps.length&&!(steps[j].t==='rate'&&steps[j].ei===st.ei))j++;C.rest=null;C.draft={};save();coGo(Math.min(j,steps.length-1));toast('Resten av övningen hoppas över')}
 function coDraft(f,v){const C=S.coach;(C.draft[C.i]=C.draft[C.i]||{})[f]=v;save()}
@@ -2096,6 +2592,7 @@ const dayName=()=>{const s=new Date().toLocaleDateString('sv-SE',{weekday:'long'
 const kcalTxt=n=>Math.round(n).toLocaleString('sv-SE');
 const escH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const escA=s=>escH(s).replace(/\\/g,'\\\\');
+const jsA=s=>escH(JSON.stringify(String(s)));
 
 /* ─── ikoner ─── */
 const sv=(p,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -2450,14 +2947,14 @@ function renderEditor(){
       <button class="ib t" onclick="edView('swap',${i})">${IC.swap}<span>Byt</span></button><button class="ib d" onclick="edOp('del',${i})" aria-label="Ta bort ${escH(x.sv)}">${IC.x}</button></div></li>`}).join('')}</ol>
     <div class="sh-btns"><button class="pri" onclick="edView('add')">${IC.plus} Lägg till övning</button>${sessionList(EDS.sid)?'<button onclick="edReset()">Återställ till programmets övningar</button>':''}</div>`;
   }else if(EDS.view==='swap'){
-    const cur=L[EDS.i],cx=EXI[cur.n],alts=EXLIB.filter(x=>x.m===cx.m&&x.n!==cur.n);
-    body=top('Byt ut '+escH(cx.sv),`Andra övningar för ${MGN[cx.m].toLowerCase()}. Vill du träna en annan muskel? Lägg till en övning i stället.`,'list')+
-      `<div class="exos">${alts.map(x=>exRow(x,`edSwapTo('${escA(x.n)}')`,L.some(e=>e.n===x.n)?'<em class="tag">Finns redan</em>':'')).join('')||'<p class="small">Inga fler övningar för den här muskelgruppen.</p>'}</div>`;
+    const cur=L[EDS.i],cx=EXI[cur.n],alts=altsFor(cur.n).filter(a=>!L.some(e=>e.n===a.x.n));
+    body=top('Byt ut '+escH(cx.sv),`Övningar som tränar ${MGN[cx.m].toLowerCase()}. Bra om maskinen saknas på ditt gym.`,'list')+
+      `<div class="alts">${alts.map(a=>altRow(a,`edSwapTo(${jsA(a.x.n)})`,cur.n)).join('')||'<p class="small">Inga fler övningar för den här muskelgruppen.</p>'}</div>`;
   }else if(EDS.view==='add'){
     body=top('Lägg till övning','Välj muskelgrupp.','list')+`<div class="mg-grid">${MG.map(([k,n])=>`<button onclick="EDS.g='${k}';edView('group')"><b>${n}</b><span>${EXLIB.filter(x=>x.m===k).length} övningar</span></button>`).join('')}</div>`;
   }else if(EDS.view==='group'){
     const xs=EXLIB.filter(x=>x.m===EDS.g);
-    body=top(MGN[EDS.g],'Tryck för att lägga till sist i passet.','add')+`<div class="exos">${xs.map(x=>L.some(e=>e.n===x.n)?`<div class="exo off"><span class="exl-n">${escH(x.sv)}<small>Finns redan i passet</small></span></div>`:exRow(x,`edAddEx('${escA(x.n)}')`,`<span class="ib t">${IC.plus}</span>`)).join('')}</div>`;
+    body=top(MGN[EDS.g],'Tryck för att lägga till sist i passet.','add')+`<div class="exos">${xs.map(x=>L.some(e=>e.n===x.n)?`<div class="exo off"><span class="exl-n">${escH(x.sv)}<small>Finns redan i passet</small></span></div>`:exRow(x,`edAddEx(${jsA(x.n)})`,`<span class="ib t">${IC.plus}</span>`)).join('')}</div>`;
   }
   el.innerHTML=`<div class="sh-grip"></div>${body}`;
 }
@@ -2515,7 +3012,7 @@ function closeSheet(){document.getElementById('sheet-bg').classList.remove('show
 function openAdd(slot,mode){FD={slot:slot||defaultSlot(),mode:mode||'search',q:'',online:[],busy:false,list:[]};showSheet();setTimeout(()=>{const q=document.getElementById('fd-q');q&&q.focus()},150)}
 function openScan(slot){
   const sl=slot||(FD&&FD.slot)||defaultSlot();closeSheet();
-  startScan((prod,code,name)=>{FD=prod?{slot:sl,mode:'portion',item:itemOf(prod),amt:prod.def||100}:{slot:sl,mode:'manual',code:code||'',name:name||''};showSheet()});
+  startScan((prod,code,part)=>{FD=prod?{slot:sl,mode:'portion',item:itemOf(prod),amt:prod.def||100}:{slot:sl,mode:'manual',code:code||'',pre:part&&part.n?{n:part.n+(part.brand?' – '+part.brand:'')}:{}};showSheet()});
 }
 function openEntry(i){
   const x=dayFood()[i];if(!x)return;
@@ -2579,59 +3076,8 @@ function fdManual(){
   addToPantry(it);FD.item=it;FD.amt=it.def;fdAdd();
 }
 function fdSlot(k){FD.slot=k;renderFD()}
-function fdMode(m){FD.mode=m;renderFD();if(m==='search')setTimeout(()=>{const q=document.getElementById('fd-q');q&&q.focus()},60)}
-function renderFD(){
-  const s=document.getElementById('sheet');if(!s||!FD)return;
-  const ed=FD.edit!=null,slots=`<div class="slot-row" role="group" aria-label="Måltid">${SLOTS.map(([k,n])=>`<button aria-pressed="${FD.slot===k}" onclick="fdSlot('${k}')">${n}</button>`).join('')}</div>`;
-  const tabs=ed?'':`<div class="fd-tabs" role="tablist">${[['search','Sök',IC.search],['scan','Skanna',IC.scan],['recent','Senaste',IC.clock],['quick','Snabbt',IC.edit]].map(([m,l,i])=>`<button role="tab" aria-selected="${FD.mode===m}" onclick="${m==='scan'?'openScan()':`fdMode('${m}')`}">${i}<span>${l}</span></button>`).join('')}</div>`;
-  let body='';
-  if(FD.mode==='search'){
-    body=`<div class="fd-q">${IC.search}<input id="fd-q" class="inp" type="search" placeholder="Sök livsmedel, t.ex. kvarg" value="${escH(FD.q)}" oninput="fdInput(this.value)" onkeydown="if(event.key==='Enter'){clearTimeout(fdT);fdOnline()}" autocomplete="off"></div><div id="fd-res">${fdRes()}</div>`;
-  }else if(FD.mode==='recent'){
-    FD.list=(S.recent||[]).map(itemOf);
-    body=FD.list.length?`<div class="fr-l">${FD.list.map((x,i)=>`<button class="fr" onclick="fdPick(${i})"><span class="exl-n">${escH(x.n)}<small>${x.brand?escH(x.brand)+' · ':''}${fdPer(x)}</small></span></button>`).join('')}</div>`:'<p class="sh-p">Här hamnar det du lägger till, så att du snabbt kan välja det igen.</p>';
-  }else if(FD.mode==='quick'){
-    const v=FD.qv||{};
-    body=`<p class="sh-p">Om du vet ungefär, till exempel från en förpackning eller restaurang.</p>
-      <label class="st-lbl" for="q-n"><span>Vad åt du?</span><small>Valfritt</small></label><input id="q-n" class="inp" value="${escH(v.n||'')}" placeholder="T.ex. kebabtallrik">
-      <div class="q-grid"><label><span>Kalorier</span><div class="field"><input id="q-k" type="number" inputmode="numeric" value="${v.k||''}" placeholder="0"><em>kcal</em></div></label>
-      <label><span>Protein</span><div class="field"><input id="q-p" type="number" inputmode="numeric" value="${v.p||''}" placeholder="0"><em>g</em></div></label>
-      <label><span>Kolhydrater</span><div class="field"><input id="q-c" type="number" inputmode="numeric" value="${v.c||''}" placeholder="0"><em>g</em></div></label>
-      <label><span>Fett</span><div class="field"><input id="q-f" type="number" inputmode="numeric" value="${v.f||''}" placeholder="0"><em>g</em></div></label></div>
-      <div class="sh-btns"><button class="pri" onclick="fdQuick()">${ed?'Spara':'Lägg till i '+SLOTN[FD.slot].toLowerCase()}</button>${ed?'<button class="danger" onclick="fdDel()">Ta bort</button>':''}</div>`;
-  }else if(FD.mode==='manual'){
-    body=`<div class="note">${FD.name?`${escH(FD.name)} saknar näringsvärde i databasen.`:`Varan${FD.code?` (${escH(FD.code)})`:''} finns inte i databasen.`} Fotografera näringsvärdet eller skriv av det från förpackningen – det sparas så att du slipper nästa gång.</div>
-      <button class="btn sec full" id="m-photo-btn" style="margin-top:.7rem" ${FD.photoBusy?'disabled':''} onclick="document.getElementById('m-photo').click()">${IC.scan}${FD.photoBusy?'Gemini läser av…':'Fotografera näringsvärdet'}</button>
-      <input type="file" id="m-photo" accept="image/*" capture="environment" style="display:none" onchange="fdPhoto(this.files[0])">
-      <label class="st-lbl" for="m-n"><span>Namn</span></label><input id="m-n" class="inp" value="${escH(FD.name||'')}" placeholder="T.ex. Proteinpudding vanilj">
-      <div class="kick" style="margin-top:1rem">Per 100 g</div>
-      <div class="q-grid"><label><span>Kalorier</span><div class="field"><input id="m-k" type="number" inputmode="decimal"><em>kcal</em></div></label>
-      <label><span>Protein</span><div class="field"><input id="m-p" type="number" inputmode="decimal"><em>g</em></div></label>
-      <label><span>Kolhydrater</span><div class="field"><input id="m-c" type="number" inputmode="decimal"><em>g</em></div></label>
-      <label><span>Fett</span><div class="field"><input id="m-f" type="number" inputmode="decimal"><em>g</em></div></label></div>
-      <label class="st-lbl" for="m-g"><span>Hur mycket åt du?</span></label><div class="field"><input id="m-g" type="number" inputmode="decimal" value="100"><em>g</em></div>
-      <div class="sh-btns"><button class="pri" onclick="fdManual()">Lägg till i ${SLOTN[FD.slot].toLowerCase()}</button></div>`;
-  }else if(FD.mode==='portion'){
-    const x=FD.item,g=x.unit==='g',chips=g?[[x.def!==100?x.def:null,'1 portion'],[100,'100 g'],[x.def!==100?x.def*2:200,x.def!==100?'2 portioner':'200 g']].filter(c=>c[0]):[[1,'1 '+x.unit],[2,'2 '+x.unit],[3,'3 '+x.unit]];
-    body=`${ed?'':`<button class="lnk" style="padding:0;min-height:2rem" onclick="fdMode('search')">‹ Tillbaka till sök</button>`}
-      <div class="fd-item"><div class="sh-t">${escH(x.n)}</div><div class="sh-sub">${x.brand?escH(x.brand)+' · ':''}${fdPer(x)}</div></div>
-      <div class="chips">${chips.map(([v,l])=>`<button onclick="fdAmt(${v});document.getElementById('fd-a').value=${v}">${l}${g&&l.includes('portion')?` · ${v} g`:''}</button>`).join('')}</div>
-      <div class="st-lbl"><span>Hur mycket?</span><small>Tryck på siffran för att skriva</small></div>
-      <div class="stepper"><button aria-label="Mindre" onclick="fdStep(-1)">−</button><div class="st-val"><input id="fd-a" type="number" inputmode="decimal" value="${FD.amt}" oninput="fdAmt(this.value.replace(',','.'))"><em>${x.unit}</em></div><button aria-label="Mer" onclick="fdStep(1)">+</button></div>
-      <div id="fd-mac">${macHtml(fdMac(x,FD.amt))}</div>
-      <div class="sh-btns"><button class="pri" onclick="fdAdd()">${ed?'Spara':'Lägg till i '+SLOTN[FD.slot].toLowerCase()}</button>${ed?'<button class="danger" onclick="fdDel()">Ta bort</button>':''}</div>`;
-  }
-  s.innerHTML=`<div class="sh-grip"></div><div class="sh-top"><div><div class="sh-t">${ed?'Ändra':'Lägg till mat'}</div></div><button class="sh-x" onclick="closeSheet()">Stäng</button></div>${slots}${tabs}<div class="fd-body">${body}</div>`;
-}
-
-/* ─── Fotografera näringsvärdet: Gemini läser av tabellen (eller uppskattar en måltid) ─── */
-function shrinkImage(file){return new Promise((res,rej)=>{
-  const img=new Image(),url=URL.createObjectURL(file);
-  img.onload=()=>{const k=Math.min(1,1568/Math.max(img.width,img.height)),c=document.createElement('canvas');
-    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.85).split(',')[1])};
-  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Bilden gick inte att läsa.'))};img.src=url;
-})}
+async function shrinkImg(file,max){const bm=await createImageBitmap(file),k=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85).split(',')[1]}
+function fdKeep(){const g=id=>{const el=document.getElementById(id);return el?el.value:''};if(FD&&FD.mode==='manual')FD.pre={...(FD.pre||{}),n:g('m-n')||(FD.pre||{}).n,g:g('m-g')}}
 const LABEL_SYSTEM=`Du är en exakt närings- och livsmedelsanalytiker i en kosthållningsapp.
 Din uppgift är att extrahera eller uppskatta näringsvärden utifrån användarens indata (bild på näringsdeklaration, bild på en måltid eller textbeskrivning).
 
@@ -2666,29 +3112,66 @@ function labelTo100(j){
   const sv=+j.serving_size_g>0?+j.serving_size_g:null,k=j.basis==='per_serving'&&sv?100/sv:1;
   return{k:j.calories_kcal*k,p:j.protein_g*k,c:j.carbs_g*k,f:j.fat_g*k,g:sv||100,guess:j.basis==='per_serving'&&!sv};
 }
-async function fdPhoto(file){
+async function fdLabel(file){
   if(!file||!FD)return;
   if(!S.geminiKey){toast('Lägg in en gratis Gemini-nyckel under Inställningar → Mer inställningar');return}
-  const b=document.getElementById('m-photo-btn');FD.photoBusy=true;if(b){b.disabled=true;b.textContent='Gemini läser av…'}
+  fdKeep();FD.busy=true;renderFD();
   try{
-    const j=await aiLabel(await shrinkImage(file)),v=labelTo100(j);
-    const set=(id,x)=>{const el=document.getElementById(id);if(el&&isFinite(x))el.value=Math.round(x*10)/10};
-    set('m-k',v.k);set('m-p',v.p);set('m-c',v.c);set('m-f',v.f);set('m-g',v.g);
-    const n=document.getElementById('m-n');if(n&&!n.value.trim()&&j.product_name)n.value=j.product_name;
+    const j=await aiLabel(await shrinkImg(file,1400)),v=labelTo100(j),r1=x=>isFinite(x)?Math.round(x*10)/10:'';
+    if(!FD)return;
+    FD.pre={...(FD.pre||{}),n:(FD.pre&&FD.pre.n)||j.product_name||'',k:r1(v.k),p:r1(v.p),c:r1(v.c),f:r1(v.f),g:v.g};
     toast(j.confidence_score<.6||v.guess?'Osäker avläsning – kontrollera siffrorna noga':j.basis==='per_serving'?'Uppskattat från bilden – kontrollera siffrorna':'Näringsvärdet är ifyllt – kontrollera siffrorna');
-  }catch(e){toast(e instanceof SyntaxError?'Gemini kunde inte läsa tabellen. Försök igen.':e.message)}
-  FD.photoBusy=false;if(b){b.disabled=false;b.innerHTML=IC.scan+'Fotografera näringsvärdet'}
-  const inp=document.getElementById('m-photo');if(inp)inp.value='';
+  }catch(e){toast(e instanceof SyntaxError?'Gemini kunde inte läsa etiketten. Försök igen.':e.message||'Kunde inte läsa bilden – fyll i själv')}
+  if(FD){FD.busy=false;renderFD()}
 }
+function fdMode(m){FD.mode=m;renderFD();if(m==='search')setTimeout(()=>{const q=document.getElementById('fd-q');q&&q.focus()},60)}
+function renderFD(){
+  const s=document.getElementById('sheet');if(!s||!FD)return;
+  const ed=FD.edit!=null,slots=`<div class="slot-row" role="group" aria-label="Måltid">${SLOTS.map(([k,n])=>`<button aria-pressed="${FD.slot===k}" onclick="fdSlot('${k}')">${n}</button>`).join('')}</div>`;
+  const tabs=ed?'':`<div class="fd-tabs" role="tablist">${[['search','Sök',IC.search],['scan','Skanna',IC.scan],['recent','Senaste',IC.clock],['quick','Snabbt',IC.edit]].map(([m,l,i])=>`<button role="tab" aria-selected="${FD.mode===m}" onclick="${m==='scan'?'openScan()':`fdMode('${m}')`}">${i}<span>${l}</span></button>`).join('')}</div>`;
+  let body='';
+  if(FD.mode==='search'){
+    body=`<div class="fd-q">${IC.search}<input id="fd-q" class="inp" type="search" placeholder="Sök livsmedel, t.ex. kvarg" value="${escH(FD.q)}" oninput="fdInput(this.value)" onkeydown="if(event.key==='Enter'){clearTimeout(fdT);fdOnline()}" autocomplete="off"></div><div id="fd-res">${fdRes()}</div>`;
+  }else if(FD.mode==='recent'){
+    FD.list=(S.recent||[]).map(itemOf);
+    body=FD.list.length?`<div class="fr-l">${FD.list.map((x,i)=>`<button class="fr" onclick="fdPick(${i})"><span class="exl-n">${escH(x.n)}<small>${x.brand?escH(x.brand)+' · ':''}${fdPer(x)}</small></span></button>`).join('')}</div>`:'<p class="sh-p">Här hamnar det du lägger till, så att du snabbt kan välja det igen.</p>';
+  }else if(FD.mode==='quick'){
+    const v=FD.qv||{};
+    body=`<p class="sh-p">Om du vet ungefär, till exempel från en förpackning eller restaurang.</p>
+      <label class="st-lbl" for="q-n"><span>Vad åt du?</span><small>Valfritt</small></label><input id="q-n" class="inp" value="${escH(v.n||'')}" placeholder="T.ex. kebabtallrik">
+      <div class="q-grid"><label><span>Kalorier</span><div class="field"><input id="q-k" type="number" inputmode="numeric" value="${v.k||''}" placeholder="0"><em>kcal</em></div></label>
+      <label><span>Protein</span><div class="field"><input id="q-p" type="number" inputmode="numeric" value="${v.p||''}" placeholder="0"><em>g</em></div></label>
+      <label><span>Kolhydrater</span><div class="field"><input id="q-c" type="number" inputmode="numeric" value="${v.c||''}" placeholder="0"><em>g</em></div></label>
+      <label><span>Fett</span><div class="field"><input id="q-f" type="number" inputmode="numeric" value="${v.f||''}" placeholder="0"><em>g</em></div></label></div>
+      <div class="sh-btns"><button class="pri" onclick="fdQuick()">${ed?'Spara':'Lägg till i '+SLOTN[FD.slot].toLowerCase()}</button>${ed?'<button class="danger" onclick="fdDel()">Ta bort</button>':''}</div>`;
+  }else if(FD.mode==='manual'){
+    const pr=FD.pre||{},v=x=>x==null||x===''?'':x;
+    body=`<div class="note">${pr.n?`<b>${escH(pr.n)}</b> saknar näringsvärde i databasen.`:`Varan${FD.code?` (${escH(FD.code)})`:''} finns inte i databasen.`} Fotografera näringsvärdet på förpackningen, eller skriv av det. Varan sparas så att den känns igen nästa gång.</div>
+      <label class="btn pri full lbl-btn" ${FD.busy?'aria-disabled="true"':''}>${IC.scan}${FD.busy?'Gemini läser etiketten…':'Fotografera näringsvärdet'}<input type="file" accept="image/*" capture="environment" hidden onchange="fdLabel(this.files[0])" ${FD.busy?'disabled':''}></label>
+      ${S.geminiKey?'':'<p class="small" style="margin-top:.4rem">Fotofunktionen kräver en gratis Gemini-nyckel under Inställningar → Mer inställningar.</p>'}
+      <label class="st-lbl" for="m-n"><span>Namn</span></label><input id="m-n" class="inp" value="${escH(pr.n||'')}" placeholder="T.ex. Proteinpudding vanilj">
+      <div class="kick" style="margin-top:1rem">Per 100 g</div>
+      <div class="q-grid"><label><span>Kalorier</span><div class="field"><input id="m-k" type="number" inputmode="decimal" value="${v(pr.k)}"><em>kcal</em></div></label>
+      <label><span>Protein</span><div class="field"><input id="m-p" type="number" inputmode="decimal" value="${v(pr.p)}"><em>g</em></div></label>
+      <label><span>Kolhydrater</span><div class="field"><input id="m-c" type="number" inputmode="decimal" value="${v(pr.c)}"><em>g</em></div></label>
+      <label><span>Fett</span><div class="field"><input id="m-f" type="number" inputmode="decimal" value="${v(pr.f)}"><em>g</em></div></label></div>
+      <label class="st-lbl" for="m-g"><span>Hur mycket åt du?</span></label><div class="field"><input id="m-g" type="number" inputmode="decimal" value="${v(pr.g)||100}"><em>g</em></div>
+      <div class="sh-btns"><button class="pri" onclick="fdManual()">Lägg till i ${SLOTN[FD.slot].toLowerCase()}</button></div>`;
+  }else if(FD.mode==='portion'){
+    const x=FD.item,g=x.unit==='g',chips=g?[[x.def!==100?x.def:null,'1 portion'],[100,'100 g'],[x.def!==100?x.def*2:200,x.def!==100?'2 portioner':'200 g']].filter(c=>c[0]):[[1,'1 '+x.unit],[2,'2 '+x.unit],[3,'3 '+x.unit]];
+    body=`${ed?'':`<button class="lnk" style="padding:0;min-height:2rem" onclick="fdMode('search')">‹ Tillbaka till sök</button>`}
+      <div class="fd-item"><div class="sh-t">${escH(x.n)}</div><div class="sh-sub">${x.brand?escH(x.brand)+' · ':''}${fdPer(x)}</div></div>
+      <div class="chips">${chips.map(([v,l])=>`<button onclick="fdAmt(${v});document.getElementById('fd-a').value=${v}">${l}${g&&l.includes('portion')?` · ${v} g`:''}</button>`).join('')}</div>
+      <div class="st-lbl"><span>Hur mycket?</span><small>Tryck på siffran för att skriva</small></div>
+      <div class="stepper"><button aria-label="Mindre" onclick="fdStep(-1)">−</button><div class="st-val"><input id="fd-a" type="number" inputmode="decimal" value="${FD.amt}" oninput="fdAmt(this.value.replace(',','.'))"><em>${x.unit}</em></div><button aria-label="Mer" onclick="fdStep(1)">+</button></div>
+      <div id="fd-mac">${macHtml(fdMac(x,FD.amt))}</div>
+      <div class="sh-btns"><button class="pri" onclick="fdAdd()">${ed?'Spara':'Lägg till i '+SLOTN[FD.slot].toLowerCase()}</button>${ed?'<button class="danger" onclick="fdDel()">Ta bort</button>':''}</div>`;
+  }
+  s.innerHTML=`<div class="sh-grip"></div><div class="sh-top"><div><div class="sh-t">${ed?'Ändra':'Lägg till mat'}</div></div><button class="sh-x" onclick="closeSheet()">Stäng</button></div>${slots}${tabs}<div class="fd-body">${body}</div>`;
+}
+
+/* ZXing laddas bara när telefonen saknar inbyggd streckkodsläsare */
 function loadZX(){return new Promise((res,rej)=>{if(window.ZXing)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-/* ═════════ KROPP ═════════ */
-let CH=null;
-function weightSeries(days){
-  const out=[];for(let i=days-1;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const k=ds(dt),w=S.body[k]&&+S.body[k].w||null;
-    const win=[];for(let j=0;j<7;j++){const x=new Date(dt);x.setDate(x.getDate()-j);const b=S.body[ds(x)];if(b&&b.w)win.push(+b.w)}
-    out.push({k,dt,w,avg:win.length?win.reduce((a,b)=>a+b,0)/win.length:null})}
-  return out;
-}
 /* Allt som loggats ett visst datum, oavsett vilket pass eller program */
 function dayLog(d){return Object.keys(S.log).map(n=>({n,sv:(EXI[n]||{}).sv||n,t:((S.log[n]||{})[d]||[]).filter(x=>x.ok||x.reps)})).filter(x=>x.t.length)}
 function viewProg(){
@@ -2904,7 +3387,7 @@ async function installApp(){if(!installEvt)return;installEvt.prompt();await inst
 const standalone=()=>matchMedia('(display-mode: standalone)').matches;
 
 if((S.uiV||0)<UI_V&&S.uiV){S.theme='dark'}
-save();render();fxInit();
+save();render();fxInit();figStart();
 if(!S.profile){openOnb(true)}
 else if(S.uiV!==UI_V){setTimeout(()=>{gStep=0;showGuide()},400)}
 else{const C=activeCoach();if(C&&Date.now()-C.started<3*36e5)setTimeout(coOpen,300)}
