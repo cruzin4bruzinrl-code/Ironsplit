@@ -2240,7 +2240,7 @@ function coStart(sid){
   if(!(C&&C.kind==='str'&&C.sid===sid)){
     const s=findSession(sid);
     S.coach={kind:'str',sid,date:today(),order:allEx(s).map((_,i)=>i),i:0,started:Date.now(),draft:{},rest:null,wt:null};
-    save();
+    undoSnap('str',sid);save();
   }
   coShow();
 }
@@ -2451,6 +2451,41 @@ function coSave(){
   else S.done[today()]=C.sid;
   S.coach=null;save();tab='today';coClose();toast('Passet är sparat ✓');
 }
+/* ─── Ångra dagens pass ───
+   När ett pass startar sparas en bild av dagens loggar. Ångra återställer exakt det läget,
+   så att annat som loggats i dag ligger kvar. */
+const deepCopy=x=>x==null?null:JSON.parse(JSON.stringify(x));
+function undoSnap(kind,id){
+  const d=today(),log={},rate={};
+  Object.keys(S.log).forEach(n=>{if(S.log[n]&&S.log[n][d]!==undefined)log[n]=deepCopy(S.log[n][d])});
+  Object.keys(S.rate||{}).forEach(n=>{if(S.rate[n]&&S.rate[n][d]!==undefined)rate[n]=S.rate[n][d]});
+  S.undo={date:d,kind,id,done:S.done[d]??null,cardio:deepCopy(S.cardio[d]),log,rate};
+}
+function canUndo(){
+  const d=today(),C=activeCoach();
+  return !!((C&&C.date===d)||S.done[d]||S.cardio[d]);
+}
+function undoWorkout(){
+  const d=today(),C=activeCoach();if(!canUndo())return;
+  if(!confirm('Ångra dagens pass? Set och betyg från passet tas bort, och dagen blir som innan du startade.'))return;
+  let U=S.undo&&S.undo.date===d?S.undo:null;
+  if(!U){ // pass som startades innan ångra fanns: ta bort dagens loggar för passets övningar
+    const sid=(C&&C.kind==='str'&&C.sid)||S.done[d],ss=sid?findSession(sid):null,names=ss?allEx(ss).map(e=>e.n):[];
+    const log={},rate={};
+    Object.keys(S.log).forEach(n=>{if(!names.includes(n)&&S.log[n][d]!==undefined)log[n]=deepCopy(S.log[n][d])});
+    Object.keys(S.rate||{}).forEach(n=>{if(!names.includes(n)&&S.rate[n][d]!==undefined)rate[n]=S.rate[n][d]});
+    U={date:d,done:null,cardio:(C&&C.kind==='cardio')||!S.cardio[d]?null:(sid?deepCopy(S.cardio[d]):null),log,rate};
+  }
+  Object.keys(S.log).forEach(n=>{if(S.log[n]&&S.log[n][d]!==undefined)delete S.log[n][d]});
+  Object.entries(U.log).forEach(([n,v])=>{(S.log[n]=S.log[n]||{})[d]=v});
+  S.rate=S.rate||{};
+  Object.keys(S.rate).forEach(n=>{if(S.rate[n]&&S.rate[n][d]!==undefined)delete S.rate[n][d]});
+  Object.entries(U.rate).forEach(([n,v])=>{(S.rate[n]=S.rate[n]||{})[d]=v});
+  if(U.done==null)delete S.done[d];else S.done[d]=U.done;
+  if(U.cardio==null)delete S.cardio[d];else S.cardio[d]=U.cardio;
+  if(S.coach&&S.coach.date===d){S.coach=null;coHide()}
+  delete S.undo;save();tab='today';render();toast('Passet är ångrat');
+}
 function coEndEarly(){
   const C=activeCoach();if(!C)return;
   if(C.kind==='cardio'){coOpen();if(C.i===1)cEnd();else{C.i=2;save();coRender()}return}
@@ -2525,7 +2560,7 @@ function cPhases(C){
 }
 function cStart(cid){
   unlockAudio();const C=activeCoach();
-  if(!(C&&C.kind==='cardio'&&C.cid===cid)){S.coach={kind:'cardio',cid,date:today(),i:0,p:0,acc:0,t0:0,run:false,started:Date.now()};save()}
+  if(!(C&&C.kind==='cardio'&&C.cid===cid)){S.coach={kind:'cardio',cid,date:today(),i:0,p:0,acc:0,t0:0,run:false,started:Date.now()};undoSnap('cardio',cid);save()}
   coShow();
 }
 function cElapsed(){const C=S.coach,ph=cPhases(C);let e=ph.slice(0,C.p).reduce((a,x)=>a+x.sec,0)+C.acc;if(C.run)e+=(Date.now()-C.t0)/1000;return e}
@@ -2866,15 +2901,15 @@ function trainHero(){
   const card=(c,kick,title,sub,btn,act,extra='')=>`<section class="hero" style="--c:${c}"><div class="kick">${kick}</div><div class="hero-t">${escH(title)}</div><p class="hero-s">${sub}</p>${btn?`<button class="btn pri big" onclick="${act}">${IC.play}${btn}</button>`:''}${extra}</section>`;
   if(C&&C.kind==='str'){
     const ss=coSess(C);if(ss){const st=coSteps(C)[C.i],pos=st.pos!=null?`övning ${st.pos+1} av ${allEx(ss).length}`:st.t==='done'||st.t==='cool'?'slutet':'uppvärmningen';
-    return card(ss.c,'Pågår nu',ss.title,`Du är på ${pos}. Allt du gjort är sparat.`,'Fortsätt passet','coOpen()',`<p class="center"><button class="lnk" onclick="coEndEarly()">Avsluta passet här</button></p>`)}
+    return card(ss.c,'Pågår nu',ss.title,`Du är på ${pos}. Allt du gjort är sparat.`,'Fortsätt passet','coOpen()',`<p class="center"><button class="lnk" onclick="coEndEarly()">Avsluta passet här</button><br><button class="lnk" onclick="undoWorkout()">Ångra – startade av misstag</button></p>`)}
   }
-  if(C&&C.kind==='cardio'){const c=findCardio(C.cid);return card(C_CARDIO,'Pågår nu',cName(c),'Du har pausat konditionspasset.','Fortsätt','coOpen()',`<p class="center"><button class="lnk" onclick="coEndEarly()">Avsluta passet här</button></p>`)}
+  if(C&&C.kind==='cardio'){const c=findCardio(C.cid);return card(C_CARDIO,'Pågår nu',cName(c),'Du har pausat konditionspasset.','Fortsätt','coOpen()',`<p class="center"><button class="lnk" onclick="coEndEarly()">Avsluta passet här</button><br><button class="lnk" onclick="undoWorkout()">Ångra – startade av misstag</button></p>`)}
   if(s){
-    if(S.done[today()]===s.id)return card(s.c,'Idag · klart ✓',s.title,`Bra jobbat! ${sessionStats(s,today()).sets} set är sparade. Nästa pass: ${nx.title} på ${nx.day.toLowerCase()}.`);
+    if(S.done[today()]===s.id)return card(s.c,'Idag · klart ✓',s.title,`Bra jobbat! ${sessionStats(s,today()).sets} set är sparade. Nästa pass: ${nx.title} på ${nx.day.toLowerCase()}.`,null,null,`<p class="center"><button class="lnk" onclick="undoWorkout()">Ångra passet</button></p>`);
     return card(s.c,`Idag kl ${TRAIN_TIME}${isDeload()?' · lätt vecka':''}`,s.title,`${s.muscles}. ${allEx(s).length} övningar, cirka ${estMin(s)} min.`,'Starta passet',`coStart('${s.id}')`,`<p class="center"><button class="lnk" onclick="openDay(${dow})">Se och anpassa övningarna</button></p>`);
   }
   if(cd){
-    if(S.cardio[today()])return card(C_CARDIO,'Idag · klart ✓','Kondition',`Bra jobbat! ${S.cardio[today()].min} minuter är sparade.`);
+    if(S.cardio[today()])return card(C_CARDIO,'Idag · klart ✓','Kondition',`Bra jobbat! ${S.cardio[today()].min} minuter är sparade.`,null,null,`<p class="center"><button class="lnk" onclick="undoWorkout()">Ångra passet</button></p>`);
     return card(C_CARDIO,`Idag kl ${TRAIN_TIME}`,cName(cd),`${cd.what}. Cirka ${cd.min} minuter.`,'Starta konditionen',`cStart('${cd.id}')`);
   }
   return card(nx.c,'Vilodag idag','Nästa: '+nx.title,`${nx.day} kl ${TRAIN_TIME}. Musklerna växer när du vilar.`,null,null,`<button class="btn sec full" onclick="coStart('${nx.id}')">Träna ändå idag</button>`);
