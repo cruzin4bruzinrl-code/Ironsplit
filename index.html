@@ -713,6 +713,8 @@ html[data-size=xstor] .big b{font-size:2.6rem}
 .pg-leg{display:flex;gap:.8rem;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin:-.4rem 0 .8rem}
 
 .lbl-btn{margin-top:.8rem;cursor:pointer}
+.ob-restore{margin-top:2rem;padding-top:1.2rem;border-top:1.5px solid var(--line)}
+.ob-restore p{color:var(--muted);margin:0 0 .7rem}
 .lbl-btn[aria-disabled=true]{opacity:.6}
 .co-btn.sec{background:var(--surface)!important;color:var(--ink)!important;border:2px solid var(--line2);margin-top:.45rem}
 /* Animerade figurer */
@@ -2152,7 +2154,11 @@ function exportData(){
 function importData(file){
   if(!file)return;const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d!=='object'||!('log' in d))throw 0;
-    if(!confirm('Ersätta datan i appen med kopian?'))return;S=Object.assign(DEF(),d);save();toast('Kopian är inläst');render()}
+    if(!confirm('Ersätta datan i appen med kopian?'))return;
+    S=Object.assign(DEF(),d);save();S=load();save(); // samma uppstädning som när appen startar
+    TRAIN_TIME=S.trainTime||'20:00';try{applyProgram()}catch(e){}
+    if(OB&&S.profile)obClose(); // kopian innehåller profilen – introduktionen behövs inte
+    toast('Kopian är inläst');render()}
     catch(e){toast('Filen är ingen IronSplit-kopia')}};
   r.readAsText(file);
 }
@@ -3416,7 +3422,8 @@ function obRender(){
   let q='',body='',next=true;
   if(st==='hello'){q=OB.first?'Välkommen till IronSplit!':'Dina uppgifter';
     body=`<p class="lead">${OB.first?'Svara på några korta frågor. Då räknar appen ut hur mycket du ska äta och anpassar planen efter dig. Det tar en minut.':'Ändra det som inte stämmer. Kalorier och protein räknas om när du är klar. Dina loggar påverkas inte.'}</p>
-      <label class="ob-lbl" for="ob-name">Vad heter du?</label><input class="inp ob-inp" id="ob-name" value="${(d.name||'').replace(/"/g,'&quot;')}" placeholder="Ditt förnamn" autocomplete="given-name" onkeydown="if(event.key==='Enter')obNext()">`}
+      <label class="ob-lbl" for="ob-name">Vad heter du?</label><input class="inp ob-inp" id="ob-name" value="${(d.name||'').replace(/"/g,'&quot;')}" placeholder="Ditt förnamn" autocomplete="given-name" onkeydown="if(event.key==='Enter')obNext()">
+      ${OB.first?`<div class="ob-restore"><p>Har du använt IronSplit förut, till exempel i webbläsaren?</p><button class="btn sec full" onclick="document.getElementById('ob-imp').click()">Läs in säkerhetskopia</button><input type="file" id="ob-imp" accept="application/json,.json" style="display:none" onchange="importData(this.files[0])"></div>`:''}`}
   if(st==='sex'){q='Är du man eller kvinna?';body=`<p class="lead">Behövs för att räkna ut din förbrukning.</p>`+obChoice('sex',[['m','Man'],['f','Kvinna']]);next=false}
   if(st==='age'){q='Hur gammal är du?';body=obStepper('age','år',1,15,95)}
   if(st==='h'){q='Hur lång är du?';body=obStepper('h','cm',1,120,220)}
