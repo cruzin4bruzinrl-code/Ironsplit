@@ -719,20 +719,27 @@ html[data-size=xstor] .big b{font-size:2.6rem}
 .co-btn.sec{background:var(--surface)!important;color:var(--ink)!important;border:2px solid var(--line2);margin-top:.45rem}
 /* Animerade figurer */
 .fig-w{margin:1rem 0 0;border-radius:1.1rem;background:var(--surface);border:1.5px solid var(--line);overflow:hidden}
-.fig-stage{position:relative;cursor:pointer;background:linear-gradient(180deg,var(--surface2),var(--surface))}
+.fig-stage{position:relative;cursor:pointer;background:linear-gradient(180deg,#F7F8FB,#ECEFF5)}
 .fig{display:block;width:100%;height:auto;aspect-ratio:200/180;max-height:36vh;margin:0 auto}
-.fig .fb{stroke:var(--ink2);fill:none;stroke-linecap:round;stroke-linejoin:round}
-.fig .ftor,.fig .fh{fill:var(--ink2)}
-.fig .far{opacity:.42}
-.fig .fm{stroke:var(--accent);fill:var(--accent);stroke-linecap:round}
-.fig .fq{fill:var(--line2);stroke:var(--line2);stroke-linecap:round}
-.fig .fe{stroke:var(--line2);stroke-linecap:round;fill:none}
-.fig .fc{stroke:var(--muted);fill:none}
-.fig .fpl{fill:none;stroke:var(--muted);stroke-width:2}
-.fig .fw{fill:var(--cardio)}.fig .fwi{fill:var(--surface)}.fig .fwl{fill:none;stroke:var(--cardio);stroke-width:3}
-.fig .fr{stroke:var(--cardio);stroke-linecap:round}
-.fig .fst{fill:none;stroke:var(--line2);stroke-width:2}.fig .fwb{fill:var(--line2)}.fig .fwk{fill:var(--cardio)}
-.fig .ffl{stroke:var(--line2);stroke-width:2}
+.fig path,.fig circle{stroke-linecap:round;stroke-linejoin:round}
+.fig .fo{stroke:#2B2B3A;fill:none}
+.fig .fol{stroke:#2B2B3A;stroke-width:1.5}
+.fig .fsk{stroke:#F4C3A1;fill:#F4C3A1}.fig .fsk2{stroke:#DDA886;fill:#DDA886}
+.fig circle.fsk,.fig circle.fsk2{stroke:#2B2B3A}
+.fig .ftk{stroke:#7388CC;fill:#7388CC}.fig path.ftk.fol{stroke:#2B2B3A}
+.fig .fsh{stroke:#4A5C9B;fill:#4A5C9B}.fig .fsh2{stroke:#3B4B86;fill:#3B4B86}.fig path.fsh.fol{stroke:#2B2B3A}
+.fig .fso{stroke:#FFFFFF;fill:none}
+.fig .fsn{stroke:#7D8EE0;fill:none}.fig .fsn2{stroke:#6676C6;fill:none}
+.fig .fhr{fill:#7A5537}.fig .fey{fill:#2B2B3A}.fig .fln{fill:none;stroke:#2B2B3A;stroke-width:1.2}
+.fig .fm{stroke:#FF4F45;fill:#FF4F45;stroke-linecap:round}
+.fig .fq{fill:#4A4F5C;stroke:#4A4F5C;stroke-linecap:round}
+.fig .fe{stroke:#9AA1AE;stroke-linecap:round;fill:none}
+.fig .fc{stroke:#6B7280;fill:none}
+.fig .fpl{fill:none;stroke:#6B7280;stroke-width:2}
+.fig .fw{fill:#3A3D46}.fig .fwi{fill:#9AA1AE}.fig .fwl{fill:none;stroke:#3A3D46;stroke-width:3}
+.fig .fr{stroke:#3A3D46;stroke-linecap:round}
+.fig .fst{fill:none;stroke:#9AA1AE;stroke-width:2}.fig .fwb{fill:#9AA1AE}.fig .fwk{fill:#3A3D46}
+.fig .ffl{stroke:#D5DAE3;stroke-width:2}
 .fig-pz{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:.5rem .8rem;border-radius:.7rem;background:var(--bg);border:1.5px solid var(--line2);font-weight:700;font-size:.95rem;white-space:nowrap}
 .fig-stage.paused .fig-pz{display:block}
 .fig-cap{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem .9rem;border-top:1.5px solid var(--line)}
@@ -743,7 +750,7 @@ html[data-size=xstor] .big b{font-size:2.6rem}
 .fig-sl{min-height:2.8rem;padding:0 .9rem;border-radius:.8rem;border:1.5px solid var(--line2);background:var(--surface2);font-weight:700;font-size:.95rem}
 .fig-sl[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .fig-tempo{display:flex;flex-wrap:wrap;gap:.3rem .9rem;padding:0 .9rem .75rem;font-size:.9rem;color:var(--muted)}
-.fig-legend{display:inline-flex;align-items:center;gap:.35rem}.fig-legend i{width:.8rem;height:.8rem;border-radius:50%;background:var(--accent)}
+.fig-legend{display:inline-flex;align-items:center;gap:.35rem}.fig-legend i{width:.8rem;height:.8rem;border-radius:50%;background:#FF4F45}
 .co-card .fig-w{margin:0 0 .8rem}
 .co-alt{display:flex;align-items:center;justify-content:space-between;gap:.8rem;width:100%;margin-top:1rem;padding:.9rem 1rem;border-radius:1rem;border:2px dashed var(--line2);background:var(--surface);text-align:left;font-size:1.05rem;font-weight:700}
 .co-alt small{display:block;font-weight:400;color:var(--muted);font-size:.95rem}
@@ -1269,21 +1276,50 @@ function fmus(m,J,front,e){
     })});
   return s;
 }
-function fbody(J,front,p,D){
-  const far='class="fb far"',hn=J.hn?fln(J.wr,J.hn,6,'fb'):'';
+/* Figuren: tecknad kille med konturer – blått linne, marinblå shorts, vita strumpor, blå skor, brunt hår.
+   Bortre armen och benet ritas i mörkare toner så att man ser djupet. */
+const FOL=2.8;
+const fsg=(pts,w,cls)=>`<path d="M${pts.map(fpt).join('L')}" stroke-width="${w}" class="${cls}"/>`;
+const flimb=(pts,w,cls)=>fsg(pts,w+FOL,'fo')+fsg(pts,w,cls);
+const fat=(a,b,t)=>[flerp(a[0],b[0],t),flerp(a[1],b[1],t)];
+function fleg(hp,kn,an,to,far){
+  const z=far?'2':'',mid=fat(hp,kn,.58),sock=fat(an,kn,.22);
+  return fsg([hp,kn],13+FOL,'fo')+fsg([kn,an],10+FOL,'fo')+fsg([an,to],8+FOL,'fo')+
+    fsg([hp,kn],13,'fsk'+z)+fsg([kn,an],10,'fsk'+z)+fsg([sock,an],10,'fso')+
+    fsg([an,to],8,'fsn'+z)+fsg([hp,mid],17+FOL,'fo')+fsg([hp,mid],17,'fsh'+z);
+}
+function farm(sh,el,wr,hn,far){
+  const z=far?'2':'';
+  return fsg([sh,el],9+FOL,'fo')+fsg([el,wr],8+FOL,'fo')+(hn?fsg([wr,hn],6+FOL,'fo'):'')+
+    fsg([sh,el],9,'fsk'+z)+fsg([el,wr],8,'fsk'+z)+(hn?fsg([wr,hn],6,'fsk'+z):'')+
+    `<circle cx="${wr[0].toFixed(1)}" cy="${wr[1].toFixed(1)}" r="4.6" class="fsk${z} fol"/>`;
+}
+function fhead(hd,ang,front){
+  const r=FG.HR;
+  if(front)return `<g transform="translate(${fpt(hd)})"><circle cx="-${r}" cy="1" r="2.4" class="fsk fol"/><circle cx="${r}" cy="1" r="2.4" class="fsk fol"/>`+
+    `<circle r="${r}" class="fsk fol"/><path d="M-${r-.3} -1C-${r} -${r+2} ${r} -${r+2} ${r-.3} -1C${r-3} -5 ${3-r} -5 -${r-.3} -1Z" class="fhr fol"/>`+
+    `<circle cx="-3.4" cy="1.2" r="1.15" class="fey"/><circle cx="3.4" cy="1.2" r="1.15" class="fey"/><path d="M-4.8 -1.6h2.8M2 -1.6h2.8M-2 5.2q2 1 4 0" class="fln"/></g>`;
+  return `<g transform="translate(${fpt(hd)}) rotate(${ang.toFixed(1)})"><circle r="${r}" class="fsk fol"/>`+
+    `<path d="M-${r-.2} 1.5C-${r+.8} -7 -3 -${r+2.5} 4 -${r+.6}C7.5 -${r-.5} 9.4 -7 ${r-.1} -3.5L4 -5C0 -5.6 -4 -3.5 -5.6 1.5Z" class="fhr fol"/>`+
+    `<circle cx="-1.6" cy="1" r="2.3" class="fsk fol"/><circle cx="4.6" cy="0" r="1.15" class="fey"/><path d="M2.6 -2.8l3.8 -.3M5 4.3q1.6 .5 3 -.4" class="fln"/></g>`;
+}
+function fbody(J,front){
   if(!front){
-    return `<g class="far">${fln(J.sh,J.el2,9,'fb')}${fln(J.el2,J.wr2,8,'fb')}${fln(J.hp,J.kn2,13,'fb')}${fln(J.kn2,J.an2,10,'fb')}${fln(J.an2,J.to2,6,'fb')}</g>`+
-      fln(J.hp,J.sh,21,'fb')+`<circle cx="${J.hd[0].toFixed(1)}" cy="${J.hd[1].toFixed(1)}" r="${FG.HR}" class="fh"/>`+
-      fln(J.hp,J.kn,13,'fb')+fln(J.kn,J.an,10,'fb')+fln(J.an,J.to,6,'fb');
+    const ang=Math.atan2(J.hd[0]-J.sh[0],-(J.hd[1]-J.sh[1]))/FGR,waist=fat(J.hp,J.sh,.2),neck=fat(J.sh,J.hd,.55);
+    return farm(J.sh,J.el2,J.wr2,null,1)+fleg(J.hp,J.kn2,J.an2,J.to2,1)+
+      flimb([neck,J.sh],7,'fsk')+flimb([J.hp,J.sh],22,'ftk')+fsg([J.hp,waist],22+FOL,'fo')+fsg([J.hp,waist],22,'fsh')+
+      fhead(J.hd,ang,false)+fleg(J.hp,J.kn,J.an,J.to,0);
   }
-  const t=J.shc,h=J.hc;
-  return `${fln(J.hp,J.kn,12,'fb')}${fln(J.kn,J.an,10,'fb')}${fln(J.an,J.to,5,'fb')}${fln(J.hp2,J.kn2,12,'fb')}${fln(J.kn2,J.an2,10,'fb')}${fln(J.an2,J.to2,5,'fb')}`+
-    `<path d="M${t[0]-17} ${t[1]+3}L${t[0]+17} ${t[1]+3}L${h[0]+12} ${h[1]}L${h[0]-12} ${h[1]}Z" class="fb ftor"/>`+
-    fln([t[0],t[1]+2],[t[0],t[1]-6],8,'fb')+`<circle cx="${J.hd[0].toFixed(1)}" cy="${J.hd[1].toFixed(1)}" r="${FG.HR}" class="fh"/>`;
+  const t=J.shc,h=J.hc,m1=fat(J.hp,J.kn,.55),m2=fat(J.hp2,J.kn2,.55);
+  return fleg(J.hp,J.kn,J.an,J.to,0)+fleg(J.hp2,J.kn2,J.an2,J.to2,0)+
+    `<path d="M${h[0]-14} ${h[1]-5}L${h[0]+14} ${h[1]-5}L${m1[0]+8} ${m1[1]}L${m1[0]-6} ${m1[1]}L${h[0]} ${h[1]+7}L${m2[0]+6} ${m2[1]}L${m2[0]-8} ${m2[1]}Z" class="fsh fol"/>`+
+    flimb([[t[0],t[1]+3],[t[0],t[1]-7]],8,'fsk')+
+    `<path d="M${t[0]-17} ${t[1]+3}Q${t[0]-9} ${t[1]+1} ${t[0]-6} ${t[1]-1}Q${t[0]} ${t[1]+6} ${t[0]+6} ${t[1]-1}Q${t[0]+9} ${t[1]+1} ${t[0]+17} ${t[1]+3}L${h[0]+13} ${h[1]-3}L${h[0]-13} ${h[1]-3}Z" class="ftk fol"/>`+
+    fhead(J.hd,0,true);
 }
 function farms(J,front){
-  if(!front)return fln(J.sh,J.el,9,'fb')+fln(J.el,J.wr,8,'fb')+(J.hn?fln(J.wr,J.hn,6,'fb'):'');
-  return fln(J.sh,J.el,9,'fb')+fln(J.el,J.wr,8,'fb')+fln(J.sh2,J.el2,9,'fb')+fln(J.el2,J.wr2,8,'fb');
+  if(!front)return farm(J.sh,J.el,J.wr,J.hn,0);
+  return farm(J.sh,J.el,J.wr,null,0)+farm(J.sh2,J.el2,J.wr2,null,0);
 }
 const FFRONT={db:1,bb:1,kb:1,grip:1,rope:1,pad2:1};
 const FPAR_S=[['sh','hp'],['hd','sh'],['el','sh'],['wr','el'],['hn','wr'],['el2','sh'],['wr2','el2'],['kn','hp'],['an','kn'],['to','an'],['kn2','hp'],['an2','kn2'],['to2','an2']];
@@ -1308,7 +1344,8 @@ function fdraw(D,J,ph,e){
   let back='',fr='';
   (D.pr||[]).forEach(pr=>{const s=fprop(pr,J,ph,front);if(FFRONT[pr[0]]||pr[pr.length-1]==='top')fr+=s;else back+=s});
   const floor=D.nf?'':`<path d="M0 ${FG.FLOOR+.5}H200" class="ffl"/>`;
-  return floor+back+fbody(J,front)+fmus(D.m||[],J,front,e)+farms(J,front)+fr;
+  const ms=D.m||[],armM=['bi','tri','fore','delt','rdelt'];
+  return floor+back+fbody(J,front)+fmus(ms.filter(k=>!armM.includes(k)),J,front,e)+farms(J,front)+fmus(ms.filter(k=>armM.includes(k)),J,front,e)+fr;
 }
 /* ─── takt ─── */
 function fcycle(D,ms,slow){
