@@ -713,6 +713,9 @@ html[data-size=xstor] .big b{font-size:2.6rem}
 .pg-leg{display:flex;gap:.8rem;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin:-.4rem 0 .8rem}
 
 .lbl-btn{margin-top:.8rem;cursor:pointer}
+.fd-unit{margin:.9rem 0 .2rem}
+.fd-pw{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin:.6rem 0 .2rem;font-weight:700}
+.fd-pw .field{max-width:9rem}
 .ob-restore{margin-top:2rem;padding-top:1.2rem;border-top:1.5px solid var(--line)}
 .ob-restore p{color:var(--muted);margin:0 0 .7rem}
 .lbl-btn[aria-disabled=true]{opacity:.6}
@@ -1705,6 +1708,7 @@ function addToPantry(x){
   if(x.unit!=='g')return;
   const i=S.pantry.findIndex(y=>(x.code&&y.code===x.code)||y.n.toLowerCase()===x.n.toLowerCase());
   const e={n:x.n,brand:x.brand||'',code:x.code||'',unit:'g',kU:x.kU,pU:x.pU,cU:x.cU||0,fU:x.fU||0,def:x.def||100};
+  const pw=x.pw||(i>-1&&S.pantry[i].pw);if(pw)e.pw=pw;
   if(i>-1)S.pantry[i]=e;else S.pantry.unshift(e);save();
 }
 
@@ -3110,18 +3114,42 @@ function pantryScan(){startScan(prod=>{if(prod){toast(prod.n+' sparad i skafferi
 /* ─── Lägg till mat (sök, skanna, senaste, snabbt) ─── */
 let FD=null,fdT=null;
 const normN=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-function itemOf(x){return{n:x.n,brand:x.brand||'',code:x.code||'',unit:x.unit||'g',kU:+x.kU||0,pU:+x.pU||0,cU:+x.cU||0,fU:+x.fU||0,def:x.def||(x.unit==='g'||!x.unit?100:1)}}
+function itemOf(x){const o={n:x.n,brand:x.brand||'',code:x.code||'',unit:x.unit||'g',kU:+x.kU||0,pU:+x.pU||0,cU:+x.cU||0,fU:+x.fU||0,def:x.def||(x.unit==='g'||!x.unit?100:1)};if(x.pw)o.pw=+x.pw;if(x.su)o.su=x.su;return o}
+/* ─── Gram eller styck ───
+   Varor i gram kan också anges i styck: då behövs vad en bit väger. Vanliga varor har en uppskattning,
+   annars förpackningens portion. Vikten går att ändra och sparas på varan. */
+const PIECE=[[/ägg/,50],[/banan/,120],[/äpple/,150],[/päron/,160],[/apelsin/,140],[/clementin|mandarin/,60],[/kiwi/,75],[/avokado/,150],[/nektarin|persika/,130],
+  [/tomat(?!.*(puré|krossad|sås|ketchup))/,90],[/paprika/,150],[/gurka/,350],[/morot|morötter/,70],[/(gul|röd)?lök(?!.*pulver)/,100],[/vitlök/,4],[/sötpotatis/,200],[/potatis/,90],
+  [/knäckebröd|knäcke/,13],[/riskak/,8],[/tortilla|wrap/,40],[/bagel/,90],[/fralla|frukostbröd|småfranska/,50],[/skiva|bröd|limpa|toast/,35],
+  [/köttbull/,15],[/falafel/,20],[/korv/,70],[/hamburgare|burgare/,125],[/kycklingfilé|kycklingbröst/,150],[/laxfilé/,125],[/proteinbar|bar\b/,55],[/mozzarella/,125],[/ost.*skiva|skivad ost/,10]];
+function guessPW(x){const n=String(x.n||'').toLowerCase();for(const[re,w]of PIECE)if(re.test(n))return w;return x.def&&x.def!==100?x.def:null}
+/* Sätt varan i portionsvyn: alltid räknad i gram i grunden, FD.su säger om mängden visas i gram eller styck */
+function fdSetItem(x,amt){
+  let it=itemOf(x),su='g';const stDef=it.unit==='st'?it.def:1;
+  if(it.unit==='st'){const pw=it.pw||guessPW(it);if(pw){it={...it,unit:'g',kU:it.kU/pw,pU:it.pU/pw,cU:it.cU/pw,fU:it.fU/pw,pw,def:pw};su='st'}}
+  else if(it.unit==='g'&&it.su==='st'&&(it.pw||guessPW(it))){it.pw=it.pw||guessPW(it);su='st'}
+  FD.item=it;FD.su=it.unit==='g'?su:it.unit;
+  FD.amt=amt!=null?amt:(FD.su==='st'?stDef||1:(it.def||(it.unit==='g'?100:1)));
+}
+const fdGrams=()=>FD.su==='st'&&FD.item.unit==='g'?(+FD.amt||0)*(FD.item.pw||0):(+FD.amt||0);
+function fdUnit(u){
+  const x=FD.item;if(u===FD.su||x.unit!=='g')return;
+  if(u==='st'){x.pw=x.pw||guessPW(x)||100;FD.amt=Math.max(1,Math.round(fdGrams()/x.pw))}
+  else FD.amt=Math.round(fdGrams());
+  FD.su=u;renderFD();
+}
+function fdPW(v){const w=Math.round((+String(v).replace(',','.')||0)*10)/10;if(!(w>0))return;FD.item.pw=w;fdAmt(FD.amt);const g=document.getElementById('fd-pwg');if(g)g.textContent=fmtAmt(Math.round(fdGrams()))}
 function showSheet(){document.getElementById('sheet-bg').classList.add('show');renderFD();document.getElementById('sheet').scrollTop=0}
 function closeSheet(){document.getElementById('sheet-bg').classList.remove('show');ED=null;FD=null}
 function openAdd(slot,mode){FD={slot:slot||defaultSlot(),mode:mode||'search',q:'',online:[],busy:false,list:[]};showSheet();setTimeout(()=>{const q=document.getElementById('fd-q');q&&q.focus()},150)}
 function openScan(slot){
   const sl=slot||(FD&&FD.slot)||defaultSlot();closeSheet();
-  startScan((prod,code,part)=>{FD=prod?{slot:sl,mode:'portion',item:itemOf(prod),amt:prod.def||100}:{slot:sl,mode:'manual',code:code||'',pre:part&&part.n?{n:part.n+(part.brand?' – '+part.brand:'')}:{}};showSheet()});
+  startScan((prod,code,part)=>{FD=prod?(()=>{const f={slot:sl,mode:'portion'};FD=f;fdSetItem(prod);return FD})():{slot:sl,mode:'manual',code:code||'',pre:part&&part.n?{n:part.n+(part.brand?' – '+part.brand:'')}:{}};showSheet()});
 }
 function openEntry(i){
   const x=dayFood()[i];if(!x)return;
-  FD=x.kU!=null&&x.amt?{slot:slotOf(x),mode:'portion',item:itemOf({...x,n:x.n||x.label,def:x.amt}),amt:x.amt,edit:i}
-    :{slot:slotOf(x),mode:'quick',edit:i,qv:{n:x.label||'',k:x.kcal||'',p:x.p||'',c:x.c||'',f:x.f||''}};
+  if(x.kU!=null&&x.amt){FD={slot:slotOf(x),mode:'portion',edit:i};fdSetItem({...x,n:x.n||x.label,def:x.unit==='st'?x.def:x.amt},x.amt);showSheet();return}
+  FD={slot:slotOf(x),mode:'quick',edit:i,qv:{n:x.label||'',k:x.kcal||'',p:x.p||'',c:x.c||'',f:x.f||''}};
   showSheet();
 }
 function fdMac(x,a){return{kcal:Math.round(a*x.kU),p:Math.round(a*x.pU),c:Math.round(a*x.cU),f:Math.round(a*x.fU)}}
@@ -3147,17 +3175,18 @@ async function fdOnline(){
   try{const res=await searchOFF(q);if(FD&&FD.q===q)FD.online=res.map(itemOf)}catch(e){toast('Kunde inte nå livsmedelsdatabasen')}
   if(!FD)return;FD.busy=false;const r2=document.getElementById('fd-res');if(r2)r2.innerHTML=fdRes();
 }
-function fdPick(i){const x=FD.list[i];if(!x)return;FD.mode='portion';FD.item=x;FD.amt=x.def||(x.unit==='g'?100:1);renderFD()}
-function fdAmt(v){FD.amt=Math.max(0,Math.round((+v||0)*10)/10);const m=fdMac(FD.item,FD.amt),el=document.getElementById('fd-mac');if(el)el.innerHTML=macHtml(m);const a=document.getElementById('fd-a');if(a&&document.activeElement!==a)a.value=FD.amt}
-function fdStep(d){const st=FD.item.unit==='g'?10:(STEP[FD.item.unit]||1);fdAmt(Math.max(0,(+FD.amt||0)+d*st))}
+function fdPick(i){const x=FD.list[i];if(!x)return;FD.mode='portion';fdSetItem(x);renderFD()}
+function fdAmt(v){FD.amt=Math.max(0,Math.round((+v||0)*10)/10);const m=fdMac(FD.item,fdGrams()),el=document.getElementById('fd-mac');if(el)el.innerHTML=macHtml(m);const a=document.getElementById('fd-a');if(a&&document.activeElement!==a)a.value=FD.amt}
+function fdStep(d){const st=FD.su==='st'?1:FD.item.unit==='g'?10:(STEP[FD.item.unit]||1);fdAmt(Math.max(0,(+FD.amt||0)+d*st))}
 function macHtml(m){return `<div class="macs"><div><b>${m.kcal}</b><span>kcal</span></div><div style="--c:var(--series-1)"><b>${m.p} g</b><span>protein</span></div><div style="--c:var(--series-2)"><b>${m.c} g</b><span>kolhydr.</span></div><div style="--c:var(--series-3)"><b>${m.f} g</b><span>fett</span></div></div>`}
 function remember(x){const it=itemOf(x),k=it.code||normN(it.n);S.recent=[it,...(S.recent||[]).filter(y=>(y.code||normN(y.n))!==k)].slice(0,30)}
 function fdAdd(){
   const x=FD.item,a=+FD.amt;if(!(a>0)){toast('Ange hur mycket du åt');return}
-  const L=S.food[today()]=S.food[today()]||[],m=fdMac(x,a),ed=FD.edit,sl=FD.slot;
-  const e={id:uid(),slot:sl,label:x.n,n:x.n,brand:x.brand,code:x.code,unit:x.unit,amt:a,kU:x.kU,pU:x.pU,cU:x.cU,fU:x.fU,...m,t:Date.now()};
+  const L=S.food[today()]=S.food[today()]||[],m=fdMac(x,fdGrams()),ed=FD.edit,sl=FD.slot,st=FD.su==='st'&&x.pw,k=st?x.pw:1;
+  const e={id:uid(),slot:sl,label:x.n,n:x.n,brand:x.brand,code:x.code,unit:st?'st':x.unit,amt:a,kU:x.kU*k,pU:x.pU*k,cU:x.cU*k,fU:x.fU*k,...m,t:Date.now()};
+  if(st)e.pw=x.pw;
   if(ed!=null&&L[ed]){e.id=L[ed].id||e.id;e.t=L[ed].t||e.t;L[ed]=e}else L.push(e);
-  remember(x);save();closeSheet();toast(ed!=null?'Ändringen är sparad':`${x.n} tillagd i ${SLOTN[sl].toLowerCase()}`);render();
+  remember({...x,su:FD.su==='st'?'st':undefined});if(x.code&&x.pw)S.pantry.forEach(y=>{if(y.code===x.code)y.pw=x.pw});save();closeSheet();toast(ed!=null?'Ändringen är sparad':`${x.n} tillagd i ${SLOTN[sl].toLowerCase()}`);render();
 }
 function fdDel(){
   const L=dayFood(),x=L[FD.edit];if(!x)return;
@@ -3262,12 +3291,15 @@ function renderFD(){
       <label class="st-lbl" for="m-g"><span>Hur mycket åt du?</span></label><div class="field"><input id="m-g" type="number" inputmode="decimal" value="${v(pr.g)||100}"><em>g</em></div>
       <div class="sh-btns"><button class="pri" onclick="fdManual()">Lägg till i ${SLOTN[FD.slot].toLowerCase()}</button></div>`;
   }else if(FD.mode==='portion'){
-    const x=FD.item,g=x.unit==='g',chips=g?[[x.def!==100?x.def:null,'1 portion'],[100,'100 g'],[x.def!==100?x.def*2:200,x.def!==100?'2 portioner':'200 g']].filter(c=>c[0]):[[1,'1 '+x.unit],[2,'2 '+x.unit],[3,'3 '+x.unit]];
+    const x=FD.item,su=FD.su||x.unit,g=su==='g',pc=su==='st'&&x.unit==='g',chips=g?[[x.def!==100?x.def:null,'1 portion'],[100,'100 g'],[x.def!==100?x.def*2:200,x.def!==100?'2 portioner':'200 g']].filter(c=>c[0]):[[1,'1 '+su],[2,'2 '+su],[3,'3 '+su]];
     body=`${ed?'':`<button class="lnk" style="padding:0;min-height:2rem" onclick="fdMode('search')">‹ Tillbaka till sök</button>`}
       <div class="fd-item"><div class="sh-t">${escH(x.n)}</div><div class="sh-sub">${x.brand?escH(x.brand)+' · ':''}${fdPer(x)}</div></div>
+      ${x.unit==='g'?`<div class="seg fd-unit" role="group" aria-label="Enhet"><button aria-pressed="${g}" onclick="fdUnit('g')">Gram</button><button aria-pressed="${pc}" onclick="fdUnit('st')">Styck</button></div>`:''}
+      ${pc?`<label class="fd-pw" for="fd-pw"><span>1 st väger</span><span class="field"><input id="fd-pw" type="number" inputmode="decimal" value="${x.pw}" onchange="fdPW(this.value)"><em>g</em></span></label>`:''}
       <div class="chips">${chips.map(([v,l])=>`<button onclick="fdAmt(${v});document.getElementById('fd-a').value=${v}">${l}${g&&l.includes('portion')?` · ${v} g`:''}</button>`).join('')}</div>
       <div class="st-lbl"><span>Hur mycket?</span><small>Tryck på siffran för att skriva</small></div>
-      <div class="stepper"><button aria-label="Mindre" onclick="fdStep(-1)">−</button><div class="st-val"><input id="fd-a" type="number" inputmode="decimal" value="${FD.amt}" oninput="fdAmt(this.value.replace(',','.'))"><em>${x.unit}</em></div><button aria-label="Mer" onclick="fdStep(1)">+</button></div>
+      <div class="stepper"><button aria-label="Mindre" onclick="fdStep(-1)">−</button><div class="st-val"><input id="fd-a" type="number" inputmode="decimal" value="${FD.amt}" oninput="fdAmt(this.value.replace(',','.'));const g=document.getElementById('fd-pwg');if(g)g.textContent=fmtAmt(Math.round(fdGrams()))"><em>${su}</em></div><button aria-label="Mer" onclick="fdStep(1)">+</button></div>
+      ${pc?`<p class="small center" style="margin:.4rem 0 0">Totalt <span id="fd-pwg">${fmtAmt(Math.round(fdGrams()))}</span> g</p>`:''}
       <div id="fd-mac">${macHtml(fdMac(x,FD.amt))}</div>
       <div class="sh-btns"><button class="pri" onclick="fdAdd()">${ed?'Spara':'Lägg till i '+SLOTN[FD.slot].toLowerCase()}</button>${ed?'<button class="danger" onclick="fdDel()">Ta bort</button>':''}</div>`;
   }
