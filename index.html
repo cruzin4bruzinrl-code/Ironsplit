@@ -2159,24 +2159,43 @@ Utgå från klockslaget just nu och säg vad ${S.profile&&S.profile.name||'perso
   coachBusy=false;render();
 }
 /* Gemini (gratisnivån hos Google). Nyckeln sparas bara på telefonen. */
-const GEMINI_URL='https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+/* Googles gratisnivå skiljer sig mellan modellerna – den nyaste har ofta ingen eller liten gratiskvot.
+   Appen provar därför flera gratismodeller i tur och ordning och minns den som fungerade. */
+const GEMINI_MODELS=['gemini-flash-lite-latest','gemini-flash-latest','gemini-2.5-flash','gemini-2.5-flash-lite'];
 async function callAI(prompt,o={}){
   if(!S.geminiKey)throw new Error('Lägg in en gratis Gemini-nyckel under Inställningar → Mer inställningar.');
   const body={contents:[{role:'user',parts:[...(o.parts||[]),{text:prompt}]}]};
   if(o.system)body.systemInstruction={parts:[{text:o.system}]};
   if(o.schema)body.generationConfig={responseMimeType:'application/json',responseJsonSchema:o.schema};
-  let res;
-  try{res=await fetch(GEMINI_URL,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.geminiKey},body:JSON.stringify(body)})}
-  catch(e){throw new Error('Kunde inte nå Gemini. Kontrollera nätet.')}
-  if(!res.ok){
-    let m='';try{m=((await res.json()).error||{}).message||''}catch(e){}
-    throw new Error(res.status===429?'Gratiskvoten hos Gemini är slut för stunden. Försök igen senare.':(res.status===403||/api key/i.test(m))?'Ogiltig Gemini-nyckel.':'Gemini svarade med fel '+res.status+'.');
+  let ok='';try{ok=localStorage.getItem('geminiModel')||''}catch(e){}
+  const models=[...new Set([ok,...GEMINI_MODELS].filter(Boolean))];
+  let last=null,quota=null;
+  for(const m of models){
+    let res;
+    try{res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.geminiKey},body:JSON.stringify(body)})}
+    catch(e){throw new Error('Kunde inte nå Gemini. Kontrollera nätet.')}
+    if(!res.ok){
+      let msg='';try{msg=((await res.json()).error||{}).message||''}catch(e){}
+      if(res.status===403||/api key not valid|API_KEY_INVALID/i.test(msg))throw new Error('Ogiltig Gemini-nyckel. Kontrollera den under Inställningar → Mer inställningar.');
+      if(res.status===429){quota=msg;continue}          // slut på kvot för just den modellen – prova nästa
+      if(res.status===404||res.status===400&&/model|not found|not supported/i.test(msg)){last=msg;continue}
+      throw new Error('Gemini svarade med fel '+res.status+(msg?': '+msg.slice(0,140):'.'));
+    }
+    try{localStorage.setItem('geminiModel',m)}catch(e){}
+    const d=await res.json(),c=(d.candidates||[])[0];
+    if(d.promptFeedback&&d.promptFeedback.blockReason)throw new Error('Gemini ville inte svara på det här.');
+    const txt=((c&&c.content&&c.content.parts)||[]).filter(x=>!x.thought&&x.text).map(x=>x.text).join('').trim();
+    if(!txt)throw new Error(c&&/SAFETY|PROHIBITED/.test(c.finishReason||'')?'Gemini ville inte svara på det här.':'Gemini gav inget svar. Försök igen.');
+    return txt;
   }
-  const d=await res.json(),c=(d.candidates||[])[0];
-  if(d.promptFeedback&&d.promptFeedback.blockReason)throw new Error('Gemini ville inte svara på det här.');
-  const txt=((c&&c.content&&c.content.parts)||[]).filter(x=>!x.thought&&x.text).map(x=>x.text).join('').trim();
-  if(!txt)throw new Error(c&&/SAFETY|PROHIBITED/.test(c.finishReason||'')?'Gemini ville inte svara på det här.':'Gemini gav inget svar. Försök igen.');
-  return txt;
+  try{localStorage.removeItem('geminiModel')}catch(e){}
+  if(quota!=null){
+    const wait=(quota.match(/retry in ([\d.]+)s/i)||[])[1];
+    throw new Error(/limit: 0\b/.test(quota)
+      ?'Din Gemini-nyckel har ingen gratiskvot. Skapa nyckeln i Google AI Studio i ett projekt utan fakturering, eller fyll i värdena själv.'
+      :'Gratiskvoten hos Gemini är slut för stunden'+(wait?` – försök igen om ${Math.ceil(+wait)} sekunder.`:'. Försök igen om en minut.'));
+  }
+  throw new Error('Ingen Gemini-modell svarade'+(last?': '+last.slice(0,120):'.'));
 }
 
 /* ═════════ KROPP (logik) ═════════ */
