@@ -1713,20 +1713,36 @@ function addToPantry(x){
 }
 
 /* ═════════ OPEN FOOD FACTS ═════════ */
+/* Open Food Facts lagrar näringsvärden på olika sätt: kcal eller bara kJ, per 100 g eller bara per portion.
+   Läs alla varianter innan vi säger att värdena saknas. */
+function offName(p){return(p.product_name_sv||p.product_name||p.product_name_en||p.generic_name_sv||p.generic_name||'').trim()}
 function fromOFF(p,code){
-  const n=p.nutriments||{};
-  let k=n['energy-kcal_100g'];if(k==null&&n['energy_100g']!=null)k=n['energy_100g']/4.184;
-  if(k==null)return null;
-  const name=(p.product_name_sv||p.product_name||'').trim()||'Vara '+(code||'');
-  const sq=parseFloat(p.serving_quantity);
-  return{n:name,brand:(p.brands||'').split(',')[0].trim(),code:code||p.code||'',unit:'g',kU:k/100,pU:(+n.proteins_100g||0)/100,cU:(+n.carbohydrates_100g||0)/100,fU:(+n.fat_100g||0)/100,def:sq>0&&sq<1000?Math.round(sq):100};
+  const n=p.nutriments||{},sq=parseFloat(p.serving_quantity),per100=(p.nutrition_data_per||'100g')!=='serving';
+  const num=v=>v===''||v==null||isNaN(+v)?null:+v;
+  const val=k=>{let v=num(n[k+'_100g']);if(v==null&&per100)v=num(n[k]);if(v==null&&sq>0){const sv=num(n[k+'_serving']);if(sv!=null)v=sv*100/sq}return v};
+  const pr=val('proteins'),ca=val('carbohydrates'),fa=val('fat');
+  let k=val('energy-kcal');
+  if(k==null){const kj=val('energy-kj')??val('energy');if(kj!=null)k=kj/4.184}
+  if(k==null&&(pr!=null||ca!=null||fa!=null))k=4*(pr||0)+4*(ca||0)+9*(fa||0);
+  if(k==null||!(k>0))return null;
+  const name=offName(p)||'Vara '+(code||'');
+  return{n:name,brand:(p.brands||'').split(',')[0].trim(),code:code||p.code||'',unit:'g',kU:k/100,pU:(pr||0)/100,cU:(ca||0)/100,fU:(fa||0)/100,def:sq>0&&sq<1000?Math.round(sq):100};
+}
+/* Varan finns men saknar näringsvärde: använd standardvärden för samma sorts vara (t.ex. "ICA Havregryn" → havregryn) */
+function genericFor(name,brand,code){
+  const nn=normN(name);if(!nn)return null;
+  const key=x=>normN(x.n).split(/[(,]/)[0].replace(/\b(rå|okokt|kokt)\b/g,'').trim();
+  const cands=[...(S.pantry||[]),...FOODS.filter(x=>x.unit==='g')].filter(x=>{const k=key(x);return k.length>=3&&nn.includes(k)});
+  if(!cands.length)return null;
+  const g=cands.sort((a,b)=>key(b).length-key(a).length)[0];
+  return{n:name,brand:brand||'',code:code||'',unit:'g',kU:g.kU,pU:g.pU,cU:g.cU||0,fU:g.fU||0,def:g.def||100,generic:normN(g.n).split(/[(,]/)[0].trim()};
 }
 async function lookupCode(code){
   const ac=new AbortController();setTimeout(()=>ac.abort(),6000);
-  const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=code,product_name,product_name_sv,brands,nutriments,serving_quantity`,{signal:ac.signal});
+  const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=code,product_name,product_name_sv,product_name_en,generic_name,generic_name_sv,brands,nutriments,nutrition_data_per,serving_quantity`,{signal:ac.signal});
   const j=await r.json();
   if(j.status!==1||!j.product)return{prod:null,name:''};
-  return{prod:fromOFF(j.product,code),name:(j.product.product_name_sv||j.product.product_name||'').trim()};
+  return{prod:fromOFF(j.product,code),name:offName(j.product),brand:(j.product.brands||'').split(',')[0].trim()};
 }
 async function searchOFF(q){
   const r=await fetch(`https://se.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=12&fields=code,product_name,product_name_sv,brands,nutriments,serving_quantity`);
@@ -1957,11 +1973,12 @@ async function gotCode(code){
     const rs=codeVariants(code).map(v=>lookupCode(v).catch(()=>({prod:null,name:''})));
     const hit=await new Promise(res=>{let left=rs.length;const t=setTimeout(()=>res(null),6000);
       rs.forEach(p=>p.then(r=>{if(r.prod){clearTimeout(t);res(r.prod)}else if(--left===0){clearTimeout(t);res(null)}}))});
-    prod=hit;if(!prod){const all=await Promise.race([Promise.all(rs),new Promise(r=>setTimeout(()=>r([]),300))]);name=(all.find(r=>r.name)||{}).name||''}
+    prod=hit;if(!prod){const all=await Promise.race([Promise.all(rs),new Promise(r=>setTimeout(()=>r([]),300))]),f=all.find(r=>r.name)||{};name=f.name||'';
+      if(name)prod=genericFor(name,f.brand,code)}
     if(prod)addToPantry(prod);
   }
   stopScan();
-  if(prod){scanCb&&scanCb(prod,code)}
+  if(prod){if(prod.generic)toast(`Näringsvärde saknades – visar standardvärden för ${prod.generic}. Jämför gärna med förpackningen.`);scanCb&&scanCb(prod,code)}
   else{toast(name?'Näringsvärde saknas – fyll i eller fotografera det':'Varan hittades inte – fyll i eller fotografera näringsvärdet');scanCb&&scanCb(null,code,name?{n:name}:null)}
 }
 function stopScan(){
