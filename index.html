@@ -189,12 +189,12 @@ details.more>summary::after{content:'Visa';font-size:.9rem;font-weight:700;color
 details.more[open]>summary::after{content:'Dölj'}
 
 /* Stegare (vikt, mål) */
-.stepper{display:grid;grid-template-columns:4.2rem 1fr 4.2rem;gap:.6rem;align-items:stretch}
+.stepper{display:grid;grid-template-columns:minmax(3.4rem,4.2rem) 1fr minmax(3.4rem,4.2rem);gap:.6rem;align-items:stretch}
 .stepper>button{min-height:4.2rem;border-radius:1rem;border:2px solid var(--line2);background:var(--surface2);font-size:2rem;font-weight:400;color:var(--ink)}
 .st-val{position:relative}
-.st-val input{width:100%;height:100%;min-height:4.2rem;border-radius:1rem;border:2px solid var(--c,var(--accent));background:var(--surface);text-align:center;font-size:2rem;font-weight:700;outline:none;font-variant-numeric:tabular-nums;padding:0 2.6rem 0 .6rem;-moz-appearance:textfield}
+.st-val input{width:100%;height:100%;min-height:4.2rem;border-radius:1rem;border:2px solid var(--c,var(--accent));background:var(--surface);text-align:center;font-size:clamp(1.45rem,7.2vw,2rem);font-weight:700;outline:none;font-variant-numeric:tabular-nums;padding:1rem .4rem 0;-moz-appearance:textfield}
 .st-val input::-webkit-outer-spin-button,.st-val input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.st-val em{position:absolute;right:.9rem;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);font-size:1rem}
+.st-val em{position:absolute;left:0;right:0;top:.35rem;text-align:center;font-style:normal;color:var(--muted);font-size:.8rem;pointer-events:none}
 .st-lbl{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;margin:1.1rem 0 .5rem;font-weight:700;font-size:1.05rem}
 .st-lbl small{font-weight:400;font-size:.85rem;color:var(--muted)}
 
@@ -271,7 +271,7 @@ table.tbl{width:100%;border-collapse:collapse;margin-top:.5rem;font-variant-nume
 .empty{padding:1rem;text-align:center;color:var(--muted)}
 .adders{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-top:.9rem}
 .adders button{min-height:4.2rem;border-radius:1rem;border:2px solid var(--line2);background:var(--surface2);font-size:.88rem;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem}
-.adders button span{font-size:1.3rem}
+.adders button span{display:flex}.adders button svg,.co-snd svg{width:1.5rem;height:1.5rem}.seg button svg{width:1.15rem;height:1.15rem;vertical-align:-.2em;margin-right:.35rem}
 .adders button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .panel{margin-top:.8rem;padding:.8rem;border-radius:1rem;background:var(--surface2);border:1.5px solid var(--line)}
 .res{margin-top:.6rem;display:grid;gap:.35rem;max-height:18rem;overflow-y:auto}
@@ -488,7 +488,7 @@ body{background:var(--bg)}
 h1,h2,h3,.kick,.big b,.now-t,.hero-t,.pc-name,.stat b,.sh-t,.ob-q,.co-h,.brand-t{font-family:'Archivo','Atkinson Hyperlegible',system-ui,sans-serif}
 
 /* sidhuvud */
-.hd{background:color-mix(in srgb,var(--bg) 75%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);position:sticky;top:0}
+.hd{background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);position:sticky;top:0}
 .brand{display:flex;align-items:center;gap:.55rem}
 .brand-m{display:flex;align-items:flex-end;gap:2px;height:1.2rem}
 .brand-m i{width:.32rem;border-radius:2px;background:var(--accent);transform:skewY(-30deg)}
@@ -722,6 +722,7 @@ html[data-size=xstor] .big b{font-size:2.6rem}
 .co-btn.sec{background:var(--surface)!important;color:var(--ink)!important;border:2px solid var(--line2);margin-top:.45rem}
 /* Animerade figurer */
 .fig-w{margin:1rem 0 0;border-radius:1.1rem;background:var(--surface);border:1.5px solid var(--line);overflow:hidden}
+.fig-stage:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .fig-stage{position:relative;cursor:pointer;background:linear-gradient(180deg,#F7F8FB,#ECEFF5)}
 .fig{display:block;width:100%;height:auto;aspect-ratio:200/180;max-height:36vh;margin:0 auto}
 .fig path,.fig circle{stroke-linecap:round;stroke-linejoin:round}
@@ -1382,18 +1383,21 @@ function figHTML(n,big){
   if(!FIGS[n])return '';
   const lab=FIGS[n].mode==='walk'?'Gå lugnt':FIGS[n].mode==='hold'?'Håll stilla':'Startläge';
   return big
-    ?`<figure class="fig-w"><div class="fig-stage" onclick="figToggle(this)" role="img" aria-label="Animerad figur som visar ${escH(EXI[n]?EXI[n].sv:n)}"><svg class="fig" viewBox="${FIGS[n].vb||'0 0 200 180'}" data-ex="${escH(n)}"></svg><span class="fig-pz">❚❚ Pausad – tryck för att fortsätta</span></div>
+    ?`<figure class="fig-w"><div class="fig-stage" onclick="figToggle(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();figToggle(this)}" role="button" tabindex="0" aria-pressed="false" aria-label="Animerad figur som visar ${escH(EXI[n]?EXI[n].sv:n)}. Tryck för att pausa."><svg class="fig" viewBox="${FIGS[n].vb||'0 0 200 180'}" data-ex="${escH(n)}"></svg><span class="fig-pz">❚❚ Pausad – tryck för att fortsätta</span></div>
       <figcaption class="fig-cap"><span class="fig-ph"><i></i><b>${lab}</b></span><button class="fig-sl" onclick="figSlow()" aria-pressed="${!!S.figSlow}">${S.figSlow?'Normal takt':'Långsamt'}</button></figcaption>
       <div class="fig-tempo"><span>Lyft ≈ 1 sek</span><span>Sänk ≈ 2–3 sek</span><span class="fig-legend"><i></i>Muskeln som jobbar</span></div></figure>`
     :`<svg class="fig fig-sm" viewBox="${FIGS[n].vb||'0 0 200 180'}" data-ex="${escH(n)}" aria-hidden="true"></svg>`;
 }
-function figToggle(el){el.classList.toggle('paused')}
+function figToggle(el){el.classList.toggle('paused');el.setAttribute('aria-pressed',el.classList.contains('paused'))}
 function figSlow(){S.figSlow=!S.figSlow;save();document.querySelectorAll('.fig-sl').forEach(b=>{b.textContent=S.figSlow?'Normal takt':'Långsamt';b.setAttribute('aria-pressed',S.figSlow)})}
 function figTick(now){
+  FIG_RAF=0;
+  const figs=document.hidden?[]:document.querySelectorAll('svg.fig');
+  if(!figs.length){setTimeout(figStart,400);return}
   FIG_RAF=requestAnimationFrame(figTick);
   if(now-FIG_LAST<33)return;FIG_LAST=now;
   const vh=innerHeight;
-  document.querySelectorAll('svg.fig').forEach(svg=>{
+  figs.forEach(svg=>{
     const D=FIGS[svg.dataset.ex];if(!D)return;
     const st=svg.parentNode.classList.contains('paused');
     if(st&&svg._drawn)return;
@@ -1988,6 +1992,14 @@ function stopScan(){
   if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}
   document.getElementById('scan').classList.remove('show');
 }
+
+/* ═════════ MÅLTIDSREDIGERARE ═════════ */
+let ED=null;
+function mealSub(i){
+  const e=(S.eaten[today()]||{})[i];
+  if(e){const L=loggedOf(i),m=L||scaledPlan()[i];return `Ätit ${m.kcal} kcal · ${m.p} g protein`}
+  const n=mealNeed(i);return `Behöver ca ${n.kcal} kcal · ${n.p} g protein`;
+}
 function macroChips(v,ref){
   const w=(k,tol)=>ref&&v[k]<ref[k]-tol?' warn':'';
   return `<div class="macros"><div class="mc${w('kcal',120)}"><b>${v.kcal}</b><span>kcal</span></div><div class="mc${w('p',6)}"><b>${v.p} g</b><span>protein</span></div><div class="mc${w('c',20)}"><b>${v.c} g</b><span>kolhydr.</span></div><div class="mc${w('f',10)}"><b>${v.f} g</b><span>fett</span></div></div>`;
@@ -2047,10 +2059,10 @@ function renderSheet(){
      <button class="item-x" aria-label="Ta bort" onclick="ED.items.splice(${k},1);renderSheet()">✕</button></div>`).join(''):'<div class="empty">Inget i måltiden än. Lägg till nedan.</div>'}</div>
    ${ED.items.length?'<button class="lnk" onclick="ED.items=[];renderSheet()">Töm måltiden</button>':''}
    <div class="adders">
-     <button onclick="edScan()"><span>📷</span>Skanna</button>
-     <button class="${ED.mode==='search'?'on':''}" onclick="ED.mode=ED.mode==='search'?null:'search';renderSheet();setTimeout(()=>{const q=document.getElementById('ed-q');q&&q.focus()},50)"><span>🔎</span>Sök</button>
-     <button class="${ED.mode==='pantry'?'on':''}" onclick="ED.mode=ED.mode==='pantry'?null:'pantry';renderSheet()"><span>📦</span>Skafferi</button>
-     <button class="${ED.mode==='manual'?'on':''}" onclick="ED.mode=ED.mode==='manual'?null:'manual';renderSheet()"><span>✏️</span>Egen</button>
+     <button onclick="edScan()"><span>${IC.scan}</span>Skanna</button>
+     <button class="${ED.mode==='search'?'on':''}" onclick="ED.mode=ED.mode==='search'?null:'search';renderSheet();setTimeout(()=>{const q=document.getElementById('ed-q');q&&q.focus()},50)"><span>${IC.search}</span>Sök</button>
+     <button class="${ED.mode==='pantry'?'on':''}" onclick="ED.mode=ED.mode==='pantry'?null:'pantry';renderSheet()"><span>${IC.box}</span>Skafferi</button>
+     <button class="${ED.mode==='manual'?'on':''}" onclick="ED.mode=ED.mode==='manual'?null:'manual';renderSheet()"><span>${IC.edit}</span>Egen</button>
    </div>
    ${edPanel()}
    <div class="sh-btns">
@@ -2290,7 +2302,9 @@ function coPlan(ex){
     msg:`Första gången: börja hellre för lätt. Prova runt ${kgTxt(startKg(ex))} kg – du ändrar vikten på nästa skärm.`};
   const gap=daysSinceLast(ex.n);
   if(gap>=14&&!isDeload()){const ck=Math.max(0,Math.round(+prev[0].kg*.8/step)*step);
-    return{kg:ck,reps:Array(n).fill(mid),comeback:true,msg:`Comeback: det är ${gap} dagar sedan du körde den här. Vi börjar på 80 % (${kgTxt(ck)} kg). Känns det lätt går du upp nästa set.`}}
+    const hh=S.log[ex.n]||{},lk=Object.keys(hh).filter(x=>x<today()&&hh[x].some(y=>y.ok||y.reps)).sort().pop();
+    const ld=lk?parseD(lk).toLocaleDateString('sv-SE',{day:'numeric',month:'long'}):'';
+    return{kg:ck,reps:Array(n).fill(mid),comeback:true,msg:`Senast loggat: ${ld}, ${kgTxt(+prev[0].kg)} kg × ${prev.map(x=>x.reps).join(', ')} reps. Det är ${gap} dagar sedan, så vi börjar lättare på ${kgTxt(ck)} kg (80 %). Känns det lätt går du upp nästa set.`}}
   const kg=+prev[0].kg, allTop=prev.length>=Math.min(n,ex.s)&&prev.every(x=>+x.reps>=hi), anyLow=prev.some(x=>+x.reps<lo);
   const same=Array.from({length:n},(_,i)=>Math.min(hi,(+(prev[i]||prev[prev.length-1]).reps||lo)+1));
   if(isDeload())return{kg,reps:Array(n).fill(lo),msg:`Lätt vecka: färre set och samma vikt som förra gången (${kgTxt(kg)} kg). Kroppen återhämtar sig.`};
@@ -2354,7 +2368,7 @@ function coRender(){
   const where=st.t==='intro'?'Förberedelser':st.t==='warm'?`Uppvärmning ${st.k+1} av 2`:st.pos!=null?`Övning ${st.pos+1} av ${n}`:st.t==='cool'?'Stretch':'Klart';
   const restFull=C.rest&&C.rest.full&&C.rest.end>Date.now();
   el.style.setProperty('--c',s.c);
-  el.innerHTML=`<div class="co-top"><button class="co-x" onclick="coClose()">${st.t==='done'?'✕ Stäng':'✕ Pausa'}</button><div class="co-where">${where}</div><button class="co-snd" onclick="toggleVoice()" aria-label="${S.voice?'Stäng av uppläsning':'Slå på uppläsning'}">${S.voice?'🔊':'🔇'}</button></div>
+  el.innerHTML=`<div class="co-top"><button class="co-x" onclick="coClose()">${st.t==='done'?'✕ Stäng':'✕ Pausa'}</button><div class="co-where">${where}</div><button class="co-snd" onclick="toggleVoice()" aria-label="${S.voice?'Stäng av uppläsning':'Slå på uppläsning'}">${S.voice?IC.sndOn:IC.sndOff}</button></div>
     <div class="co-bar"><i style="width:${Math.round(C.i/(steps.length-1)*100)}%"></i></div>
     ${C.alt?coAltScreen(s):restFull?coRestScreen(s,steps):({intro:coIntro,warm:coWarm,find:coFind,set:coSetScreen,rate:coRate,cool:coCool,done:coDone})[st.t](st,s,steps)}`;
 }
@@ -2407,11 +2421,11 @@ function coFind(st,s){
     <div class="co-kicker">Övning ${st.pos+1} av ${allEx(s).length} · ${group}</div>
     <div class="co-h">${ex.sv}</div>
     <div class="co-gym">På gymmet heter den <b>${ex.n}</b></div>
+    ${figHTML(ex.n,true)}
+    <div class="co-sug"><b>Idag: ${n} set × ${ex.r} ${uw(ex)}${p.first?'':` med ${kgTxt(p.kg)} kg`}.</b><br>${p.msg}</div>
     ${I.mus?`<p class="co-p">Tränar: ${I.mus.toLowerCase()}.</p>`:''}
     <div class="co-card"><h3>Ställ in maskinen</h3><p class="co-p" style="margin:0">${I.set||'Ställ in sätet så att du sitter stadigt och bekvämt.'}</p>
       ${ex.note?`<p class="co-p co-note">${ex.note}</p>`:''}</div>
-    ${figHTML(ex.n,true)}
-    <div class="co-sug"><b>Idag: ${n} set × ${ex.r} ${uw(ex)}${p.first?'':` med ${kgTxt(p.kg)} kg`}.</b><br>${p.msg}</div>
     ${ex.swapped?`<div class="co-sug"><b>Utbytt idag.</b> Programmets övning är ${escH(EXI[ex.swapped].sv)}.</div>`:''}
     <button class="co-alt" onclick="coAltOpen()"><span>Finns inte maskinen här?<small>Visa övningar som tränar samma muskler</small></span><b>Byt</b></button>
     ${videoBtn(ex)}
@@ -2691,7 +2705,7 @@ function cRender(){
       <div class="co-card"><h3>Nu</h3><p class="co-p" style="margin:0">Drick vatten och ät som vanligt. Konditionen stärker hjärtat och hjälper dig att gå ner i fett runt magen.</p></div>
       </div>${foot(`<button class="co-btn" onclick="coSave()">Spara passet</button>`)}`;
   }
-  el.innerHTML=`<div class="co-top"><button class="co-x" onclick="coClose()">✕ Pausa</button><div class="co-where">Kondition</div><button class="co-snd" onclick="toggleVoice()" aria-label="${S.voice?'Stäng av uppläsning':'Slå på uppläsning'}">${S.voice?'🔊':'🔇'}</button></div>
+  el.innerHTML=`<div class="co-top"><button class="co-x" onclick="coClose()">✕ Pausa</button><div class="co-where">Kondition</div><button class="co-snd" onclick="toggleVoice()" aria-label="${S.voice?'Stäng av uppläsning':'Slå på uppläsning'}">${S.voice?IC.sndOn:IC.sndOff}</button></div>
     <div class="co-bar"><i style="width:${C.i===0?0:C.i===2?100:Math.min(100,cElapsed()/tot*100)}%"></i></div>${body}`;
 }
 
@@ -2757,6 +2771,12 @@ const IC={
  edit:sv('<path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/>'),
  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
  clock:sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+ sndOn:sv('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'),
+ sndOff:sv('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
+ box:sv('<path d="M3.5 7.5L12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5L12 11.5l8.5-4M12 11.5v9"/>'),
+ moon:sv('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+ sun:sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
+ chat:sv('<path d="M4 5.5h16v10H9l-5 4z"/>'),
 };
 const TABS=[['today','Idag'],['week','Träna'],['food','Mat'],['prog','Kropp']];
 
@@ -2939,7 +2959,7 @@ function viewToday(){
     ${rowList(items.map(x=>({...x,now:x===nx,r:x.ok?'Klart':x.t})))}
     <h2>Veckan</h2>
     <div class="card iso-card">${W.svg}<p class="small iso-note">Höjden visar antal set. ${W.tot} set${W.card?` och ${W.card} konditionspass`:''} den här veckan.</p></div>
-    <button class="ask" onclick="openCoach()"><span aria-hidden="true">💬</span>Osäker? Fråga Gemini vad du ska göra nu</button>`;
+    <button class="ask" onclick="openCoach()"><span aria-hidden="true">${IC.chat}</span>Osäker? Fråga Gemini vad du ska göra nu</button>`;
 }
 function openCoach(){
   dlgR=()=>{const el=document.getElementById('dlg');if(!el)return;el.innerHTML=`<div class="sh-grip"></div><div class="sh-top"><div><div class="sh-t">Fråga Gemini</div><div class="sh-sub">Gemini ser klockan, vad du ätit och hur träningen gått idag.</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
@@ -3352,6 +3372,14 @@ function renderFD(){
 
 /* ZXing laddas bara när telefonen saknar inbyggd streckkodsläsare */
 function loadZX(){return new Promise((res,rej)=>{if(window.ZXing)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+/* ═════════ KROPP ═════════ */
+let CH=null;
+function weightSeries(days){
+  const out=[];for(let i=days-1;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const k=ds(dt),w=S.body[k]&&+S.body[k].w||null;
+    const win=[];for(let j=0;j<7;j++){const x=new Date(dt);x.setDate(x.getDate()-j);const b=S.body[ds(x)];if(b&&b.w)win.push(+b.w)}
+    out.push({k,dt,w,avg:win.length?win.reduce((a,b)=>a+b,0)/win.length:null})}
+  return out;
+}
 /* Allt som loggats ett visst datum, oavsett vilket pass eller program */
 function dayLog(d){return Object.keys(S.log).map(n=>({n,sv:(EXI[n]||{}).sv||n,t:((S.log[n]||{})[d]||[]).filter(x=>x.ok||x.reps)})).filter(x=>x.t.length)}
 function viewProg(){
@@ -3444,7 +3472,7 @@ function viewSettings(){
     <div class="card"><div class="set"><span class="set-t">Textstorlek</span>
       <div class="seg">${seg('textSize','normal','<span style="font-size:1rem">Normal</span>')}${seg('textSize','stor','<span style="font-size:1.15rem">Stor</span>')}${seg('textSize','xstor','<span style="font-size:1.3rem">Störst</span>')}</div></div>
       <div class="set"><span class="set-t">Färger</span>
-      <div class="seg">${seg('theme','dark','🌙 Mörkt')}${seg('theme','light','☀️ Ljust')}</div></div>
+      <div class="seg">${seg('theme','dark',IC.moon+'Mörkt')}${seg('theme','light',IC.sun+'Ljust')}</div></div>
       <div class="set"><button class="switch" role="switch" aria-checked="${!S.fxOff}" onclick="S.fxOff=!S.fxOff;save();fxState();animTab=null;render()"><span><span class="set-t">Rörliga effekter</span><p>Partiklar i bakgrunden och text som rör sig. Stäng av om det stör.</p></span><i></i></button></div></div>
     <h2>Mina mål</h2>
     <div class="card"><div class="set"><label for="s-tt">När tränar du?</label><input class="inp" id="s-tt" type="time" value="${TRAIN_TIME}" onchange="setTrainTime(this.value)" style="margin-top:.5rem"></div>
@@ -3568,6 +3596,7 @@ async function installApp(){if(!installEvt)return;installEvt.prompt();await inst
 const standalone=()=>matchMedia('(display-mode: standalone)').matches;
 
 if((S.uiV||0)<UI_V&&S.uiV){S.theme='dark'}
+if(S.figSlow===undefined&&matchMedia('(prefers-reduced-motion: reduce)').matches)S.figSlow=true;
 save();render();fxInit();figStart();
 if(!S.profile){openOnb(true)}
 else if(S.uiV!==UI_V){setTimeout(()=>{gStep=0;showGuide()},400)}
