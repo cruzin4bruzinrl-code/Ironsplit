@@ -408,7 +408,7 @@ const EX = {
     pr: c => [seat(c), K.block(c.t('Spine2', 0, -.05, .2).setX(0), [.34, .5, .08]), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(c.t('Spine2', 0, .55, .45).setX(s === 'Left' ? .05 : -.05), L => L.g(s).p))]},
   'Bent-Over Reverse Fly': {bal: true, at: 'stand', cam: 30, A: {p: 55, l: [67, 10, 46], fl: true, a: [55, 0, 15, 0]}, B: {a: [88, 95, 15, 0]}, gr: 'LR', pr: () => M.dbs()},
   // tvillingen på startsidan: står avslappnat och andas
-  'Twin': {at: 'stand', cam: -20, A: {fl: true, a: [7, 90, 14, 0]}, B: {sh: 6, a: [10, 90, 18, 0], nf: -4}, pr: () => []},
+  'Twin': {at: 'stand', cam: -20, noFloor: true, A: {fl: true, a: [7, 90, 14, 0]}, B: {sh: 6, a: [10, 90, 18, 0], nf: -4}, pr: () => []},
   'Dumbbell Shrug': {at: 'stand', cam: 25, A: {fl: true, a: [5, 90, 3, 0]}, B: {sh: 30}, gr: 'LR', pr: () => M.dbs()},
   'Cable Shrug': {at: 'stand', cam: 25, A: {fl: true, a: [5, 90, 3, 0]}, B: {sh: 30}, gr: 'LR',
     pr: c => [...M.handles(), ...['Left', 'Right'].flatMap(s => M.cable(c.g(s).p.setY(.1).add(V(0, 0, .15)), L => L.g(s).p))]},
@@ -677,6 +677,7 @@ function draw(svg, D, c, J, o = {}) {
   if (scene.userData.props !== B.group) { if (scene.userData.props) scene.remove(scene.userData.props); scene.add(B.group); scene.userData.props = B.group; }
   const L = frameFor(m, B.X3, B.st, poseAt(B.X3, B.st, c));
   B.update(L);
+  const fl = scene.getObjectByName('floor'); if (fl) fl.visible = !B.X3.noFloor;
   // muskler: huvudmuskler fullt, hjälpmuskler svagare
   act.fill(0);
   const mm = o.m || [D.m || [], []];

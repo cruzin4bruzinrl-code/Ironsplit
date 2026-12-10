@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%230E1024'/%3E%3Crect x='16' y='46' width='68' height='8' rx='4' fill='%237C6CF6'/%3E%3Crect x='22' y='32' width='13' height='36' rx='6' fill='%237C6CF6'/%3E%3Crect x='65' y='32' width='13' height='36' rx='6' fill='%232DD4BF'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://world.openfoodfacts.org" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<script>try{const s=JSON.parse(localStorage.getItem('is5')||'{}');document.documentElement.dataset.size=s.textSize||'normal';document.documentElement.dataset.theme=s.theme||'dark'}catch(e){}</script>
+<script>try{const s=JSON.parse(localStorage.getItem('is5')||'{}');document.documentElement.dataset.size=s.textSize||'normal';document.documentElement.dataset.theme=s.theme||'light'}catch(e){}</script>
 <style>
 /* ═════════ IronSplit 2 – lättläst, lugnt, stora mål ═════════ */
 :root,[data-theme=light]{
@@ -812,6 +812,110 @@ body.fx-off .orb,body.fx-off .hrt,body.fx-off .ecg path,body.fx-off .flow .fp,bo
 .hurt-o{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;margin-top:.7rem;padding:1rem;border-radius:1.1rem;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--surface));color:var(--ink);font:inherit;font-size:1.1rem;line-height:1.3}
 .hurt-o span{font-size:2rem;flex-shrink:0}.hurt-o small{display:block;color:var(--ink2);font-size:.95rem;margin-top:.15rem}
 .hurt-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:4rem;margin-top:.7rem;border-radius:1rem;border:none;background:#C81E1E;color:#fff;font:inherit;font-size:1.25rem;font-weight:800;text-decoration:none}
+
+/* ═════════════════════════════════════════════════════════════
+   IRONSPLIT 5 · LANDSKAPET – himmel som följer klockan, vita kort
+   med fast skugga, stora runda ikoner, en sak i taget
+   ═════════════════════════════════════════════════════════════ */
+:root,[data-theme=light]{
+  --bg:#FFF8EF;--surface:#FFFFFF;--surface2:#FFF1E3;--line:#EADFCF;--line2:#D6C5AE;
+  --ink:#1E2430;--ink2:#474352;--muted:#6B6470;
+  --accent:#C2410C;--on:#FFFFFF;--glow:transparent;--press:#8F2F08;
+  --up:#5B4BD1;--leg:#2E8B4E;--full:#2A78D6;--cardio:#B4501C;--food:#B45309;--hard:#C62828;--ok:#2E8B4E;
+  --okbg:#E6F4EA;--warnbg:#FFF1D6;--warnline:#E9C46A;--warnink:#6B3410;
+  --glass:#FFFFFF;--shadow:0 4px 0 rgba(90,60,30,.09);
+  --sky1:#BFE3FF;--sky2:#E8F5FF;--hill1:#A9D9B4;--hill2:#7DBE8C;
+  color-scheme:light;
+}
+[data-theme=dark]{
+  --bg:#10162A;--surface:#1B2440;--surface2:#232E4E;--line:#2F3B5E;--line2:#425178;
+  --ink:#F3F5FA;--ink2:#CBD4E8;--muted:#9EA9C2;
+  --accent:#FF8A5B;--on:#1A0E08;--glow:transparent;--press:#B9532C;
+  --up:#A9A0FF;--leg:#6FD69A;--full:#6AA8F5;--cardio:#FFB27A;--food:#FFC069;--hard:#FF8080;--ok:#7CE0A0;
+  --okbg:#15301F;--warnbg:#2E2414;--warnline:#6B5320;--warnink:#FCDDA8;
+  --glass:#1B2440;--shadow:0 4px 0 rgba(0,0,0,.35);
+  --sky1:#2A3560;--sky2:#1A2342;--hill1:#22406A;--hill2:#1A3254;
+  color-scheme:dark;
+}
+[data-theme=light] body[data-sky=dawn]{--sky1:#FFD3A1;--sky2:#FFEBD1}
+[data-theme=light] body[data-sky=eve]{--sky1:#FFB48C;--sky2:#FFE2C8;--hill1:#B9D7A6;--hill2:#8DBB7C}
+[data-theme=light] body[data-sky=night]{--sky1:#B9C4EE;--sky2:#E4E8F8;--hill1:#9DBDB0;--hill2:#7AA392}
+body{background:linear-gradient(180deg,var(--sky1) 0,var(--sky2) 300px,var(--bg) 620px) no-repeat var(--bg)}
+#fx{display:none}
+h1,h2,h3,.kick,.big b,.now-t,.hero-t,.pc-name,.stat b,.sh-t,.ob-q,.co-h,.nx-t{font-family:'Archivo','Atkinson Hyperlegible',system-ui,sans-serif}
+h1{font-weight:900;font-variation-settings:'wdth' 100;letter-spacing:-.025em}
+h2,.h-big{font-size:1.45rem;font-weight:900;font-variation-settings:'wdth' 100;letter-spacing:-.01em;margin:1.6rem 0 .6rem}
+.kick{color:var(--ink2);letter-spacing:.06em}
+.hd{background:transparent;border:none;backdrop-filter:none;-webkit-backdrop-filter:none;position:relative}
+.brand-m i{background:var(--accent)}
+.hd-btn{border-radius:99px;flex-direction:row;gap:.4rem;padding:.5rem .9rem;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--shadow);color:var(--ink)}
+.nav{left:.7rem;right:.7rem;bottom:calc(.6rem + env(safe-area-inset-bottom,0px));padding:.4rem;border-radius:1.8rem;background:var(--surface);border:1.5px solid var(--line);box-shadow:0 6px 0 rgba(60,40,20,.10),0 12px 30px rgba(30,20,10,.12)}
+[data-theme=dark] .nav{box-shadow:0 6px 0 rgba(0,0,0,.4)}
+.tab{border-radius:1.4rem;color:var(--muted);min-height:3.9rem;font-size:.85rem}
+.tab.on{background:var(--accent);color:var(--on)}
+.tab.on svg{color:var(--on)}
+.card,.ck-list,.list,.meal-c,.prog-card,.sumc,.now-card,.hero,.co-card{border-radius:1.5rem;border:1.5px solid var(--line);background:var(--surface);box-shadow:var(--shadow);backdrop-filter:none;-webkit-backdrop-filter:none}
+.now-card::before,.hero::before{display:none}
+.hero{background:var(--surface)}
+.btn{border-radius:1.3rem;min-height:3.6rem}
+.btn.pri{background:var(--accent);color:var(--on);box-shadow:0 5px 0 var(--press)}
+.btn.pri:active{transform:translateY(3px);box-shadow:0 2px 0 var(--press)}
+.btn.sec{background:var(--surface);border:1.5px solid var(--line2);box-shadow:var(--shadow)}
+.ask{background:var(--surface);border:1.5px dashed var(--line2)}
+
+/* startsidan: tvillingen står på en kulle under en sol som följer klockan */
+body[data-tab=today] .hd .brand{visibility:hidden}
+body[data-tab=today] .main{padding-top:0}
+.home{position:relative;height:min(70vh,560px);min-height:470px;margin:-.4rem -1.1rem 0;overflow:hidden}
+.home .sun{position:absolute;width:62px;height:62px;margin-left:-31px;border-radius:50%;background:#FFB23F;box-shadow:0 0 0 14px rgba(255,178,63,.2),0 0 0 30px rgba(255,178,63,.1)}
+[data-theme=dark] .home .sun,body[data-sky=night] .home .sun{background:#F4F1DE;box-shadow:0 0 0 12px rgba(244,241,222,.12)}
+.home .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px}
+.hills .h1{fill:var(--hill1)}.hills .h2{fill:var(--hill2)}
+.home-day{position:absolute;left:1.1rem;top:.3rem;z-index:3}
+.home .twin-say{position:absolute;left:1.1rem;right:1.1rem;top:1.9rem;z-index:4;margin:0;border:none;border-radius:1.4rem 1.4rem 1.4rem .4rem;font-size:1.18rem;box-shadow:0 8px 24px rgba(30,30,50,.14)}
+.twin-say b{color:var(--accent)}
+.twin-fig{position:absolute;left:12%;right:12%;top:8.6rem;bottom:14px;z-index:2}
+.twin-fig .fig{width:100%;height:100%;display:block}
+.twin-fig::after{content:'';position:absolute;left:30%;right:30%;bottom:4px;height:18px;border-radius:50%;background:rgba(20,40,20,.25);filter:blur(4px);z-index:-1}
+.home .orb{position:absolute;z-index:3;width:auto;height:auto;padding:.5rem .8rem;border-radius:1.1rem;border:1.5px solid var(--line);background:var(--surface);box-shadow:var(--shadow);color:var(--ink2);font-size:.85rem;line-height:1.15}
+.home .orb b{display:block;font-family:'Archivo',sans-serif;font-size:1.3rem;font-weight:900;color:var(--c)}
+.home .orb.o0{left:.8rem;top:12rem}.home .orb.o1{right:.8rem;top:10.5rem}.home .orb.o2{right:.8rem;top:17rem;left:auto}
+.nx-card{position:relative;z-index:5;margin-top:-1.6rem;padding:1.1rem;border-radius:1.7rem;background:var(--surface);border:1.5px solid var(--line);box-shadow:0 6px 0 rgba(90,60,30,.10),0 14px 34px rgba(40,30,20,.10);display:grid;grid-template-columns:auto 1fr;gap:.2rem .9rem;align-items:center}
+.nx-ic{width:4.2rem;height:4.2rem;border-radius:50%;display:grid;place-items:center;font-size:2.1rem;background:color-mix(in srgb,var(--c) 16%,var(--surface))}
+.nx-t{font-size:1.75rem;font-weight:900;line-height:1.05;letter-spacing:-.015em}
+.nx-tx p{color:var(--ink2);margin:.25rem 0 0;font-size:1rem}
+.nx-card .btn{grid-column:1/-1;margin-top:.7rem;min-height:4.2rem;font-size:1.2rem}
+/* dagens stig */
+.trail{position:relative;margin:0 -.2rem}
+.trail svg{position:absolute;inset:0;width:100%;height:100%}
+.tr-edge{fill:none;stroke:var(--surface);stroke-width:30;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.8}
+.tr-path{fill:none;stroke:color-mix(in srgb,var(--food) 30%,var(--surface2));stroke-width:18;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.trail ol{list-style:none}
+.stop{position:absolute;left:calc(28% - 34px)}
+.stop.r{left:auto;right:calc(28% - 34px)}
+.stop button{display:flex;align-items:center;gap:.6rem;background:none;border:none;padding:0;text-align:left}
+.stop.r button{flex-direction:row-reverse;text-align:right}
+.stop i{width:68px;height:68px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-style:normal;font-size:1.9rem;background:var(--surface);border:1.5px solid var(--line);box-shadow:0 5px 0 rgba(60,40,20,.12)}
+.stop span{background:var(--surface);border:1.5px solid var(--line);border-radius:1rem;padding:.4rem .75rem;font-weight:700;font-size:1.02rem;box-shadow:var(--shadow);line-height:1.2}
+.stop small{display:block;font-weight:400;color:var(--muted);font-size:.85rem}
+.stop.done i{background:var(--ok);border-color:var(--ok);color:#fff;font-size:1.6rem;font-weight:900}
+.stop.now i{background:var(--accent);border-color:var(--accent);animation:pulseRing 1.8s infinite}
+.stop .du{position:absolute;top:-10px;left:46px;background:var(--hard);color:#fff;font-size:.72rem;font-weight:900;padding:.15rem .4rem;border-radius:99px;border:2px solid var(--surface)}
+.stop.r .du{left:auto;right:46px}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 20px transparent}}
+/* träna: stoppkortet med tre steg */
+.three{display:flex;gap:.5rem;margin:.2rem 0 1rem}
+.three div{flex:1;background:var(--surface2);border-radius:1rem;padding:.6rem .3rem;text-align:center;font-size:.9rem;line-height:1.25;color:var(--ink2)}
+.three b{display:block;font-family:'Archivo',sans-serif;font-size:1.5rem;font-weight:900;color:var(--accent)}
+.hill{padding:1rem}
+.hill p{font-weight:700;color:var(--ink)}
+/* mat: tallriken och tvillingen */
+.flow{height:270px;background:linear-gradient(180deg,var(--sky2),var(--surface2))}
+.flow .plate{width:110px;height:110px;background:radial-gradient(#f4ead7 0 30%,#c46a2b 31% 46%,#5f9e43 47% 64%,#fff 65% 72%,#e9dfcf 73%);box-shadow:0 6px 0 rgba(90,60,30,.15)}
+.flow .fp{left:calc(4% + 48px);bottom:76px;box-shadow:none}
+.flow-empty{position:absolute;left:4%;top:1rem;width:44%;font-size:1rem;color:var(--ink2);line-height:1.35}
+@media (prefers-reduced-motion:reduce){.stop.now i{animation:none}}
+body.fx-off .stop.now i{animation:none}
 </style>
 </head>
 <body>
@@ -1707,7 +1811,7 @@ function mealStatus(){
 
 /* ═════════ LAGRING ═════════ */
 const KEY='is5';
-const DEF=()=>({textSize:'normal',theme:'dark',trainTime:'20:00',log:{},done:{},rate:{},food:{},cardio:{},eaten:{},body:{},meals:{},dayPlan:{},pantry:[],recent:[],prog:{id:'ul4',mod:{}},budget:2300,protein:145,start:null,plan:null,geminiKey:''});
+const DEF=()=>({textSize:'normal',theme:'light',trainTime:'20:00',log:{},done:{},rate:{},food:{},cardio:{},eaten:{},body:{},meals:{},dayPlan:{},pantry:[],recent:[],prog:{id:'ul4',mod:{}},budget:2300,protein:145,start:null,plan:null,geminiKey:''});
 let S=load();
 applyProgram();
 function load(){
@@ -2896,7 +3000,7 @@ const SCHOOL=[
 
 /* ═════════ IRONSPLIT 4 – partiklar, rörlig typografi, isometrisk data ═════════ */
 TRAIN_TIME=S.trainTime||'20:00';
-const UI_V=4;
+const UI_V=5;
 let dlgR=null;
 let tab='today', prevTab='today', animTab=null;
 const hm=x=>{x=Math.max(0,Math.min(23*60+59,Math.round(x)));return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
@@ -2909,8 +3013,8 @@ function shiftTime(m){
   return m.time;
 }
 function applyLook(){
-  const r=document.documentElement;r.dataset.size=S.textSize||'normal';r.dataset.theme=S.theme||'dark';
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.theme==='light'?'#EEF0F3':'#07090D';
+  const r=document.documentElement;r.dataset.size=S.textSize||'normal';r.dataset.theme=S.theme||'light';const h=new Date().getHours();document.body.dataset.sky=h<6||h>=21?'night':h<10?'dawn':h<17?'day':'eve';
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.theme==='dark'?'#10162A':'#FFF8EF';
 }
 const dayName=()=>{const s=new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});return s[0].toUpperCase()+s.slice(1)};
 const kcalTxt=n=>Math.round(n).toLocaleString('sv-SE');
@@ -3107,30 +3211,36 @@ function nextItem(items){
 }
 const rowList=rows=>`<ol class="ck-list slim">${rows.map(x=>`<li class="ck${x.ok?' ok':''}${x.now?' now':''}" style="--c:${x.c}"><button onclick="${x.act}" aria-label="${escH(x.title)}${x.ok?', klart':''}"><span class="ck-box" aria-hidden="true">✓</span><span class="ck-t">${escH(x.title)}</span><span class="ck-r">${x.r||''}</span></button></li>`).join('')}</ol>`;
 function viewToday(){
-  const items=dayItems(),nx=nextItem(items),m=nowMin(),dow=new Date().getDay(),s=sessionFor(dow),cd=cardioFor(dow),P=S.profile||{};
+  const items=dayItems(),nx=nextItem(items),m=nowMin(),dow=new Date().getDay(),s=sessionFor(dow),cd=cardioFor(dow),P=S.profile||{},W=isoWeek();
   let next;
   if(nx){
     const late=nx.t&&toMin(nx.t)+90<m,verb=nx.k==='meal'?'Ät '+nx.title.toLowerCase():nx.title;
     const when=!nx.t?'Gör nu':late?`Planerat kl ${nx.t}`:toMin(nx.t)<=m?`Nu · kl ${nx.t}`:`Nästa · kl ${nx.t}`;
-    next=`<section class="now-card" style="--c:${nx.c}" aria-label="Nästa steg"><div class="kick">${when}</div><div class="now-t">${escH(verb)}</div><p class="now-s">${nx.sub}</p><button class="btn pri big" onclick="${nx.act}">${nx.play?IC.play:''}${nx.btn}</button></section>`;
-  }else next=`<section class="now-card" style="--c:var(--ok)"><div class="kick">Idag</div><div class="now-t">Allt klart 🎉</div><p class="now-s" style="margin-bottom:0">Bra jobbat. Sov 7–9 timmar, det är då musklerna växer.</p></section>`;
-  const T=dayTargets(),E=dayEaten(),kl=T.kcal-E.kcal,pl=Math.max(0,T.p-E.p),W=isoWeek(),nOk=items.filter(x=>x.ok).length;
-  return `<section class="twin" aria-label="Din tvilling"><div class="kick">${dayName()} · ${s?escH(s.title):cd?'Kondition':'Vilodag'}</div>
-      <p class="twin-say" role="status">${twinSay(nx,P,s)}</p>
-      <div class="twin-stage"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg>
-        ${twinOrbs(W).map((x,i)=>`<button class="orb o${i}" onclick="${x[2]}"><b>${x[0]}</b>${x[1]}</button>`).join('')}</div></section>
+    next=`<section class="nx-card" style="--c:${nx.c}" aria-label="Nästa steg"><div class="nx-ic" aria-hidden="true">${stopIcon(nx)}</div><div class="nx-tx"><div class="kick">${when}</div><div class="nx-t">${escH(verb)}</div><p>${nx.sub}</p></div><button class="btn pri big full" onclick="${nx.act}">${nx.play?IC.play:''}${nx.btn}</button></section>`;
+  }else next=`<section class="nx-card" style="--c:var(--ok)"><div class="nx-ic" aria-hidden="true">🌙</div><div class="nx-tx"><div class="kick">Idag</div><div class="nx-t">Allt klart</div><p>Bra jobbat. Sov 7–9 timmar, det är då musklerna växer.</p></div></section>`;
+  // solen går i en båge från kl 6 till 20
+  const h=new Date().getHours()+new Date().getMinutes()/60,f=Math.max(0,Math.min(1,(h-6)/14)),sx=Math.round(8+f*84),sy=Math.round(150-Math.sin(f*Math.PI)*90);
+  return `<section class="home" aria-label="Din tvilling">
+      <div class="sun" style="left:${sx}%;top:${sy}px" aria-hidden="true"></div>
+      <svg class="hills" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true"><path class="h1" d="M0 70C80 28 160 38 232 68S340 58 400 42V150H0Z"/><path class="h2" d="M0 110C90 82 210 80 300 100S380 104 400 94V150H0Z"/></svg>
+      <div class="kick home-day">${dayName()} · ${s?escH(s.title):cd?'Kondition':'Vilodag'}</div>
+      <p class="twin-say" role="status">${twinSay(nx,P)}</p>
+      <div class="twin-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg></div>
+      ${twinOrbs(W).map((x,i)=>`<button class="orb o${i}" onclick="${x[2]}"><b>${x[0]}</b>${x[1]}</button>`).join('')}
+    </section>
     ${next}
-    <div class="stats3">
-      <button class="stat" onclick="go('food')" style="--c:var(--food)"><b data-n="${Math.abs(kl)}">${kcalTxt(Math.abs(kl))}</b><span>kcal ${kl>=0?'kvar':'över'}</span></button>
-      <button class="stat" onclick="go('food')" style="--c:var(--series-1)"><b><em data-n="${pl}">${pl}</em> g</b><span>protein kvar</span></button>
-      <button class="stat" onclick="go('week')" style="--c:var(--up)"><b>${W.done}/${SESSIONS.length}</b><span>pass i veckan</span></button>
-    </div>
-    <div class="h2row"><h2>Idag</h2><span class="small">${nOk} av ${items.length} klart</span></div>
-    ${rowList(items.map(x=>({...x,now:x===nx,r:x.ok?'Klart':x.t})))}
-    <h2>Veckans berg</h2>
-    ${weekHill(W)}
-    <div class="card iso-card">${W.svg}<p class="small iso-note">Höjden visar antal set. ${W.tot} set${W.card?` och ${W.card} konditionspass`:''} den här veckan.</p></div>
+    <h2 class="h-big">Dagens stig</h2>
+    ${dayTrail(items,nx)}
     <button class="ask" onclick="openCoach()"><span aria-hidden="true">${IC.chat}</span>Osäker? Fråga Gemini vad du ska göra nu</button>`;
+}
+const stopIcon=x=>({weigh:'⚖️',train:'🏋️',cardio:'🚶'})[x.k]||({frukost:'🍳',lunch:'🥗',middag:'🍽️',mellanmal:'🍎'})[x.slot]||'🍴';
+/* dagens stig: stoppen ligger i ordning längs en slingrande väg, DU står vid det som gäller nu */
+function dayTrail(items,nx){
+  const H=110,n=items.length,pts=items.map((_,i)=>[i%2?72:28,i*H+50]);
+  let d=`M${pts[0][0]} ${pts[0][1]}`;
+  for(let i=1;i<n;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i];d+=` C${x0} ${y0+H*.6} ${x1} ${y1-H*.6} ${x1} ${y1}`}
+  return `<div class="trail" style="height:${n*H}px"><svg viewBox="0 0 100 ${n*H}" preserveAspectRatio="none" aria-hidden="true"><path class="tr-edge" d="${d}"/><path class="tr-path" d="${d}"/></svg>
+    <ol>${items.map((x,i)=>`<li class="stop${x.ok?' done':''}${x===nx?' now':''}${i%2?' r':''}" style="top:${pts[i][1]-34}px;--c:${x.c}"><button onclick="${x.act}" aria-label="${escH(x.title)}${x.ok?', klart':''}"><i aria-hidden="true">${x.ok?'✓':stopIcon(x)}</i><span>${escH(x.title)}<small>${x.ok?'Klart':x.t?'kl '+x.t:'När du vill'}</small></span></button>${x===nx?'<b class="du" aria-hidden="true">DU</b>':''}</li>`).join('')}</ol></div>`;
 }
 /* tvillingen pratar: vad som gäller just nu, i en mening */
 function twinSay(nx,P,s){
@@ -3230,7 +3340,7 @@ const ru=ex=>ex.r+({m:' m',s:' s'}[unitOf(ex)]||'');
 const cName=c=>c.name.toLowerCase().includes('kondition')?c.name:'Kondition: '+c.name.toLowerCase();
 function trainHero(){
   const dow=new Date().getDay(),s=sessionFor(dow),cd=cardioFor(dow),C=activeCoach(),nx=nextSession();
-  const card=(c,kick,title,sub,btn,act,extra='')=>`<section class="hero" style="--c:${c}"><div class="kick">${kick}</div><div class="hero-t">${escH(title)}</div><p class="hero-s">${sub}</p>${btn?`<button class="btn pri big" onclick="${act}">${IC.play}${btn}</button>`:''}${extra}</section>`;
+  const card=(c,kick,title,sub,btn,act,extra='',pre='')=>`<section class="hero" style="--c:${c}"><div class="kick">${kick}</div><div class="hero-t">${escH(title)}</div><p class="hero-s">${sub}</p>${pre}${btn?`<button class="btn pri big" onclick="${act}">${IC.play}${btn}</button>`:''}${extra}</section>`;
   if(C&&C.kind==='str'){
     const ss=coSess(C);if(ss){const st=coSteps(C)[C.i],pos=st.pos!=null?`övning ${st.pos+1} av ${allEx(ss).length}`:st.t==='done'||st.t==='cool'?'slutet':'uppvärmningen';
     return card(ss.c,'Pågår nu',ss.title,`Du är på ${pos}. Allt du gjort är sparat.`,'Fortsätt passet','coOpen()',`<p class="center"><button class="lnk" onclick="coEndEarly()">Avsluta passet här</button><br><button class="lnk" onclick="undoWorkout()">Ångra – startade av misstag</button></p>`)}
@@ -3238,7 +3348,7 @@ function trainHero(){
   if(C&&C.kind==='cardio'){const c=findCardio(C.cid);return card(C_CARDIO,'Pågår nu',cName(c),'Du har pausat konditionspasset.','Fortsätt','coOpen()',`<p class="center"><button class="lnk" onclick="coEndEarly()">Avsluta passet här</button><br><button class="lnk" onclick="undoWorkout()">Ångra – startade av misstag</button></p>`)}
   if(s){
     if(S.done[today()]===s.id)return card(s.c,'Idag · klart ✓',s.title,`Bra jobbat! ${sessionStats(s,today()).sets} set är sparade. Nästa pass: ${nx.title} på ${nx.day.toLowerCase()}.`,null,null,`<p class="center"><button class="lnk" onclick="undoWorkout()">Ångra passet</button></p>`);
-    return card(s.c,`Idag kl ${TRAIN_TIME}${isDeload()?' · lätt vecka':''}`,s.title,`${s.muscles}. ${allEx(s).length} övningar, cirka ${estMin(s)} min.`,'Starta passet',`coStart('${s.id}')`,`<p class="center"><button class="lnk" onclick="openDay(${dow})">Se och anpassa övningarna</button></p>`);
+    return card(s.c,`Idag kl ${TRAIN_TIME}${isDeload()?' · lätt vecka':''}`,s.title,`${s.muscles}. Cirka ${estMin(s)} minuter.`,'Kör igång',`coStart('${s.id}')`,`<p class="center"><button class="lnk" onclick="openDay(${dow})">Se och anpassa övningarna</button></p>`,`<div class="three"><div><b>1</b>Värm upp<br>5 min</div><div><b>2</b>${allEx(s).length} övningar<br>jag visar</div><div><b>3</b>Stretcha<br>5 min</div></div>`);
   }
   if(cd){
     if(S.cardio[today()])return card(C_CARDIO,'Idag · klart ✓','Kondition',`Bra jobbat! ${S.cardio[today()].min} minuter är sparade.`,null,null,`<p class="center"><button class="lnk" onclick="undoWorkout()">Ångra passet</button></p>`);
@@ -3250,6 +3360,8 @@ function viewWeek(){
   const dow=new Date().getDay(),wd=weekDates(),pw=programWeek();
   return `<h1 class="kt">Träna</h1>
     ${trainHero()}
+    <h2 class="h-big">Veckans berg</h2>
+    ${weekHill(isoWeek())}
     <section class="prog-card">
       <div class="kick">Ditt program</div>
       <div class="pc-name">${PROG.name}</div>
@@ -3354,7 +3466,7 @@ function renderEditor(){
 /* ═════════ MAT – dagbok som i Lifesum ═════════ */
 /* vart tar maten vägen: partiklar flyger från tallriken in i kroppen */
 function foodFlow(E){
-  if(!E.kcal)return '';
+  if(!E.kcal)return `<section class="card" style="padding:1rem 1.1rem"><div class="kick">Vart tar maten vägen?</div><div class="flow"><div class="plate"></div><p class="flow-empty">Fota eller sök din mat, så visar jag vad den gör i kroppen.</p><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg></div><button class="btn pri full" style="margin-top:.8rem" onclick="openScan()">${IC.scan}Fota maten</button></section>`;
   const f=S.profile&&S.profile.sex==='f',P=[['#D93A2B','Protein',E.p,'bygger musklerna',[-8,-30]],['#E6A100','Kolhydrater',E.c,'energi till passet',[0,20]],['#2E7FD9','Fett',E.f,'hormoner och leder',[0,-6]]];
   let dots='';P.forEach(([c,,g,,[ox,oy]],j)=>{const k=Math.max(1,Math.min(6,Math.round(g/20)));for(let i=0;i<k;i++)dots+=`<i class="fp" style="--c:${c};--d:-${((i*3+j)*.37%3.2).toFixed(2)}s;--tx:${150+ox+(i%3)*12}px;--ty:${-60+oy-(i%2)*24}px"></i>`});
   return `<section class="card" style="padding:1rem 1.1rem"><div class="kick">Vart tar maten vägen?</div>
@@ -3369,6 +3481,7 @@ function viewFood(){
       ${it.length?`<ul class="fl">${it.map(x=>`<li><button onclick="openEntry(${x.i})"><span class="fl-n">${escH(x.label||x.n||'Snabbt tillagt')}<small>${x.amt?fmtAmt(x.amt)+' '+x.unit:''}${x.amt&&x.p?' · ':''}${x.p?x.p+' g protein':''}</small></span><b>${x.kcal||0}</b></button></li>`).join('')}</ul>`:''}
       <button class="add-l" onclick="openAdd('${k}')">${IC.plus}<span>Lägg till i ${n.toLowerCase()}</span></button></section>`}).join('');
   return `<h1 class="kt">Mat</h1>
+    ${foodFlow(E)}
     <section class="card sumc">
       <div class="kick">${kl>=0?'Kvar att äta idag':'Över dagens mål'}</div>
       <div class="big"><b data-n="${Math.abs(kl)}">${kcalTxt(Math.abs(kl))}</b><span>kcal</span></div>
@@ -3376,7 +3489,6 @@ function viewFood(){
       <div class="small">Ätit ${kcalTxt(E.kcal)} av ${kcalTxt(T.kcal)} kcal</div>
       ${isoMacros(E,T)}
     </section>
-    ${foodFlow(E)}
     <div class="row act2"><button class="btn pri" onclick="openScan()">${IC.scan}Skanna</button><button class="btn sec" onclick="openAdd()">${IC.search}Sök mat</button></div>
     ${meals}
     <h2>Mer</h2>
@@ -3640,6 +3752,7 @@ function viewProg(){
   const ser=weightSeries(30),hasData=ser.filter(x=>x.w).length>=2;
   const dt=k=>parseD(k).toLocaleDateString('sv-SE',{day:'numeric',month:'short'});
   return `<h1 class="kt">Kropp</h1>
+    ${heartCard()}
     <section class="card wcard">
       <div class="kick">${t.w?'Din vikt idag':lastW?'Senaste vikt · '+dt(lastW):'Ingen vikt än'}</div>
       <div class="big">${lastW?`<b data-n="${S.body[lastW].w}" data-f="kg">${kgTxt(S.body[lastW].w)}</b>`:'<b>–</b>'}<span>kg</span></div>
@@ -3648,7 +3761,6 @@ function viewProg(){
         <div class="legend"><span><i class="lg-dot"></i>Vägning</span><span><i class="lg-line"></i>Snitt 7 dagar</span></div>`:''}
       <button class="btn ${t.w?'sec':'pri'} full" style="margin-top:1rem" onclick="openWeigh()">${t.w?'Ändra dagens vikt':'Väg dig nu'}</button>
     </section>
-    ${heartCard()}
     <h2>Dina bästa lyft</h2>
     <div class="card recs">${recs.length?recs.slice(0,6).map(r=>`<div class="rec"><span>${escH(r.sv)}<small>${r.date}</small></span><b>${kgTxt(r.kg)} kg × ${r.reps}</b></div>`).join('')+(recs.length>6?`<details class="more"><summary>Visa alla ${recs.length}</summary>${recs.slice(6).map(r=>`<div class="rec"><span>${escH(r.sv)}<small>${r.date}</small></span><b>${kgTxt(r.kg)} kg × ${r.reps}</b></div>`).join('')}</details>`:''):'<p class="small">Kör ett pass, så syns dina bästa vikter här.</p>'}</div>
     <h2>Mer</h2>
@@ -3742,8 +3854,8 @@ function setProtein(v){const n=+v;if(!n||n<40||n>300){toast('Ange 40–300 g');r
 
 /* ═════════ GUIDE ═════════ */
 const GUIDE=[
- {tab:'today',ic:'✨',t:'Nya IronSplit',d:'Nytt utseende, färdiga träningsprogram och en matdagbok där du skannar maten. All din data finns kvar.'},
- {tab:'today',ic:'✅',t:'Idag',d:'Överst står det du ska göra nu, med en stor knapp. Under ser du kalorier, protein och veckans pass.',hl:1},
+ {tab:'today',ic:'✨',t:'Nya IronSplit',d:'Figuren på startsidan är du. Den säger vad du ska göra nu och visar övningarna. All din data finns kvar.'},
+ {tab:'today',ic:'✅',t:'Idag',d:'Tryck på den stora knappen för att göra det som gäller nu. Längre ner går dagens stig: tryck på ett stopp.',hl:1},
  {tab:'week',ic:'🏋️',t:'Träna',d:'Välj program och tryck Starta passet. Tryck på en dag för att byta övningar eller lägga till nya – till exempel för biceps eller underarmar.',hl:1},
  {tab:'food',ic:'📷',t:'Mat',d:'Skanna streckkoden eller sök. Välj hur mycket du åt, så fylls mätarna på mot dagens mål.',hl:1},
  {tab:'prog',ic:'⚖️',t:'Kropp',d:'Väg dig på morgonen och se dina bästa lyft.',hl:1},
@@ -3837,7 +3949,7 @@ let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventD
 async function installApp(){if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;render()}
 const standalone=()=>matchMedia('(display-mode: standalone)').matches;
 
-if((S.uiV||0)<UI_V&&S.uiV){S.theme='dark'}
+if((S.uiV||0)<UI_V&&S.uiV){S.theme='light'}
 if(S.figSlow===undefined&&matchMedia('(prefers-reduced-motion: reduce)').matches)S.figSlow=true;
 save();render();fxInit();figStart();
 if(!S.profile){openOnb(true)}
