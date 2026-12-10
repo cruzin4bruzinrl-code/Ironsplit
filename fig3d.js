@@ -211,12 +211,19 @@ function reach(m, s, target, H) {
   orient(m, s + 'ForeArm', f1, H.radF, rf.fo, rf.foR);
   orient(m, s + 'Hand', H.hd, H.rad, rf.hd, rf.hdR);
 }
+// Knät pekar alltid åt samma håll som tårna (knäna faller inte inåt).
 function legTo(m, s, target, footQ) {
-  const rf = m.ref[s], a = rf.lt, b = rf.ls;
-  const hp = m.bones[s + 'UpLeg'].getWorldPosition(V()), kn = m.bones[s + 'Leg'].getWorldPosition(V());
+  const rf = m.ref[s], a = rf.lt, b = rf.ls, r = m.rest;
+  const toe = r[s + 'ToeBase'].p.clone().sub(r[s + 'Foot'].p).applyQuaternion(footQ.clone().multiply(r[s + 'Foot'].wq.clone().invert()));
+  const hp = m.bones[s + 'UpLeg'].getWorldPosition(V()), kn = hp.clone().add(toe);
   const t = target.clone().sub(hp), d = Math.min(t.length(), (a + b) * .999), n = t.normalize();
   const x = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x));
-  const E = hp.clone().addScaledVector(n, x).addScaledVector(perp(kn.sub(hp), n), h);
+  // knät på cirkeln runt höft–fot-linjen, i det lodräta planet längs foten (sett framifrån: knät rakt över tårna)
+  const C = hp.clone().addScaledVector(n, x), u = perp(kn.sub(hp), n), w = V().crossVectors(n, u);
+  const N = V().crossVectors(UP, toe.setY(0).normalize()), a1 = h * N.dot(u), b1 = h * N.dot(w), c1 = -N.dot(C.clone().sub(target)), R2 = Math.hypot(a1, b1);
+  let th0 = 0;
+  if (R2 > 1e-6 && Math.abs(c1) <= R2) { const f = Math.atan2(b1, a1), g = Math.acos(c1 / R2); th0 = Math.cos(f + g) > Math.cos(f - g) ? f + g : f - g; }
+  const E = C.addScaledVector(u, h * Math.cos(th0)).addScaledVector(w, h * Math.sin(th0));
   const th = E.clone().sub(hp).normalize(), sh = hp.addScaledVector(n, d).sub(E).normalize();
   orient(m, s + 'UpLeg', th, perp(sh.clone().negate(), th), rf.th, rf.thB);
   orient(m, s + 'Leg', sh, perp(th, sh), rf.sn, rf.snB);
@@ -359,8 +366,8 @@ const EX = {
       ...M.lever(c.A(s + 'Arm').add(V(s === 'Left' ? .06 : -.06, .5, -.05)), L => L.p(s + 'Hand').add(V(0, .12, 0)))])]},
   'Cable Crossover': {at: 'stand', cam: 25, A: {p: 12, lR: [20, 8, 14], lL: [14, 172, 6], fl: true, a: [100, 95, 25, -40]}, B: {a: [48, 20, 18, -10]}, gr: 'LR',
     pr: c => [...M.handles(), ...[1, -1].flatMap(x => [K.post(V(x, 0, c.g('Left').p.z), 2.25, .035), ...M.cable(V(x * .96, 2.1, c.g('Left').p.z), L => L.g(x > 0 ? 'Left' : 'Right').p)])]},
-  'Dumbbell Bench Press': {at: 'fix', y: .62, cam: -75, A: {...LIE, a: [74, 108, 90, -90]}, B: {a: [90, 10, 2, -90]}, gr: 'LR', pr: c => [bench(c), ...M.dbs()]},
-  'Barbell Bench Press': {at: 'fix', y: .62, cam: -75, bar: .82, A: {...LIE, a: [72, 100, 90, -90]}, B: {a: [90, 14, 2, -90]}, gr: 'LR',
+  'Dumbbell Bench Press': {at: 'fix', y: .62, cam: -75, A: {...LIE, a: [50, 100, 100, -90]}, B: {a: [90, 10, 2, -90]}, gr: 'LR', pr: c => [bench(c), ...M.dbs()]},
+  'Barbell Bench Press': {at: 'fix', y: .62, cam: -75, bar: .82, barSh: 1.9, A: {...LIE, a: [50, 100, 100, -90]}, B: {a: [90, 14, 2, -90]}, gr: 'LR',
     pr: c => [bench(c), ...[.55, -.55].map(x => K.post(c.t('Neck', 0, .1, 0).setX(x), c.B('LeftHand').y + .08, .03)), ...M.bb()]},
   'Incline Dumbbell Press': {at: 'seat', cam: -70, A: {p: -50, l: [42, 8, 92], fl: true, a: [72, 105, 90, -90]}, B: {a: [92, 10, 2, -90]}, gr: 'LR',
     pr: c => [seat(c), back(c, 'Head', .3), ...M.dbs()]},
@@ -374,7 +381,7 @@ const EX = {
   'Assisted Pull-Up': {at: 'hang', bar: .9, cam: -70, A: {a: [172, 42, 4, -90], l: [2, 8, 90], fl: false}, B: {a: [62, 118, 132, -90], p: -6}, gr: 'LR',
     pr: c => [K.hbar(c.bar.c), ...M.mpad(L => mid(L, 'LeftLeg', 'RightLeg').add(V(.2, -.08, -.05)), L => mid(L, 'LeftLeg', 'RightLeg').add(V(-.2, -.08, -.05)), .3, .07)]},
   'Pull-Up': {at: 'hang', bar: .9, cam: -70, A: {a: [172, 42, 4, -90], l: [4, 8, 28], fl: false}, B: {a: [62, 118, 132, -90], p: -6, l: [10, 8, 40]}, gr: 'LR', pr: c => [K.hbar(c.bar.c)]},
-  'Seated Cable Row': {at: 'seat', y: .5, bar: .14, A: {p: 15, l: [112, 8, 22], fl: false, a: [104, 6, 6, 0]}, B: {p: -6, l: [92, 8, 22], a: [22, 178, 112, 0]}, gr: 'LR',
+  'Seated Cable Row': {at: 'seat', y: .5, bar: .14, A: {p: 15, l: [112, 8, 22], fl: false, a: [104, 6, 6, 0]}, B: {p: -6, l: [92, 8, 22], a: [45, 178, 125, 0]}, gr: 'LR',
     pr: c => [K.pad(c.t('Hips', 0, -.12, 0).setX(0).add(V(0, 0, -.25)), c.t('Hips', 0, -.12, 0).setX(0).add(V(0, 0, .25)), .34, .08),
       K.block(avg2(c.A('LeftFoot'), c.A('RightFoot')).add(V(0, .02, .14)), [.5, .42, .05]), ...M.rod(.2), ...M.cable(avg2(c.A('LeftFoot'), c.A('RightFoot')).add(V(0, -.05, .2)), L => L.bar.c)]},
   'High Row Machine': {at: 'seat', A: {...SIT, a: [148, 25, 10, 0]}, B: {a: [38, 150, 112, 0]}, gr: 'LR',
@@ -384,9 +391,9 @@ const EX = {
   'Straight-Arm Pulldown': {at: 'stand', bar: .55, A: {p: 22, l: [24, 8, 12], fl: true, a: [132, 10, 8, -90]}, B: {a: [18, 8, 5, -90]}, gr: 'LR',
     pr: c => [K.stack(V(0, 0, c.bar.c.z + .45)), ...M.rod(.7), ...M.cable(V(0, 2.05, c.bar.c.z + .3), L => L.bar.c)]},
   'One-Arm Dumbbell Row': {at: 'floor', fc: ['soleR'], anc: ['Hips'], cam: -60, holdL: true,
-    A: {p: 78, lL: [78, 6, 92, 20], lR: [62, 10, 14], fl: 'R', aL: [78, 12, 0, -90], aR: [78, 8, 5, 0]}, B: {aR: [22, 178, 95, 0]}, gr: 'R',
+    A: {p: 78, lL: [78, 6, 92, 20], lR: [62, 10, 14], fl: 'R', aL: [78, 12, 0, -90], aR: [78, 8, 5, 0]}, B: {aR: [45, 178, 95, 0]}, gr: 'R',
     pr: c => [K.pad(c.A('LeftLeg').add(V(-.05, -.1, -.1)), c.A('LeftHand').add(V(-.05, -.08, .1)).setY(c.A('LeftLeg').y - .1), .3, .08), ...M.dbs('R')]},
-  'Barbell Row': {at: 'stand', bar: .55, A: {p: 50, tf: 5, l: [62, 10, 22], fl: true, a: [55, 10, 5, -90]}, B: {a: [16, 172, 100, -90]}, gr: 'LR', pr: () => M.bb()},
+  'Barbell Row': {bal: true, at: 'stand', bar: .55, A: {p: 50, tf: 5, l: [62, 10, 34], fl: true, a: [55, 10, 5, -90]}, B: {a: [42, 178, 112, -90]}, gr: 'LR', pr: () => M.bb()},
   'Machine Shoulder Press': {at: 'seat', A: {...SIT, a: [85, 78, 105, 0, 92]}, B: {a: [165, 72, 10, 0, 40]}, gr: 'LR',
     pr: c => [seat(c), back(c, 'Head'), K.stack(c.t('Hips', 0, 0, -.65)), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(c.A(s + 'Arm').add(V(s === 'Left' ? .22 : -.22, -.1, -.3)), L => L.g(s).p))]},
   'Dumbbell Shoulder Press': {at: 'seat', A: {...SIT, a: [82, 88, 102, -90, 90]}, B: {a: [168, 80, 8, -90, 55]}, gr: 'LR', pr: c => [seat(c), back(c, 'Head'), ...M.dbs()]},
@@ -399,7 +406,7 @@ const EX = {
     pr: c => [K.stack(V(0, 0, c.gm.z + 1.05)), ...M.rope(), ...M.cable(V(0, c.gm.y, c.gm.z + .9), L => L.gm())]},
   'Reverse Pec Deck': {at: 'seat', cam: -140, A: {...SIT, a: [88, 12, 10, -90]}, B: {a: [88, 105, 10, -90]}, gr: 'LR',
     pr: c => [seat(c), K.block(c.t('Spine2', 0, -.05, .2).setX(0), [.34, .5, .08]), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(c.t('Spine2', 0, .55, .45).setX(s === 'Left' ? .05 : -.05), L => L.g(s).p))]},
-  'Bent-Over Reverse Fly': {at: 'stand', cam: 30, A: {p: 55, l: [67, 10, 22], fl: true, a: [55, 0, 15, 0]}, B: {a: [88, 95, 15, 0]}, gr: 'LR', pr: () => M.dbs()},
+  'Bent-Over Reverse Fly': {bal: true, at: 'stand', cam: 30, A: {p: 55, l: [67, 10, 46], fl: true, a: [55, 0, 15, 0]}, B: {a: [88, 95, 15, 0]}, gr: 'LR', pr: () => M.dbs()},
   'Dumbbell Shrug': {at: 'stand', cam: 25, A: {fl: true, a: [5, 90, 3, 0]}, B: {sh: 30}, gr: 'LR', pr: () => M.dbs()},
   'Cable Shrug': {at: 'stand', cam: 25, A: {fl: true, a: [5, 90, 3, 0]}, B: {sh: 30}, gr: 'LR',
     pr: c => [...M.handles(), ...['Left', 'Right'].flatMap(s => M.cable(c.g(s).p.setY(.1).add(V(0, 0, .15)), L => L.g(s).p))]},
@@ -443,10 +450,10 @@ const EX = {
     pr: c => [seat(c), back(c, 'Head'), ...M.roller(L => shinPad(L, 1)), ...[.24, -.24].flatMap(x => M.lever(mid2(c.A('LeftLeg'), c.A('RightLeg')).setX(x), L => shinPad(L, 1).setX(x)))]},
   'Smith Machine Squat': {at: 'stand', barBack: true, A: {fl: true, l: [3, 15, 3], a: [60, 120, 120, -90]}, B: {p: 42, l: [130, 18, 122]}, gr: 'LR',
     pr: c => [...M.bb(), ...[.62, -.62].map(x => K.post(V(x, 0, c.bar.c.z), 2.3, .03))]},
-  'Barbell Squat': {at: 'stand', barBack: true, A: {fl: true, l: [3, 15, 3], a: [60, 120, 120, -90]}, B: {p: 42, l: [130, 18, 122]}, gr: 'LR', pr: () => M.bb()},
-  'Goblet Squat': {at: 'stand', A: {fl: true, l: [3, 18, 3], a: [28, 30, 150, 0, -15]}, B: {p: 25, l: [122, 22, 125]}, gr: 'LR', pr: () => M.db1()},
+  'Barbell Squat': {bal: true, at: 'stand', barBack: true, A: {fl: true, l: [3, 15, 3], a: [60, 120, 120, -90]}, B: {p: 42, l: [130, 18, 122]}, gr: 'LR', pr: () => M.bb()},
+  'Goblet Squat': {bal: true, at: 'stand', A: {fl: true, l: [3, 18, 3], a: [28, 30, 150, 0, -15]}, B: {p: 25, l: [122, 22, 125]}, gr: 'LR', pr: () => M.db1()},
   'Bulgarian Split Squat': {at: 'floor', fc: ['soleR'], anc: ['RightFoot'], A: {p: 10, lR: [25, 8, 10], lL: [22, 180, 95, 40], fl: 'R', a: [10, 15, 3, 0]},
-    B: {p: 20, lR: [100, 8, 100], lL: [5, 180, 112, 40], a: [20, 15, 3, 0]}, gr: 'LR',
+    B: {p: 20, lR: [104, 8, 106], lL: [5, 180, 118, 40], a: [20, 15, 3, 0]}, gr: 'LR',
     pr: c => [K.pad(c.A('LeftToeBase').add(V(-.05, -.07, .1)), c.A('LeftToeBase').add(V(-.05, -.07, -.3)), .4, .08), ...M.dbs()]},
   'Dumbbell Lunge': {at: 'floor', fc: ['soles'], anc: ['RightFoot', 'LeftToeBase'], A: {lR: [22, 8, 5], lL: [22, 180, 5, 25], fl: 'R'}, B: {p: 8, lR: [88, 8, 92], lL: [6, 180, 98, 30], a: [8, 15, 3, 0]}, gr: 'LR', pr: () => M.dbs()},
   'Dumbbell Step-Up': {at: 'floor', fc: ['soleL'], anc: ['RightFoot'], A: {lR: [72, 8, 82], lL: [3, 8, 3], fl: true}, B: {lR: [3, 8, 3], lL: [22, 8, 70]}, gr: 'LR',
@@ -456,14 +463,14 @@ const EX = {
       ...[.24, -.24].flatMap(x => M.lever(mid2(c.A('LeftLeg'), c.A('RightLeg')).setX(x), L => shinPad(L, -1).setX(x)))]},
   'Lying Leg Curl': {at: 'fix', y: .78, cam: -75, A: {p: 90, l: [0, 8, 5, 0], a: [160, 25, 70, 0]}, B: {l: [0, 8, 112, 0]}, gr: 'LR',
     pr: c => [K.pad(c.t('LeftLeg', 0, 0, .13).setX(0), c.t('Spine2', 0, .1, .14).setX(0), .32, .08), ...M.roller(L => shinPad(L, -1))]},
-  'Dumbbell Romanian Deadlift': {at: 'stand', A: {fl: true, a: [3, 10, 0, -90]}, B: {p: 62, l: [68, 8, 15], a: [62, 10, 0, -90]}, gr: 'LR', pr: () => M.dbs()},
-  'Barbell Romanian Deadlift': {at: 'stand', bar: .5, A: {fl: true, a: [3, 10, 0, -90]}, B: {p: 62, l: [68, 8, 15], a: [62, 10, 0, -90]}, gr: 'LR', pr: () => M.bb()},
+  'Dumbbell Romanian Deadlift': {bal: true, at: 'stand', A: {fl: true, a: [3, 10, 0, -90]}, B: {p: 62, l: [72, 8, 26], a: [62, 10, 0, -90]}, gr: 'LR', pr: () => M.dbs()},
+  'Barbell Romanian Deadlift': {bal: true, at: 'stand', bar: .5, A: {fl: true, a: [3, 10, 0, -90]}, B: {p: 62, l: [72, 8, 26], a: [62, 10, 0, -90]}, gr: 'LR', pr: () => M.bb()},
   'Cable Pull-Through': {at: 'stand', A: {fl: true, p: 65, l: [78, 18, 22], a: [48, 0, 0, 0]}, B: {p: 0, l: [3, 18, 3], a: [5, 0, 0, 0]}, gr: 'LR',
     pr: c => [K.stack(V(0, 0, c.A('LeftFoot').z - 1.1)), ...M.rope(), ...M.cable(V(0, .15, c.A('LeftFoot').z - .95), L => L.gm())]},
-  'Hip Thrust Machine': {holdFeet: true, at: 'floor', fc: ['soles'], anc: ['Spine2'], cam: -75, A: {p: -55, l: [50, 12, 118], fl: true, a: [25, 80, 20, 0]}, B: {p: -88, l: [5, 12, 92]},
+  'Hip Thrust Machine': {holdFeet: true, at: 'floor', fc: ['soles'], anc: ['Spine2'], cam: -75, A: {p: -55, l: [50, 12, 100], fl: true, a: [25, 80, 20, 0]}, B: {p: -88, l: [5, 12, 92]},
     pr: c => [K.pad(c.t('Spine2', 0, 0, -.16).setX(0), c.t('Spine2', 0, 0, -.16).setX(0).add(V(0, 0, -.5)), .45, .08),
       ...M.mpad(L => L.t('Hips', .25, 0, .14), L => L.t('Hips', -.25, 0, .14), .12, .12)]},
-  'Barbell Hip Thrust': {holdFeet: true, at: 'floor', fc: ['soles'], anc: ['Spine2'], cam: -75, barHip: true, A: {p: -55, l: [50, 12, 118], fl: true, a: [30, 60, 40, -90]}, B: {p: -88, l: [5, 12, 92]}, gr: 'LR',
+  'Barbell Hip Thrust': {holdFeet: true, at: 'floor', fc: ['soles'], anc: ['Spine2'], cam: -75, barHip: true, A: {p: -55, l: [50, 12, 100], fl: true, a: [30, 60, 40, -90]}, B: {p: -88, l: [5, 12, 92]}, gr: 'LR',
     pr: c => [K.pad(c.t('Spine2', 0, 0, -.16).setX(0), c.t('Spine2', 0, 0, -.16).setX(0).add(V(0, 0, -.5)), .45, .08), ...M.bb()]},
   'Glute Bridge': {holdFeet: true, at: 'floor', fc: ['back', 'soles'], anc: ['Spine2'], cam: -75, holdA: true, A: {p: -90, l: [45, 10, 140], fl: true, a: [12, 60, 0, -90]}, B: {p: -62, l: [60, 10, 128]}, pr: () => []},
   'Hip Abduction Machine': {at: 'seat', cam: 25, A: {...SIT, l: [88, 2, 90], a: [25, 50, 30, 0]}, B: {l: [88, 38, 90]}, gr: 'LR',
@@ -488,6 +495,10 @@ const EX = {
   'Dead Hang': {at: 'hang', bar: .9, cam: -70, A: {a: [174, 40, 3, -90], l: [2, 8, 6, 15], fl: false}, gr: 'LR', pr: c => [K.hbar(c.bar.c)]},
   'Kettlebell Swing': {at: 'stand', A: {fl: true, p: 62, l: [72, 22, 25], a: [40, 5, 0, -90]}, B: {p: -3, l: [2, 22, 3], a: [96, 5, 0, -90]}, gr: 'LR', pr: () => M.kb()},
 };
+// fötterna står fast: [avstånd från mitten i meter, tåvinkel utåt i grader]
+const STANCE = {'Barbell Squat': [.2, 25], 'Smith Machine Squat': [.2, 25], 'Goblet Squat': [.2, 25], 'Hack Squat Machine': [.16, 15], 'Kettlebell Swing': [.2, 15],
+  'Cable Pull-Through': [.2, 15], 'Barbell Row': [.15, 10], 'Dumbbell Romanian Deadlift': [.12, 5], 'Barbell Romanian Deadlift': [.12, 5]};
+function stance(X3) { return X3.at === 'stand' ? STANCE[X3.name] || [.12, 10] : null; }
 function avg2(a, b) { return a.clone().add(b).multiplyScalar(.5); }
 function mid2(a, b) { return avg2(a, b); }
 // rullen framför (+1) eller bakom (−1) smalbenen, strax ovanför fotleden
@@ -525,7 +536,27 @@ function place(m, X3, st, P) {
   let pose = body(m, P, off);
   if (X3.at === 'walk') { off.y -= low(m, ['soles']); pose = body(m, P, off); }
   else if (X3.at !== 'seat' && X3.at !== 'fix') { off.add(st.ancA.clone().sub(avg(m, st.anc))); pose = body(m, P, off); }
+  // balans: stången (eller kroppens tyngdpunkt) rakt över mitten av foten; höften flyttas, fötterna står kvar (legTo)
+  if (X3.bal && st.footP) {
+    const mid = (st.footP.Left.z + st.footP.Right.z) / 2 + (m.rest.LeftToeBase.p.z - m.rest.LeftFoot.p.z) / 2;
+    off.z += mid - loadAt(m, X3, pose).z; pose = body(m, P, off);
+  }
+  // benen räcker inte till fötterna: sänk höften lite (knäna böjs) i stället för att fötterna glider
+  if (st.footP && X3.at === 'stand') {
+    const over = Math.max(...['Left', 'Right'].map(s => m.bones[s + 'UpLeg'].getWorldPosition(V()).distanceTo(st.footP[s]) - (m.ref[s].lt + m.ref[s].ls) * .985));
+    if (over > 0) { off.y -= over; pose = body(m, P, off); }
+  }
   return pose;
+}
+const SEG = {Hips: .14, Spine: .1, Spine1: .1, Spine2: .14, Head: .08, LeftUpLeg: .1, RightUpLeg: .1, LeftLeg: .05, RightLeg: .05,
+  LeftArm: .03, RightArm: .03, LeftForeArm: .02, RightForeArm: .02, LeftHand: .01, RightHand: .01};
+// gemensam tyngdpunkt för kropp och vikt (stången väger ungefär halva kroppsvikten, hantlar en fjärdedel)
+function loadAt(m, X3, pose) {
+  const c = V(); let w = 0;
+  for (const [n, k] of Object.entries(SEG)) { c.addScaledVector(m.bones[n].getWorldPosition(V()), k); w += k; }
+  const g = X3.barBack ? barAt(m, X3, pose).c : X3.gr === 'R' ? grip(m, 'Right').p : avg2(grip(m, 'Left').p, grip(m, 'Right').p);
+  const lw = (X3.barBack || X3.bar ? .5 : .25) * w;
+  return c.addScaledVector(g, lw).divideScalar(w + lw);
 }
 // händerna: greppa stången, hållas kvar i golvet eller där de var i startläget
 function hands(m, X3, st, pose, L) {
@@ -542,17 +573,19 @@ function hands(m, X3, st, pose, L) {
     tg[s] = L.bar.c.clone().addScaledVector(L.bar.ax, k * L.bar.w / 2).add(w.sub(g.p));
   }
   for (const s in tg) reach(m, s, tg[s], pose.H[s]);
-  if (X3.holdFeet && st.footP) for (const s of ['Left', 'Right']) legTo(m, s, st.footP[s], st.footQ[s]);
+  if (st.footP) for (const s of ['Left', 'Right']) legTo(m, s, st.footP[s], st.footQ[s]);
   if (X3.hand === 'flat' && !Object.keys(tg).length) for (const s of ['Left', 'Right']) { const H = pose.H[s], rf = m.ref[s]; orient(m, s + 'Hand', H.hd, H.rad, rf.hd, rf.hdR); }
 }
 // stångens läge: på ryggen, över höften eller mitt mellan händerna med fast greppbredd
 function barAt(m, X3, pose) {
   const ax = X.clone().applyQuaternion(pose.Qt);
-  if (X3.barBack) return {c: m.bones.Neck.getWorldPosition(V()).add(V(0, -.03, -.1).applyQuaternion(pose.Qt)), ax, w: .64};
+  if (X3.barBack) return {c: m.bones.Neck.getWorldPosition(V()).add(V(0, -.03, -.07).applyQuaternion(pose.Qt)), ax, w: .64};
   if (X3.barHip) return {c: m.bones.Hips.getWorldPosition(V()).add(V(0, -.02, .15).applyQuaternion(pose.Qp)), ax: X.clone().applyQuaternion(pose.Qp), w: .7};
   if (!X3.bar) return null;
   const g = avg2(grip(m, 'Left').p, grip(m, 'Right').p);
-  return {c: g, ax, w: X3.bar};
+  // greppbredd: fast mått, eller (barSh) gånger axelbredden så att den följer kroppen
+  const w = X3.barSh ? X3.barSh * m.bones.LeftArm.getWorldPosition(V()).distanceTo(m.bones.RightArm.getWorldPosition(V())) : X3.bar;
+  return {c: g, ax, w};
 }
 function frameFor(m, X3, st, P) {
   const pose = place(m, X3, st, P);
@@ -571,13 +604,18 @@ function frameFor(m, X3, st, P) {
 // bygg övningen för en modell: startläge, fasta redskap och kamerans utsnitt
 function build(m, n) {
   const X3 = EX[n]; if (!X3) return null;
+  X3.name = n;
   const st = setup3(m, X3);
   // händer som hålls kvar: läget i startläget (i golvet för armhävningar)
   let pose = place(m, X3, st, st.PA);
   st.holdP = {};
   for (const s of ['Left', 'Right']) { const w = m.bones[s + 'Hand'].getWorldPosition(V()); if (X3.hold === 'floor') w.y = .045; st.holdP[s] = w; }
   pose.P = st.PA;
-  if (X3.holdFeet) { st.footP = {}; st.footQ = {}; for (const s of ['Left', 'Right']) { st.footP[s] = m.bones[s + 'Foot'].getWorldPosition(V()); st.footQ[s] = m.bones[s + 'Foot'].getWorldQuaternion(new THREE.Quaternion()); } }
+  const ft = stance(X3);
+  // i startläget står fötterna rakt under vikten (stången över mitten av foten)
+  const z0 = X3.bal ? loadAt(m, X3, pose).z - (m.rest.LeftToeBase.p.z - m.rest.LeftFoot.p.z) / 2 : 0;
+  if (ft) { st.footP = {}; st.footQ = {}; for (const [s, k] of [['Left', 1], ['Right', -1]]) { st.footP[s] = V(k * ft[0], m.ankle, z0); st.footQ[s] = qa(k * ft[1], UP).multiply(m.rest[s + 'Foot'].wq); } }
+  else if (X3.holdFeet) { st.footP = {}; st.footQ = {}; for (const s of ['Left', 'Right']) { st.footP[s] = m.bones[s + 'Foot'].getWorldPosition(V()); st.footQ[s] = m.bones[s + 'Foot'].getWorldQuaternion(new THREE.Quaternion()); } }
   if (X3.at === 'hang' && X3.bar) { const b = barAt(m, X3, pose); st.barFix = b; }
   const LA = frameFor(m, X3, st, st.PA);
   const snap = {}; for (const k of Object.keys(m.bones)) snap[k] = LA.p(k);
@@ -659,4 +697,14 @@ function draw(svg, D, c, J, o = {}) {
   return true;
 }
 
-window.FIG3D = {draw, MUSCLES, models, EX, failed: false, ready: () => !window.FIG3D.failed};
+// granskning: ledernas lägen i en bildruta, för formkontrollen i tools/figure
+function probe(key, n, t) {
+  const m = models[key], B = built[key + '|' + n] || (built[key + '|' + n] = build(m, n));
+  const L = frameFor(m, B.X3, B.st, poseAt(B.X3, B.st, {t}));
+  const o = {}; for (const k of Object.keys(m.bones)) if (!/Hand.+\d/.test(k)) o[k] = L.p(k).toArray();
+  o.load = (B.X3.bar || B.X3.barBack || B.X3.barHip) && L.bar ? L.bar.c.toArray() : B.X3.gr === 'R' ? grip(m, 'Right').p.toArray() : L.gm().toArray();
+  o.grips = [grip(m, 'Left').p.toArray(), grip(m, 'Right').p.toArray()];
+  if (B.X3.bal) o.com = loadAt(m, B.X3, {Qt: L.Qt, Qp: L.Qp}).toArray();
+  return o;
+}
+window.FIG3D = {draw, probe, reset: () => { for (const k in built) delete built[k]; }, MUSCLES, models, EX, failed: false, ready: () => !window.FIG3D.failed};
