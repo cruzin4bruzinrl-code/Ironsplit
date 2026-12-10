@@ -808,6 +808,10 @@ html[data-size=xstor] .big b{font-size:2.6rem}
 .hr-then b{display:block;font-size:1.3rem;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.orb,.hrt,.ecg path,.flow .fp,.twin-say,.hill .climb{animation:none}}
 body.fx-off .orb,body.fx-off .hrt,body.fx-off .ecg path,body.fx-off .flow .fp,body.fx-off .twin-say,body.fx-off .hill .climb{animation:none}
+.co-hurt{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:.6rem auto 0;width:calc(100% - 2rem);max-width:588px;min-height:3rem;border-radius:1rem;border:2px solid var(--hard);background:color-mix(in srgb,var(--hard) 12%,var(--bg));color:var(--ink);font:inherit;font-size:1.05rem;font-weight:700}
+.hurt-o{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;margin-top:.7rem;padding:1rem;border-radius:1.1rem;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--surface));color:var(--ink);font:inherit;font-size:1.1rem;line-height:1.3}
+.hurt-o span{font-size:2rem;flex-shrink:0}.hurt-o small{display:block;color:var(--ink2);font-size:.95rem;margin-top:.15rem}
+.hurt-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:4rem;margin-top:.7rem;border-radius:1rem;border:none;background:#C81E1E;color:#fff;font:inherit;font-size:1.25rem;font-weight:800;text-decoration:none}
 </style>
 </head>
 <body>
@@ -2503,8 +2507,8 @@ function coRender(){
   const restFull=C.rest&&C.rest.full&&C.rest.end>Date.now();
   el.style.setProperty('--c',s.c);
   el.innerHTML=`<div class="co-top"><button class="co-x" onclick="coClose()">${st.t==='done'?'✕ Stäng':'✕ Pausa'}</button><div class="co-where">${where}</div><button class="co-snd" onclick="toggleVoice()" aria-label="${S.voice?'Stäng av uppläsning':'Slå på uppläsning'}">${S.voice?IC.sndOn:IC.sndOff}</button></div>
-    <div class="co-bar"><i style="width:${Math.round(C.i/(steps.length-1)*100)}%"></i></div>
-    ${C.alt?coAltScreen(s):restFull?coRestScreen(s,steps):({intro:coIntro,warm:coWarm,find:coFind,set:coSetScreen,rate:coRate,cool:coCool,done:coDone})[st.t](st,s,steps)}`;
+    <div class="co-bar"><i style="width:${Math.round(C.i/(steps.length-1)*100)}%"></i></div>${C.hurt||st.t==='intro'||st.t==='done'?'':HURT_BTN}
+    ${C.hurt?hurtScreen(st):C.alt?coAltScreen(s):restFull?coRestScreen(s,steps):({intro:coIntro,warm:coWarm,find:coFind,set:coSetScreen,rate:coRate,cool:coCool,done:coDone})[st.t](st,s,steps)}`;
 }
 const foot=(main,extra='')=>`<div class="co-foot">${main}${extra}</div>`;
 const backLink=()=>`<button class="co-link" onclick="coPrev()">‹ Tillbaka</button>`;
@@ -2599,6 +2603,34 @@ function coSetScreen(st,s){
     <div class="stepper"><button aria-label="Färre repetitioner" onclick="coStep('reps',-${unitOf(ex)==='m'?5:unitOf(ex)==='s'?5:1})">−</button><div class="st-val"><input id="co-reps" type="number" inputmode="numeric" min="0" value="${reps}" oninput="coDraft('reps',this.value)"><em>${ue(ex)}</em></div><button aria-label="Fler repetitioner" onclick="coStep('reps',${unitOf(ex)?5:1})">+</button></div>
     ${showHow?`<div class="co-card"><h3>Så gör du</h3>${how}</div>`:`<details class="co-card co-more"><summary>Visa hur du gör</summary>${how}</details>`}
   </div>${foot(`<button class="co-btn" onclick="coSetDone()">${last?'Klart – sista setet':`Klart – vila ${durSv(st.w?60:ex.rest)}`}</button>`,`<div class="co-links">${backLink()}${noneYet?'<button class="co-link" onclick="coAltOpen()">Byt övning</button>':''}${!st.w&&!last?'<button class="co-link" onclick="coSkipEx()">Hoppa över resten av övningen</button>':''}</div>`)}`;
+}
+/* ─── Det gör ont: tre tydliga val, det farligaste först ─── */
+const HURT_BTN=`<button class="co-hurt" onclick="hurtOpen()">⚠️ Det gör ont</button>`;
+const HURT={
+  heart:{c:'var(--hard)',i:'❤️',t:'Bröstet, andningen eller yrsel',s:'Tryck över bröstet, svårt att andas, yr eller illamående',
+    h:'Sluta träna nu',p:'Sätt dig ner och vila. Ring <b>112</b> direkt om du har tryck eller smärta i bröstet, om det strålar ut i armen, halsen eller käken, eller om det inte går över på några minuter.',
+    say:'Sluta träna nu. Sätt dig ner. Ring 112 om du har ont i bröstet eller om det inte går över.'},
+  joint:{c:'var(--cardio)',i:'🦴',t:'Skarp smärta i en led eller ryggen',s:'Det hugger, sticker eller låser sig i knä, axel, rygg eller armbåge',
+    h:'Sluta med övningen',p:'Skarp smärta i leder och rygg är en varning, kör inte igenom den. Byt till en annan övning eller hoppa över den. Gör det fortfarande ont i morgon, eller blir det svullet: ring <b>1177</b>.',
+    say:'Sluta med övningen. Skarp smärta är en varning. Byt övning eller hoppa över den.'},
+  burn:{c:'var(--ok)',i:'🔥',t:'Det bränner i muskeln',s:'Det svider och känns trött i muskeln som jobbar',
+    h:'Det är normalt',p:'Brännande känsla i muskeln betyder att den jobbar. Den går över när du vilar. Vila gärna en minut extra, och ta en lättare vikt om det känns för tungt.',
+    say:'Det är normalt. Muskeln jobbar. Vila lite längre om du behöver.'}
+};
+function hurtOpen(){const C=S.coach;if(C.kind==='cardio'&&C.run){C.acc+=(Date.now()-C.t0)/1000;C.run=false}C.hurt={};save();coRender();say('Vad känner du?')}
+function hurtPick(k){S.coach.hurt.k=k;save();coRender();say(HURT[k].say);const b=document.querySelector('.co-body');if(b)b.scrollTop=0}
+function hurtClose(){delete S.coach.hurt;save();coRender()}
+function hurtEnd(){delete S.coach.hurt;save();coEndEarly()}
+function hurtDo(f){delete S.coach.hurt;save();f()}
+function hurtScreen(st){
+  const k=S.coach.hurt.k,H=HURT[k],set=st.t==='set'&&!st.w,alt=set&&st.k===0;
+  if(!H)return `<div class="co-body"><div class="co-h">Vad känner du?</div><p class="co-p">Tryck på det som stämmer bäst.</p>
+    ${Object.entries(HURT).map(([id,x])=>`<button class="hurt-o" style="--c:${x.c}" onclick="hurtPick('${id}')"><span aria-hidden="true">${x.i}</span><div><b>${x.t}</b><small>${x.s}</small></div></button>`).join('')}
+    </div>${foot('<button class="co-btn" onclick="hurtClose()">Det var inget, fortsätt</button>')}`;
+  const acts=k==='heart'?foot('<button class="co-btn" onclick="hurtEnd()">Avsluta passet</button>')
+    :k==='joint'?foot(alt?`<button class="co-btn" onclick="hurtDo(coAltOpen)">Byt till en annan övning</button>`:`<button class="co-btn" onclick="hurtClose()">Tillbaka till passet</button>`,`<div class="co-links">${set?'<button class="co-link" onclick="hurtDo(coSkipEx)">Hoppa över övningen</button>':''}<button class="co-link" onclick="hurtEnd()">Avsluta passet</button></div>`)
+    :foot('<button class="co-btn" onclick="hurtClose()">Fortsätt passet</button>');
+  return `<div class="co-body"><div class="co-kicker">${H.i} ${H.t}</div><div class="co-h">${H.h}</div><p class="co-p">${H.p}</p>${k==='heart'?'<a class="hurt-go" href="tel:112">Ring 112</a>':''}</div>${acts}`;
 }
 function coSkipEx(){const C=S.coach,steps=coSteps(C),st=steps[C.i];let j=C.i+1;while(j<steps.length&&!(steps[j].t==='rate'&&steps[j].ei===st.ei))j++;C.rest=null;C.draft={};save();coGo(Math.min(j,steps.length-1));toast('Resten av övningen hoppas över')}
 function coDraft(f,v){const C=S.coach;(C.draft[C.i]=C.draft[C.i]||{})[f]=v;save()}
@@ -2840,7 +2872,7 @@ function cRender(){
       </div>${foot(`<button class="co-btn" onclick="coSave()">Spara passet</button>`)}`;
   }
   el.innerHTML=`<div class="co-top"><button class="co-x" onclick="coClose()">✕ Pausa</button><div class="co-where">Kondition</div><button class="co-snd" onclick="toggleVoice()" aria-label="${S.voice?'Stäng av uppläsning':'Slå på uppläsning'}">${S.voice?IC.sndOn:IC.sndOff}</button></div>
-    <div class="co-bar"><i style="width:${C.i===0?0:C.i===2?100:Math.min(100,cElapsed()/tot*100)}%"></i></div>${body}`;
+    <div class="co-bar"><i style="width:${C.i===0?0:C.i===2?100:Math.min(100,cElapsed()/tot*100)}%"></i></div>${C.hurt?hurtScreen({}):(C.i===1?HURT_BTN:'')+body}`;
 }
 
 /* ═════════ TRÄNINGSSKOLA ═════════ */
