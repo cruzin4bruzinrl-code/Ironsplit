@@ -151,10 +151,12 @@ function pose(m, D, J) {
   restPose(m);
   const hips = m.bones.Hips, hc = front ? J.hc : J.hp;
   // bålen
-  const trunk = front ? dir(J.hc, J.shc) : dir(J.hp, J.sh);
+  // framifrån betyder kortare bål (tl < 1) att figuren fäller fram från höften, mot kameran
+  const tl = front && D.A.tl, lean = d => tl ? V(d.x, d.y * tl, Math.sqrt(1 - tl * tl) * Math.abs(d.y)).normalize() : d;
+  const trunk = front ? lean(dir(J.hc, J.shc)) : dir(J.hp, J.sh);
   aim(m, 'Hips', 'Neck', trunk, ax);
   const sh = front ? J.shc : J.sh;
-  if (J.hd) aim(m, 'Neck', 'Head', dir(sh, J.hd), ax);
+  if (J.hd) aim(m, 'Neck', 'Head', tl ? V(0, .5, .87) : dir(sh, J.hd), ax);
   // armar och ben. Sidovy: lätt utåt så att armarna inte går genom kroppen
   const out = (d, sx) => front ? d : d.clone().add(V(sx * .12, 0, 0)).normalize();
   const limbs = front
@@ -357,7 +359,7 @@ function draw(svg, D, c, J, o = {}) {
       for (const b of Object.values(m.bones)) box3.expandByPoint(b.getWorldPosition(V()));
       v.props.group.updateMatrixWorld(true); box3.expandByObject(v.props.group);
     }
-    box3.expandByScalar(.14); box3.min.y = Math.min(box3.min.y, 0);
+    box3.expandByScalar(.14); if (!D.nf) box3.min.y = Math.min(box3.min.y, 0);
     v.box = box3;
   }
   if (scene.userData.props !== v.props.group) { if (scene.userData.props) scene.remove(scene.userData.props); scene.add(v.props.group); scene.userData.props = v.props.group; }
