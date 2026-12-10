@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><title>Figur – förhandsvisning</title>
+<style>body{margin:0;background:linear-gradient(180deg,#F7F8FB,#ECEFF5);font:14px system-ui}canvas{display:block}#c{display:flex}</style>
+<script type="importmap">{"imports":{"three":"../../node_modules/three/build/three.module.js","three/addons/":"../../node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="c"></div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const q = new URLSearchParams(location.search), files = (q.get('f') || 'out/man.glb,out/kvinna.glb').split(','), ry = +(q.get('ry') || 0.35);
+const W = Math.floor(innerWidth / files.length), H = innerHeight;
+const grad = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 185, 185, 185, 255, 255, 255, 255, 255]), 3, 1);
+grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
+function toon(m) {
+  const t = new THREE.MeshToonMaterial({color: m.color, map: m.map, gradientMap: grad, transparent: m.transparent, alphaTest: m.alphaTest || (m.map && m.transparent ? .5 : 0), side: m.side});
+  if (t.alphaTest) t.transparent = false;
+  return t;
+}
+const MUSCLES = ['', 'chest', 'abs', 'back', 'traps', 'delt', 'rdelt', 'bi', 'tri', 'fore', 'quad', 'ham', 'glute', 'calf',
+  'chestup', 'serratus', 'obl', 'lowback', 'rhomb', 'cuff', 'sdelt', 'brach', 'forex', 'adduct', 'abduct', 'hipflex', 'soleus', 'tibialis'];
+const act = new Float32Array(MUSCLES.length), uAct = {value: act}, uDebug = {value: q.get('debug') ? 1 : 0};
+const on = (q.get('act') || '').split(',').map(m => MUSCLES.indexOf(m)).filter(i => i > 0);
+/* Muskeln som jobbar: vag röd glöd, svaga fibrer i muskelns riktning och en lätt svällning, i takt med rörelsen. */
+function muscleShader(mat, geo) {
+  if (!geo.getAttribute('_muscle')) return;
+  geo.setAttribute('aMuscle', geo.getAttribute('_muscle')); geo.setAttribute('aMw', geo.getAttribute('_mw')); geo.setAttribute('aFs', geo.getAttribute('_fs'));
+  mat.onBeforeCompile = s => {
+    s.uniforms.uAct = uAct; s.uniforms.uDebug = uDebug;
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+      attribute float aMuscle; attribute float aMw; attribute float aFs; uniform float uAct[${MUSCLES.length}];
+      varying float vA; varying float vMw; varying float vS; flat varying float vId;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      vId = aMuscle; vA = uAct[int(aMuscle + .5)]; vMw = aMw; vS = aFs;
+      transformed += objectNormal * vA * aMw * .004;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying float vA; varying float vMw; varying float vS; flat varying float vId; uniform float uDebug;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      if (uDebug > .5 && vId > .5) { float h = fract(vId * .618); diffuseColor.rgb = mix(diffuseColor.rgb, .55 + .45 * cos(6.2831 * (h + vec3(0., .33, .67))), smoothstep(.0, .5, vMw)); }
+      float k = vA * smoothstep(.02, .6, vMw);
+      float fib = .86 + .14 * smoothstep(-.7, .7, sin(vS));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.92, .12, .07) * fib, k * .7);
+      diffuseColor.rgb *= 1. - .28 * vA * smoothstep(.0, .12, vMw) * (1. - smoothstep(.12, .3, vMw));`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      totalEmissiveRadiance += vec3(.5, .03, .02) * vA * smoothstep(.02, .6, vMw) * .35;`);
+  };
+}
+function outline(mesh) {
+  const m = new THREE.MeshBasicMaterial({color: 0x1d2433, side: THREE.BackSide});
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', 'transformed += normalize(objectNormal) * 0.0035;\n#include <project_vertex>'); };
+  const o = new THREE.SkinnedMesh(mesh.geometry, m); o.bind(mesh.skeleton, mesh.bindMatrix); return o;
+}
+for (const f of files) {
+  const r = new THREE.WebGLRenderer({antialias: true, alpha: true}); r.setPixelRatio(devicePixelRatio); r.setSize(W, H);
+  document.getElementById('c').appendChild(r.domElement);
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, W / H, .1, 50);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0xb8c0d0, 1.6));
+  const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(1.5, 3, 3); sc.add(d);
+  const g = (await new GLTFLoader().loadAsync(f)).scene;
+  const add = [];
+  g.traverse(o => { if (o.isMesh) { o.material = toon(o.material); muscleShader(o.material, o.geometry); if (o.isSkinnedMesh && !o.material.alphaTest) add.push(o); } });
+  for (const o of add) o.parent.add(outline(o));
+  g.rotation.y = f.includes('kvinna') ? -ry : ry; sc.add(g);
+  const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()), h = b.max.y - b.min.y;
+  if (q.get('face')) { const y = b.max.y - .12; cam.position.set(0, y, .85); cam.lookAt(0, y, 0); }
+  else { cam.position.set(0, c.y + .05, h * 2.5); cam.lookAt(0, c.y, 0); }
+  const tick = t => { const e = .5 - .5 * Math.cos(t / 1000 * Math.PI); for (const i of on) act[i] = q.get('still') ? 1 : e; r.render(sc, cam); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+document.body.dataset.ready = 1;
+</script></body></html>

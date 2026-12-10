@@ -1,7 +1,7 @@
 // IronSplit service worker – gör appen snabb och användbar offline.
 // Din data ligger i telefonens lagring (localStorage) och påverkas inte av uppdateringar.
-const CACHE = 'ironsplit-v33';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+const CACHE = 'ironsplit-v34';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './fig3d.min.js', './models/man.glb', './models/kvinna.glb'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));

@@ -1401,9 +1401,12 @@ function figTick(now){
     const D=FIGS[svg.dataset.ex];if(!D)return;
     const st=svg.parentNode.classList.contains('paused');
     if(st&&svg._drawn)return;
-    const r=svg.getBoundingClientRect();if(r.bottom<0||r.top>vh||!r.width)return;
-    const c=fcycle(D,now-FIG_T0,!!S.figSlow);
-    svg.innerHTML=fdraw(D,fpose(D,c),c.t,c.e);svg._drawn=1;
+    const r=(svg._c3||svg).getBoundingClientRect();if(r.bottom<0||r.top>vh||!r.width)return;
+    const c=fcycle(D,now-FIG_T0,!!S.figSlow),J=fpose(D,c);
+    // stora figurer visas i 3D när modellen har laddats; annars (och i listorna) den platta figuren
+    const big=!svg.classList.contains('fig-sm');
+    if(!(big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex]})))svg.innerHTML=fdraw(D,J,c.t,c.e);
+    svg._drawn=1;
     const cap=svg.closest('.fig-w');
     if(cap){const b=cap.querySelector('.fig-ph');if(b&&b._l!==c.lab){b._l=c.lab;b.querySelector('b').textContent=c.lab;b.dataset.st=c.st}}
   });
@@ -1494,6 +1497,89 @@ const FIGS={
  'Suitcase Carry':{mode:'walk',A:{h:[100,86],a:[2,0]},pr:[['db','wr']],m:['abs','fore'],ph:['Gå rakt – luta dig inte']},
  'Dead Hang':{mode:'hold',vb:'0 -16 200 216',nf:1,A:{h:[100,104],t:0,l:[4,-6],w:[100,-6]},pr:[['bar',[100,-8],1]],m:['fore','back'],ph:['Häng med raka armar']},
  'Kettlebell Swing':{A:{h:[86,90],t:68,k:[100,168],a:[-31,-31]},B:{h:[100,86],t:-4,a:[94,94]},pr:[['kb','wr']],m:['glute','ham'],ph:['Pressa höften fram','Låt den svinga ner'],tp:[.1,.6,.25,.8,.1],hl:'Svävar'},
+};
+
+/* ─── 3D-figurens muskler per övning: [huvudmuskler, hjälpmuskler]. Hjälpmusklerna lyser svagare.
+   Nycklarna finns som områden på 3D-kroppen (tools/figure/build_mh.py, MUSCLES). ─── */
+const M3D={
+ 'Machine Chest Press':[['chest'],['chestup','delt','tri']],
+ 'Incline Chest Press Machine':[['chestup','chest'],['delt','tri']],
+ 'Pec Deck':[['chest','chestup'],['delt']],
+ 'Cable Crossover':[['chest'],['chestup','delt','serratus']],
+ 'Dumbbell Bench Press':[['chest'],['chestup','delt','tri','cuff']],
+ 'Barbell Bench Press':[['chest'],['chestup','delt','tri']],
+ 'Incline Dumbbell Press':[['chestup'],['chest','delt','tri','cuff']],
+ 'Dumbbell Fly':[['chest'],['chestup','delt','bi']],
+ 'Push-Up':[['chest','tri'],['delt','abs','serratus','obl']],
+ 'Lat Pulldown':[['back'],['bi','brach','rhomb','cuff','fore']],
+ 'Close-Grip Lat Pulldown':[['back'],['bi','brach','rhomb','fore']],
+ 'Assisted Pull-Up':[['back','bi'],['brach','rhomb','cuff','fore']],
+ 'Pull-Up':[['back','bi'],['brach','rhomb','cuff','fore','abs']],
+ 'Seated Cable Row':[['back','rhomb'],['bi','rdelt','traps','lowback','fore']],
+ 'High Row Machine':[['back','rhomb'],['rdelt','bi','traps']],
+ 'Seated Machine Row':[['rhomb','back'],['rdelt','bi','traps','fore']],
+ 'Straight-Arm Pulldown':[['back'],['tri','abs','serratus']],
+ 'One-Arm Dumbbell Row':[['back','rhomb'],['bi','rdelt','fore','obl']],
+ 'Barbell Row':[['back','rhomb'],['bi','rdelt','lowback','ham','fore']],
+ 'Machine Shoulder Press':[['delt','sdelt'],['tri','traps','chestup']],
+ 'Dumbbell Shoulder Press':[['delt','sdelt'],['tri','traps','chestup','cuff','abs']],
+ 'Cable Lateral Raise':[['sdelt'],['delt','traps']],
+ 'Machine Lateral Raise':[['sdelt'],['traps']],
+ 'Dumbbell Lateral Raise':[['sdelt'],['delt','traps']],
+ 'Face Pull':[['rdelt','cuff'],['rhomb','traps','bi']],
+ 'Reverse Pec Deck':[['rdelt'],['rhomb','traps','cuff']],
+ 'Bent-Over Reverse Fly':[['rdelt'],['rhomb','traps','cuff','lowback']],
+ 'Dumbbell Shrug':[['traps'],['fore']],
+ 'Cable Shrug':[['traps'],['fore']],
+ 'Barbell Shrug':[['traps'],['fore']],
+ 'Dumbbell Biceps Curl':[['bi'],['brach','fore']],
+ 'Hammer Curl':[['brach','forex'],['bi']],
+ 'Cable Biceps Curl':[['bi'],['brach','fore']],
+ 'EZ-Bar Curl':[['bi'],['brach','fore']],
+ 'Incline Dumbbell Curl':[['bi'],['brach']],
+ 'Preacher Curl Machine':[['bi','brach'],['fore']],
+ 'Cable Triceps Pushdown':[['tri'],['fore']],
+ 'Overhead Cable Triceps Extension':[['tri'],['abs']],
+ 'Overhead Dumbbell Extension':[['tri'],['abs','cuff']],
+ 'Triceps Dip Machine':[['tri'],['chest','delt']],
+ 'Bench Dip':[['tri'],['chest','delt']],
+ 'Dumbbell Skull Crusher':[['tri'],['fore']],
+ 'Dumbbell Wrist Curl':[['fore'],[]],
+ 'Reverse Wrist Curl':[['forex'],[]],
+ 'Cable Crunch':[['abs'],['obl']],
+ 'Ab Machine':[['abs'],['obl']],
+ 'Hanging Knee Raise':[['abs','hipflex'],['obl','fore','back']],
+ 'Plank':[['abs'],['obl','serratus','delt','glute','quad']],
+ 'Crunch':[['abs'],['obl']],
+ 'Leg Press':[['quad','glute'],['adduct','ham','calf']],
+ 'Hack Squat Machine':[['quad'],['glute','adduct']],
+ 'Leg Extension':[['quad'],[]],
+ 'Smith Machine Squat':[['quad','glute'],['adduct','ham','lowback','abs']],
+ 'Barbell Squat':[['quad','glute'],['adduct','ham','lowback','abs','obl','calf']],
+ 'Goblet Squat':[['quad','glute'],['adduct','abs','lowback','fore']],
+ 'Bulgarian Split Squat':[['quad','glute'],['adduct','abduct','ham','calf']],
+ 'Dumbbell Lunge':[['quad','glute'],['adduct','abduct','ham','calf','fore']],
+ 'Dumbbell Step-Up':[['quad','glute'],['abduct','ham','calf']],
+ 'Seated Leg Curl':[['ham'],['calf']],
+ 'Lying Leg Curl':[['ham'],['calf','glute']],
+ 'Dumbbell Romanian Deadlift':[['ham','glute'],['lowback','adduct','traps','fore']],
+ 'Barbell Romanian Deadlift':[['ham','glute'],['lowback','adduct','traps','fore']],
+ 'Cable Pull-Through':[['glute','ham'],['lowback','abs']],
+ 'Hip Thrust Machine':[['glute'],['ham','abduct','quad']],
+ 'Barbell Hip Thrust':[['glute'],['ham','abduct','quad','abs']],
+ 'Glute Bridge':[['glute'],['ham','abduct','abs']],
+ 'Hip Abduction Machine':[['abduct'],['glute']],
+ 'Cable Glute Kickback':[['glute'],['ham','abduct','lowback']],
+ 'Standing Calf Raise Machine':[['calf'],['soleus']],
+ 'Dumbbell Calf Raise':[['calf'],['soleus','fore']],
+ 'Smith Machine Calf Raise':[['calf'],['soleus']],
+ 'Seated Calf Raise Machine':[['soleus'],['calf']],
+ 'Leg Press Calf Raise':[['calf'],['soleus']],
+ '45° Back Extension':[['lowback'],['glute','ham']],
+ 'Superman':[['lowback'],['glute','ham','rdelt','traps']],
+ 'Suitcase Carry':[['obl','fore'],['traps','abduct','abs','lowback']],
+ 'Dead Hang':[['fore'],['back','cuff','forex']],
+ 'Kettlebell Swing':[['glute','ham'],['lowback','abs','fore','delt','quad']],
 };
 
 
@@ -3618,5 +3704,6 @@ const _coShow=coShow,_coHide=coHide;
 coShow=function(){_coShow();fxState()};coHide=function(){_coHide();fxState()};
 
 </script>
+<script src="fig3d.min.js" defer></script>
 </body>
 </html>

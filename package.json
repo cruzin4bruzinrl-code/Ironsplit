@@ -5,14 +5,18 @@
   "description": "IronSplit – träningsschema, kost och framsteg",
   "scripts": {
     "build:web": "node scripts/copy-web.mjs",
-    "sync": "npm run build:web && npx cap sync android"
+    "sync": "npm run build:web && npx cap sync android",
+    "build:fig3d": "esbuild fig3d.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=fig3d.min.js"
   },
   "dependencies": {
     "@capacitor-mlkit/barcode-scanning": "8.2.2",
     "@capacitor/android": "8.6.3",
-    "@capacitor/core": "8.6.3"
+    "@capacitor/core": "8.6.3",
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.6.3"
+    "@capacitor/cli": "8.6.3",
+    "@gltf-transform/cli": "^4.5.1",
+    "esbuild": "^0.28.2"
   }
 }
