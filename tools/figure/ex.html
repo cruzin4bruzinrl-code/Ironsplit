@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- Granskning av en övning med redskap: ?ex=Leg Press|Pull-Up&sex=m&t=0,1&cam=-90 (kamerans vinkel i grader runt figuren) -->
+<html lang="sv"><head><meta charset="utf-8"><base href="/"><title>Övning</title>
+<style>body{margin:0;overflow-x:hidden;background:#F4F1EA;font:13px sans-serif}#g{display:flex;flex-wrap:wrap}.c{position:relative;width:390px;height:330px}.c canvas{width:100%;height:100%}b{position:absolute;left:6px;top:4px}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="g"></div>
+<script type="module">
+import '/fig3d.js';
+const q = new URLSearchParams(location.search), sex = q.get('sex') || 'm', ts = (q.get('t') || '0,1').split(',').map(Number);
+const exs = (q.get('ex') || 'Leg Press').split('|'), cam = q.get('cam') == null ? undefined : +q.get('cam');
+const cells = [];
+for (const ex of exs) for (const t of ts) {
+  const d = document.createElement('div'); d.className = 'c'; const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.dataset.ex = ex;
+  d.append(svg); d.insertAdjacentHTML('beforeend', `<b>${ex} t=${t}</b>`); document.getElementById('g').append(d); cells.push({svg, t});
+}
+const draw = () => cells.map(({svg, t}) => { const ok = FIG3D.draw(svg, {}, {t, e: t}, null, {sex, cam, far: +(q.get('far') || 1)}); return ok; });
+for (let i = 0; i < 80 && !draw().every(Boolean); i++) await new Promise(r => setTimeout(r, 150));
+// vänta in redskapsmodellerna och rita igen
+for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 200)); draw(); if (window.FIG3D.gymReady?.()) break; }
+draw(); window.done = true;
+</script></body></html>

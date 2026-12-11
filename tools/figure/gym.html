@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- Granskning av gymmodellerna i models/gym: varje modell i egen ruta, med en 1,8 m hög stav som skala. ?n=namn visar en. -->
+<html lang="sv"><head><meta charset="utf-8"><title>Gymmodeller</title>
+<style>body{margin:0;font:13px sans-serif;background:#eef}#g{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}canvas{width:100%;display:block;background:#fff}div{position:relative}b{position:absolute;left:4px;top:2px}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="g"></div><script>if(location.search.includes('n='))document.write('<style>#g{grid-template-columns:1fr}canvas{width:900px}</style>')</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const q = new URLSearchParams(location.search), only = q.get('n');
+const names = only ? [only] : ['barbell','chest','dumbbells','incline','kettlebell','latpull','legcurl','legpress','pullupbar','romanchair','seatedrow','smith','weightroom1'];
+const yaw = +(q.get('yaw') || 0) * Math.PI / 180;
+const r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); r.setSize(only ? 900 : 380, only ? 700 : 300); r.setClearColor(0xffffff);
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+window.info = {};
+for (const n of names) {
+  const g = await loader.loadAsync('/models/gym/' + n + '.glb'), o = g.scene;
+  o.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3());
+  info[n] = {size: s.toArray().map(v => +v.toFixed(2)), min: b.min.toArray().map(v => +v.toFixed(2)), nodes: []};
+  o.traverse(x => { if (x.isMesh) { const bb = new THREE.Box3().setFromObject(x), ss = bb.getSize(new THREE.Vector3()); info[n].nodes.push(x.name + ' ' + ss.toArray().map(v => v.toFixed(2)).join('x')); } });
+  // skala: ?s=namn:skala, annars som filen är; stav = 1,8 m bredvid
+  const SC = {latpull: .0285, pullupbar: .0118, romanchair: .15, seatedrow: .25, smith: .54, kettlebell: .6, dumbbells: .1, legpress: .85, weightroom1: 1.1}, sc = +(q.get('s') || SC[n] || 1);
+  if (q.get('drop')) o.traverse(x => { if (x.isMesh && new RegExp(q.get('drop')).test(x.name)) x.visible = false; });
+  const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xffffff, 0x667788, 2.2)); const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(2, 4, 3); scene.add(dl);
+  const w = new THREE.Group(); w.add(o); o.position.sub(b.getCenter(new THREE.Vector3())).setY(-b.min.y); w.scale.setScalar(sc); w.rotation.y = yaw; scene.add(w);
+  const sz = s.clone().multiplyScalar(sc), R = Math.max(sz.x, sz.y, sz.z, 1.8);
+  const st = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.8), new THREE.MeshBasicMaterial({color: 0xff2200})); st.position.set(Math.max(sz.x, sz.z) / 2 + .2, .9, 0); scene.add(st);
+  scene.add(new THREE.GridHelper(4, 16, 0x3355ff, 0xbbbbbb));
+  { const vg = new THREE.GridHelper(4, 16, 0x3355ff, 0xbbbbbb); vg.rotation.z = Math.PI / 2; vg.position.set(Math.max(sz.x, sz.z) / 2 + .05, 2, 0); if (q.get('vg')) scene.add(vg); }
+  const cam = new THREE.OrthographicCamera(-R * .75 * (only ? 900 / 700 : 380 / 300), R * .75 * (only ? 900 / 700 : 380 / 300), R * .75, -R * .75, .01, 100), _p = new THREE.PerspectiveCamera(35, only ? 900 / 700 : 380 / 300, .01, 100); const ang = +(q.get('cam') || -50) * Math.PI / 180;
+  cam.position.set(Math.sin(ang) * R * 2.2, R * .8, Math.cos(ang) * R * 2.2); cam.lookAt(0, sz.y / 2, 0); cam.position.y = sz.y / 2 + (+(q.get('up') || 0)); cam.lookAt(0, sz.y / 2, 0);
+  r.render(scene, cam);
+  const d = document.createElement('div'), c = document.createElement('canvas'); c.width = r.domElement.width; c.height = r.domElement.height; c.getContext('2d').drawImage(r.domElement, 0, 0);
+  d.append(c); d.insertAdjacentHTML('beforeend', `<b>${n} ${sz.toArray().map(v => v.toFixed(2)).join(' × ')} m</b>`); document.getElementById('g').append(d);
+}
+window.done = true;
+</script></body></html>

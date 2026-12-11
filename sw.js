@@ -1,6 +1,6 @@
 // IronSplit service worker – gör appen snabb och användbar offline.
 // Din data ligger i telefonens lagring (localStorage) och påverkas inte av uppdateringar.
-const CACHE = 'ironsplit-v40';
+const CACHE = 'ironsplit-v41';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './fig3d.min.js', './models/man.glb', './models/kvinna.glb'];
 
 self.addEventListener('install', e => {
@@ -20,5 +20,9 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match('./index.html')));
     return;
   }
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+  // gymredskapen hämtas när en övning visas första gången och sparas sedan för offline
+  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
+    if (r.ok && req.url.includes('/models/gym/')) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    return r;
+  })));
 });

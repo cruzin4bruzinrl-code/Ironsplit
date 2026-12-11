@@ -3843,6 +3843,7 @@ function viewSettings(){
       <div class="set"><label for="s-st">Programmet startade</label><p>Styr vilken vecka av 8 du är på.</p><input class="inp" id="s-st" type="date" value="${S.start}" onchange="if(this.value){S.start=mondayOf(parseD(this.value));save();render()}"></div>
       <div class="set"><label for="s-key">Gemini API-nyckel</label><p>Gratis från Google AI Studio (aistudio.google.com → Get API key). Behövs för kostförslag, coachen och fotot av näringsvärdet. Sparas bara på din telefon.</p>
         <input class="inp" id="s-key" type="password" value="${escH(S.geminiKey||'')}" placeholder="AIza…" autocomplete="off" onchange="S.geminiKey=this.value.trim();save();toast('Nyckeln är sparad')"></div>
+      <div class="set"><span class="set-t">Redskapen i 3D</span><p>Riktiga gymmodeller från Sketchfab, licens CC BY 4.0: Seated Leg Curl Trainer (Gerhald), Gym Lat Pulldown (neilken), Leg Press Machine (silentsheri), Chest trainer (Andrei), Pull Up Bar (clon6767), Roman Chair (JK3Dstudios), Weight Room Set 1 (Tytan), Incline Bench (Sousinho), Kettlebell (Marcin.Kwiatkowski). Förminskade och anpassade för appen.</p></div>
       <div class="set"><button class="btn sec full" onclick="openGuide()">Visa guiden igen</button>
         <button class="btn sec full danger" style="margin-top:.6rem" onclick="resetAll()">Rensa all data</button></div>
     </div></details></div>`;
