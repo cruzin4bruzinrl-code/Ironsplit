@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {MeshSurfaceSampler} from 'three/addons/math/MeshSurfaceSampler.js';
 
 // Samma ordning som i tools/figure/build_mh.py (MUSCLES).
 const MUSCLES = ['', 'chest', 'abs', 'back', 'traps', 'delt', 'rdelt', 'bi', 'tri', 'fore', 'quad', 'ham', 'glute', 'calf',
@@ -269,11 +270,12 @@ function norm(base, o, hint = {}) {
   }
   return P;
 }
+// slutläget kan ha fler värden än startläget (t.ex. armvridning): de som saknas i start räknas som 0
 function mix(A, B, t) {
   const P = {};
   for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
     const b = B[k] ?? A[k], a = A[k] ?? (typeof b === 'number' ? 0 : b);   // saknas i startläget = 0 (neutralt)
-    P[k] = typeof a === 'number' ? a + (b - a) * t : Array.isArray(a) ? a.map((v, i) => v + ((b[i] ?? v) - v) * t) : t < .5 ? a : b;
+    P[k] = typeof a === 'number' ? a + (b - a) * t : Array.isArray(a) ? Array.from({length: Math.max(a.length, b.length)}, (_, i) => { const v = a[i] ?? 0; return v + ((b[i] ?? v) - v) * t; }) : t < .5 ? a : b;
   }
   return P;
 }
@@ -431,6 +433,11 @@ M.gym = (n, p, x, z, f) => {
 // Hjälp för redskapens lägen i startläget: c.A(ben), c.B(ben), c.t(ben, x, y, z) i bålens ram, c.g(sida) greppet.
 const SIT = {p: -5, l: [85, 8, 90], fl: true};
 const LIE = {p: -90, l: [18, 180, 85], fl: true};
+// vridpunkt för en hävarm: lika långt från greppet i start- och slutläget, åt framåt-uppåt-hållet
+function arcPiv(a, b, r) {
+  const m = avg2(a, b), d = b.clone().sub(a); let n = V(0, -d.z, d.y).normalize(); if (n.z + n.y < 0) n.negate();
+  r = Math.max(r, d.length() * .8); return m.addScaledVector(n, Math.sqrt(r * r - d.lengthSq() / 4));
+}
 const seat = (c, w = .36) => K.pad(c.t('Hips', 0, -.12, -.02).setX(0).add(V(0, 0, -.2)), c.t('Hips', 0, -.12, -.02).setX(0).add(V(0, 0, .2)), w, .08);
 const back = (c, top = 'Neck', w = .36) => K.pad(c.t('Hips', 0, .02, -.14).setX(0), c.t(top, 0, .02, -.14).setX(0), w, .08, false);
 const mid = (L, a, b, k = .5) => L.p(a).lerp(L.p(b), k);
@@ -464,7 +471,7 @@ const EX = {
     pr: c => [K.pad(c.t('Hips', 0, -.12, 0).setX(0).add(V(0, 0, -.25)), c.t('Hips', 0, -.12, 0).setX(0).add(V(0, 0, .25)), .34, .08),
       K.block(avg2(c.A('LeftFoot'), c.A('RightFoot')).add(V(0, .02, .14)), [.5, .42, .05]), ...M.rod(.2), ...M.cable(avg2(c.A('LeftFoot'), c.A('RightFoot')).add(V(0, -.05, .2)), L => L.bar.c)]},
   'High Row Machine': {at: 'seat', A: {...SIT, a: [148, 25, 10, 0]}, B: {a: [38, 150, 112, 0]}, gr: 'LR',
-    pr: c => [seat(c), K.block(c.t('Spine2', 0, .02, .2).setX(0), [.34, .45, .08]), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(c.g(s).p.add(V(0, .25, .35)), L => L.g(s).p))]},
+    pr: c => [seat(c), K.block(c.t('Spine2', 0, .02, .2).setX(0), [.34, .45, .08]), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(arcPiv(c.A(s + 'Hand'), c.B(s + 'Hand'), 1.05), L => L.g(s).p, .028)), ...((p, w) => [-1, 1].map(k => K.block(V(k * w, p.y / 2, p.z + .04), [.08, p.y, .08], IRON)).concat(K.block(V(0, p.y, p.z), [w * 2 + .08, .07, .07], IRON)))(arcPiv(c.A('LeftHand'), c.B('LeftHand'), 1.05), Math.abs(c.A('LeftHand').x) + .12)]},
   'Seated Machine Row': {at: 'seat', A: {...SIT, a: [94, 8, 6, 0]}, B: {a: [45, 175, 135, 0]}, gr: 'LR',
     pr: c => [seat(c), K.block(c.t('Spine2', 0, -.05, .2).setX(0), [.34, .45, .08]), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(c.g(s).p.add(V(0, -.45, .2)), L => L.g(s).p))]},
   'Straight-Arm Pulldown': {at: 'stand', bar: .55, A: {p: 22, l: [24, 8, 12], fl: true, a: [132, 10, 8, -90]}, B: {a: [18, 8, 5, -90]}, gr: 'LR',
@@ -478,11 +485,13 @@ const EX = {
   'Dumbbell Shoulder Press': {at: 'seat', A: {...SIT, a: [82, 88, 102, -90, 90]}, B: {a: [168, 80, 8, -90, 55]}, gr: 'LR', pr: c => [seat(c), back(c, 'Head'), ...M.dbs()]},
   'Cable Lateral Raise': {at: 'stand', cam: 25, A: {fl: true, aR: [18, -15, 12, 0], aL: [35, 70, 70, 0]}, B: {aR: [86, 90, 15, -10]}, gr: 'R',
     pr: c => [K.post(V(.62, 0, 0), 2.1, .035), ...M.handles('R'), ...M.cable(V(.6, .15, 0), L => L.g('Right').p)]},
+  // hävarmarna vrider sig runt axelleden; dynorna ligger mot armbågens utsida
   'Machine Lateral Raise': {at: 'seat', cam: 25, A: {...SIT, a: [10, 90, 92, 0]}, B: {a: [86, 90, 92, 0]}, gr: 'LR',
-    pr: c => [seat(c), back(c, 'Head'), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.mpad(L => L.p(s + 'ForeArm').add(V(s === 'Left' ? .05 : -.05, 0, -.08)), L => L.p(s + 'ForeArm').add(V(s === 'Left' ? .05 : -.05, 0, .08)), .09, .09))]},
+    pr: c => [seat(c), back(c, 'Head'), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(c.A(s + 'Arm').add(V(s === 'Left' ? .07 : -.07, .02, -.06)), L => L.p(s + 'ForeArm').add(V(s === 'Left' ? .06 : -.06, 0, 0)), .03)), ...['Left', 'Right'].flatMap(s => M.mpad(L => L.p(s + 'ForeArm').add(V(s === 'Left' ? .05 : -.05, 0, -.08)), L => L.p(s + 'ForeArm').add(V(s === 'Left' ? .05 : -.05, 0, .08)), .09, .09))]},
   'Dumbbell Lateral Raise': {at: 'stand', cam: 25, A: {fl: true, a: [12, 90, 12, 0]}, B: {a: [86, 90, 15, -15]}, gr: 'LR', pr: () => M.dbs()},
-  'Face Pull': {at: 'stand', A: {fl: true, p: -4, lR: [14, 8, 8], lL: [10, 176, 4], a: [98, 12, 6, 0]}, B: {a: [98, 105, 112, 0, 85]}, gr: 'LR',
-    pr: c => [K.stack(V(0, 0, c.gm.z + 1.05)), ...M.rope(), ...M.cable(V(0, c.gm.y, c.gm.z + .9), L => L.gm())]},
+  // trissan i pannhöjd, repet dras mot ansiktet med armbågarna högt och händerna ut bredvid öronen
+  'Face Pull': {at: 'stand', A: {fl: true, p: -4, lR: [14, 8, 8], lL: [10, 176, 4], a: [112, 14, 8, -10]}, B: {a: [90, 95, 120, -10, 80]}, gr: 'LR',
+    pr: c => [K.stack(V(0, 0, c.gm.z + 1.05)), ...M.rope(), ...M.cable(V(0, c.A('Head').y + .08, c.gm.z + .9), L => L.gm())]},
   'Reverse Pec Deck': {at: 'seat', cam: -140, A: {...SIT, a: [88, 12, 10, -90]}, B: {a: [88, 105, 10, -90]}, gr: 'LR',
     pr: c => [seat(c), K.block(c.t('Spine2', 0, -.05, .2).setX(0), [.34, .5, .08]), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(c.t('Spine2', 0, .55, .45).setX(s === 'Left' ? .05 : -.05), L => L.g(s).p))]},
   'Bent-Over Reverse Fly': {bal: true, at: 'stand', cam: 30, A: {p: 55, l: [67, 10, 46], fl: true, a: [55, 0, 15, 0]}, B: {a: [88, 95, 15, 0]}, gr: 'LR', pr: () => M.dbs()},
@@ -741,6 +750,134 @@ function poseAt(X3, st, c) {
   return mix(st.PA, st.PB, c.t);
 }
 
+/* ── utseende: 'solid' (vanlig figur), 'dots' (punktmoln, som när en 3D-modell laddas) eller 'lines' (leder och ben
+   som ljuspunkter, med rörelsespår och knävinkel). Samma rörelser och redskap i alla tre. ── */
+const LOOK = {mode: 'solid', dark: true, calm: false};
+const DOT = {body: [.43, .89, 1], hot: [1, .36, .2], prop: [.55, .64, .8]};
+const DOT_L = {body: [.1, .2, .42], hot: [.88, .2, .1], prop: [.62, .66, .74]};
+// prickarna lever i shadern: varje prick vandrar runt sin plats, några lossnar och stiger som gnistor, och ett mjukt ljusband
+// sveper uppåt genom kroppen (som när en 3D-modell byggs upp). uMove 0 = stilla (lugnt läge).
+function dotMaterial() {
+  return new THREE.ShaderMaterial({transparent: true, depthWrite: false,
+    uniforms: {uScale: {value: 600}, uA: {value: 1}, uT: {value: 0}, uMove: {value: 1}, uK: {value: 1}, uRise: {value: 1}},
+    vertexShader: `attribute vec3 color; attribute float size; attribute float seed; uniform float uScale, uT, uMove, uK, uRise; varying vec3 vC; varying float vA;
+      void main(){
+        float s = seed, t = uT * uMove;
+        vec3 p = position + vec3(sin(t * 1.3 + s * 40.), sin(t * 1.1 + s * 73.), cos(t * 1.7 + s * 29.)) * .0035 * uK * uMove;
+        float f = step(.955, s) * uRise * fract(t * .22 + s * 17.);
+        p.y += f * .16 * uK; p.x += sin(f * 5. + s * 60.) * .025 * uK; p.z += cos(f * 4. + s * 30.) * .025 * uK;
+        vec4 w = modelMatrix * vec4(p, 1.);
+        float band = smoothstep(.12, 0., abs(fract(w.y * .55 - t * .18) - .5)) * uMove;
+        vC = color * (1. + band * .9); vA = (1. - f) * (.75 + .25 * sin(t * 2. + s * 90.));
+        vec4 mv = viewMatrix * w; gl_PointSize = size * uScale / -mv.z * (1. + band * .5); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vC; varying float vA; uniform float uA; void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; gl_FragColor = vec4(vC, uA * vA * smoothstep(.5, .1, d)); }`});
+}
+const HIDE = new THREE.MeshBasicMaterial({colorWrite: false, depthWrite: false});
+const dotMats = [];
+const mkDotMat = a => { const m = dotMaterial(); m.uniforms.uA.value = a; dotMats.push(m); return m; };
+function pointsGeo(n) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('size', new THREE.BufferAttribute(new Float32Array(n).fill(.011), 1));
+  g.setAttribute('seed', new THREE.BufferAttribute(Float32Array.from({length: n}, Math.random), 1));
+  return g;
+}
+// kroppens punkter: var n:te hörn på de hudade näten, flyttas med skelettet varje bildruta
+function bodyDots(m) {
+  if (m.dots) return m.dots;
+  const src = []; m.root.traverse(o => { if (o.isSkinnedMesh && !o.material.isMeshBasicMaterial) src.push(o); });
+  const total = src.reduce((a, o) => a + o.geometry.getAttribute('position').count, 0), step = Math.max(1, Math.round(total / 7000)), list = [];
+  for (const o of src) { const c = o.geometry.getAttribute('position').count; for (let i = 0; i < c; i += step) list.push([o, i]); }
+  const pts = new THREE.Points(pointsGeo(list.length), mkDotMat(1)); pts.frustumCulled = false; pts.geometry.getAttribute('size').array.fill(.014);
+  const jit = Float32Array.from(list, () => Math.random());
+  return m.dots = {src, list, pts, jit};
+}
+function updateBodyDots(m, now) {
+  const D = bodyDots(m), pos = D.pts.geometry.getAttribute('position'), col = D.pts.geometry.getAttribute('color'), v = V(), pal = LOOK.dark ? DOT : DOT_L;
+  for (let k = 0; k < D.list.length; k++) {
+    const [o, i] = D.list[k];
+    o.applyBoneTransform(i, v.fromBufferAttribute(o.geometry.getAttribute('position'), i)).applyMatrix4(o.matrixWorld);
+    pos.setXYZ(k, v.x, v.y, v.z);
+    const mu = o.geometry.getAttribute('_muscle'), mw = o.geometry.getAttribute('_mw');
+    const a = mu ? act[Math.round(mu.getX(i))] * Math.min(1, (mw ? mw.getX(i) : 0) * 2) : 0, tw = .82 + .18 * Math.sin(now * .003 + D.jit[k] * 40);
+    col.setXYZ(k, (pal.body[0] + (pal.hot[0] - pal.body[0]) * a) * tw, (pal.body[1] + (pal.hot[1] - pal.body[1]) * a) * tw, (pal.body[2] + (pal.hot[2] - pal.body[2]) * a) * tw);
+  }
+  pos.needsUpdate = col.needsUpdate = true;
+}
+// redskapens punkter: utspridda över ytan, som barn till varje nät så att rörliga delar följer med
+const propGeo = new WeakMap();
+function propDots(mesh) {
+  if (mesh.userData.dots) return mesh.userData.dots;
+  let g = propGeo.get(mesh.geometry);
+  if (!g) {
+    mesh.updateMatrixWorld(true);
+    const s = mesh.matrixWorld.getMaxScaleOnAxis(), geo = mesh.geometry, p = geo.getAttribute('position'), ix = geo.index ? geo.index.array : null, a = V(), b = V(), c = V();
+    let area = 0; const n = ix ? ix.length : p.count;
+    for (let i = 0; i < n; i += 3) { a.fromBufferAttribute(p, ix ? ix[i] : i); b.fromBufferAttribute(p, ix ? ix[i + 1] : i + 1); c.fromBufferAttribute(p, ix ? ix[i + 2] : i + 2); area += b.sub(a).cross(c.sub(a)).length() / 2; }
+    const count = Math.max(12, Math.min(2500, Math.round(area * s * s * 2600)));
+    g = pointsGeo(count);
+    if (n >= 3) { const smp = new MeshSurfaceSampler(new THREE.Mesh(geo)).build(), t = V();
+      for (let i = 0; i < count; i++) { smp.sample(t); g.getAttribute('position').setXYZ(i, t.x, t.y, t.z); } }
+    g.getAttribute('size').array.fill(.0045 / s);
+    propGeo.set(mesh.geometry, g);
+  }
+  const pts = new THREE.Points(g, mkDotMat(.55)); pts.frustumCulled = false; pts.userData.isDots = true;
+  mesh.updateMatrixWorld(true); pts.material.uniforms.uK.value = 1 / mesh.matrixWorld.getMaxScaleOnAxis();
+  mesh.add(pts); mesh.userData.dots = pts; mesh.userData.mat0 = mesh.material;
+  return pts;
+}
+function propLook(group) {
+  const pal = LOOK.dark ? DOT : DOT_L, meshes = [];
+  group.traverse(o => { if (o.isMesh && !o.userData.isDots) meshes.push(o); });
+  for (const o of meshes) {
+    if (LOOK.mode === 'solid') { if (o.userData.dots) { o.userData.dots.visible = false; o.material = o.userData.mat0; } continue; }
+    const p = propDots(o); p.visible = true; o.material = HIDE; p.material.uniforms.uA.value = LOOK.dark ? .4 : .55;
+    const col = p.geometry.getAttribute('color'); if (col.getX(0) !== pal.prop[0]) { for (let i = 0; i < col.count; i++) col.setXYZ(i, ...pal.prop); col.needsUpdate = true; }
+  }
+}
+// linjeläget: leder som stora punkter, ben som punktrader, spår efter händer och fötter, knävinkeln som båge
+const BONES = [['Hips', 'Spine1'], ['Spine1', 'Spine2'], ['Spine2', 'Neck'], ['Neck', 'Head'], ['Spine2', 'LeftArm'], ['Spine2', 'RightArm'],
+  ['LeftArm', 'LeftForeArm'], ['LeftForeArm', 'LeftHand'], ['RightArm', 'RightForeArm'], ['RightForeArm', 'RightHand'],
+  ['Hips', 'LeftUpLeg'], ['Hips', 'RightUpLeg'], ['LeftUpLeg', 'LeftLeg'], ['LeftLeg', 'LeftFoot'], ['LeftFoot', 'LeftToeBase'],
+  ['RightUpLeg', 'RightLeg'], ['RightLeg', 'RightFoot'], ['RightFoot', 'RightToeBase']];
+const TRAIL = ['LeftHand', 'RightHand', 'LeftToeBase', 'RightToeBase'], TN = 26, SEGN = 9, ARCN = 18;
+let skel = null;
+function skelDots() {
+  if (skel) return skel;
+  const n = BONES.length * SEGN + TRAIL.length * TN + ARCN + 1;
+  const pts = new THREE.Points(pointsGeo(n), mkDotMat(1)); pts.frustumCulled = false; pts.material.uniforms.uRise.value = 0; pts.material.uniforms.uMove.value = .4;
+  return skel = {pts, hist: TRAIL.map(() => []), last: 0};
+}
+const info = {knee: 0, safe: true};
+function updateSkel(m, now) {
+  const S = skelDots(), pos = S.pts.geometry.getAttribute('position'), col = S.pts.geometry.getAttribute('color'), sz = S.pts.geometry.getAttribute('size');
+  const P = n => m.bones[n].getWorldPosition(V()), pal = LOOK.dark ? DOT : DOT_L, joint = LOOK.dark ? [1, 1, 1] : [.1, .14, .22];
+  let k = 0;
+  const put = (p, c, s) => { pos.setXYZ(k, p.x, p.y, p.z); col.setXYZ(k, ...c); sz.setX(k, s); k++; };
+  for (const [a, b] of BONES) { const A = P(a), B2 = P(b); for (let i = 0; i < SEGN; i++) put(A.clone().lerp(B2, i / (SEGN - 1)), i === 0 || i === SEGN - 1 ? joint : pal.body, i === 0 || i === SEGN - 1 ? .034 : .014); }
+  // spår: en punkt var 40:e ms, tonar bort
+  if (now - S.last > 40) { S.last = now; TRAIL.forEach((n, i) => { S.hist[i].unshift(P(n)); S.hist[i].length = Math.min(S.hist[i].length, TN); }); }
+  TRAIL.forEach((n, i) => { for (let j = 0; j < TN; j++) { const h = S.hist[i][j]; const f = 1 - j / TN; if (h) put(h, pal.body.map(x => x * f), .022 * f); else put(V(0, -9, 0), [0, 0, 0], 0); } });
+  // knävinkel (vänster ben): grön inom ett tryggt omfång
+  const kn = P('LeftLeg'), u = P('LeftUpLeg').sub(kn).normalize(), w = P('LeftFoot').sub(kn).normalize(), ang = Math.acos(Math.max(-1, Math.min(1, u.dot(w))));
+  info.knee = Math.round(ang / R); info.safe = info.knee >= 70 && info.knee <= 172;
+  const gc = info.safe ? [.25, .9, .5] : [1, .7, .2], ax = V().crossVectors(u, w).normalize();
+  for (let i = 0; i < ARCN; i++) put(kn.clone().addScaledVector(u.clone().applyAxisAngle(ax, ang * i / (ARCN - 1)), .11), gc, .02);
+  put(kn, gc, .05);
+  pos.needsUpdate = col.needsUpdate = sz.needsUpdate = true;
+}
+function applyLookTo(m, B, now) {
+  const solid = LOOK.mode === 'solid';
+  m.root.traverse(o => { if (o.isMesh) o.visible = solid; });
+  const D = bodyDots(m), Sk = skelDots();
+  if (LOOK.mode === 'dots') { updateBodyDots(m, now); if (!D.pts.parent) scene.add(D.pts); } else if (D.pts.parent) scene.remove(D.pts);
+  if (LOOK.mode === 'lines') { updateSkel(m, now); if (!Sk.pts.parent) scene.add(Sk.pts); } else if (Sk.pts.parent) scene.remove(Sk.pts);
+  for (const k in models) if (models[k] !== m && models[k].dots && models[k].dots.pts.parent) scene.remove(models[k].dots.pts);
+  propLook(B.group);
+  const fl = scene.getObjectByName('floor'); if (fl && !solid) fl.visible = false;
+}
+
 /* ── ritning ── */
 const views = new WeakMap();     // svg -> {canvas, ctx, ex, yaw}
 function view(svg, n) {
@@ -770,6 +907,7 @@ function draw(svg, D, c, J, o = {}) {
   const v = view(svg, n), id = key + '|' + n, B = built[id] || (built[id] = build(m, n));
   if (!m.root.parent) { for (const k in models) if (models[k].root.parent) scene.remove(models[k].root); scene.add(m.root); }
   if (scene.userData.props !== B.group) { if (scene.userData.props) scene.remove(scene.userData.props); scene.add(B.group); scene.userData.props = B.group; }
+  if (o.look) LOOK.mode = o.look; if (o.dark != null) LOOK.dark = o.dark; if (o.calm != null) LOOK.calm = o.calm;
   const L = frameFor(m, B.X3, B.st, poseAt(B.X3, B.st, c));
   B.update(L);
   const fl = scene.getObjectByName('floor'); if (fl) fl.visible = !B.X3.noFloor;
@@ -789,6 +927,8 @@ function draw(svg, D, c, J, o = {}) {
   const dist = (Math.max(size.y / 2 / t, rad / (t * camera.aspect)) + rad) * (o.far || 1);
   if (o.focus) { const f = m.bones[o.focus].getWorldPosition(V()), y2 = (o.yaw ?? yaw); camera.position.set(f.x + Math.sin(y2) * .6, f.y + .1, f.z + Math.cos(y2) * .6); camera.lookAt(f); }
   else { camera.position.set(ctr.x + Math.sin(yaw) * dist, ctr.y + dist * .12, ctr.z + Math.cos(yaw) * dist); camera.lookAt(ctr); }
+  for (const d of dotMats) { d.uniforms.uScale.value = h / 2 / Math.tan(camera.fov * Math.PI / 360) * (LOOK.dark ? 1 : 1.4); if (!LOOK.calm) d.uniforms.uT.value = performance.now() / 1000; if (d.uniforms.uRise.value) d.uniforms.uMove.value = LOOK.calm ? 0 : 1; }
+  applyLookTo(m, B, performance.now());
   renderer.render(scene, camera);
   v.ctx.clearRect(0, 0, w, h);
   v.ctx.drawImage(renderer.domElement, 0, 0);
@@ -805,4 +945,4 @@ function probe(key, n, t) {
   if (B.X3.bal) o.com = loadAt(m, B.X3, {Qt: L.Qt, Qp: L.Qp}).toArray();
   return o;
 }
-window.FIG3D = {draw, probe, gymReady: () => !gymBusy, scene: () => scene, reset: () => { for (const k in built) delete built[k]; }, MUSCLES, models, EX, failed: false, ready: () => !window.FIG3D.failed};
+window.FIG3D = {draw, probe, look: (mode, dark, calm) => { LOOK.mode = mode; if (dark != null) LOOK.dark = dark; if (calm != null) LOOK.calm = calm; if (skel) skel.hist.forEach(h => h.length = 0); }, info, gymReady: () => !gymBusy, scene: () => scene, reset: () => { for (const k in built) delete built[k]; }, MUSCLES, models, EX, failed: false, ready: () => !window.FIG3D.failed};
