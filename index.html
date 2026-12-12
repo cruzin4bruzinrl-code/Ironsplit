@@ -626,6 +626,34 @@ html[data-size=xstor] .stat b{font-size:1.15rem}
 
 /* program */
 .prog-card{border-radius:1.3rem;padding:1.1rem 1.1rem 1rem;margin-top:1rem}
+.hero:has(.tr-fig){display:grid;grid-template-columns:1fr 38%;column-gap:.4rem;padding:1.1rem 1rem}
+.hero:has(.tr-fig)>*{grid-column:1}
+.hero:has(.tr-fig)>.btn,.hero:has(.tr-fig)>p.center{grid-column:1/-1}
+.hero .tr-fig{grid-column:2!important;grid-row:1/span 3;display:flex;flex-direction:column;align-items:center;min-width:0}
+.hero .tr-fig .fig{max-height:11rem}
+.hero .tr-fig span{font-size:.75rem;font-weight:800;color:#B26A00;text-align:center;line-height:1.2}
+[data-theme=dark] .hero .tr-fig span{color:#FFD27A}
+.wk-card{margin-top:.7rem;padding:.8rem 1rem .9rem;border-radius:1.3rem;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--shadow)}
+.wk-h{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.wk-h h2{margin:0;font-size:1.15rem}.wk-h span{font-weight:800;color:var(--muted);font-size:.9rem}
+.wk-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem;margin-top:.7rem}
+.wd{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:0;background:none;border:0;font-weight:800;font-size:.8rem;color:var(--muted)}
+.wd i{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;font-style:normal;font-size:.95rem;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surface));border:2px solid color-mix(in srgb,var(--c) 50%,var(--surface))}
+.wd.rest i{background:var(--surface2);border-color:var(--line)}
+.wd.ok i{background:var(--c);border-color:var(--c);color:#fff;font-size:1.15rem}
+.wd.now span{color:var(--ink)}.wd.now i{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--ink)}
+.tr-row{display:grid;grid-template-columns:1fr auto;gap:.5rem;margin-top:.6rem}
+.tr-row>*{margin:0!important}
+.tr-ask{width:auto;flex-direction:column;justify-content:center;gap:.15rem;padding:.5rem .8rem;font-size:.85rem}
+.hero:has(.tr-fig) .three{display:none}
+.hero:has(.tr-fig) .hero-s{margin-bottom:.8rem}
+.hero:has(.tr-fig) p.center{margin:.5rem 0 0}
+.hero:has(.tr-fig){margin-top:.6rem}
+.pc-line{display:flex;flex-direction:column;align-items:stretch;gap:.35rem;width:100%;margin-top:.6rem;padding:.7rem 1rem;border-radius:1.1rem;background:var(--surface);border:1.5px solid var(--line);text-align:left}
+.pc-line small{display:block;font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pc-line b{font-size:1rem}
+.pc-w{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.8rem;font-weight:800;color:var(--muted);white-space:nowrap}
+.pc-w .pw-bar{margin:0;flex:1;max-width:8rem}
 .pc-name{font-size:1.6rem;font-weight:800;margin-top:.2rem;font-variation-settings:'wdth' 110}
 .pc-meta{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem}
 .pc-meta span{font-size:.8rem;font-weight:700;padding:.2rem .55rem;border-radius:.5rem;background:var(--surface2);border:1px solid var(--line);color:var(--ink2)}
@@ -1696,7 +1724,7 @@ function figTick(now){
     // stora figurer visas i 3D när modellen har laddats; annars (och i listorna) den platta figuren
     const big=!svg.classList.contains('fig-sm');
     const tw=svg.dataset.ex==='Twin',home=tw&&tab==='today';
-    const ok3=big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex],fill:1,mw:home&&CHARGE?CHARGE.ch:null,rainbow:tw&&!home,hot:tw?(S.theme==='dark'?[1,.82,.35]:[.95,.55,0]):null,look:'dots',dark:!!svg.closest('.fig-stage')||S.theme==='dark',calm:reduceMotion()||!!svg.parentNode.classList.contains('paused')});
+    const ok3=big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex],fill:1,mw:svg.dataset.mw?(svg._mw||(svg._mw=JSON.parse(svg.dataset.mw))):home&&CHARGE?CHARGE.ch:null,rainbow:tw&&!home&&!svg.dataset.mw,hot:tw?(S.theme==='dark'?[1,.82,.35]:[.95,.55,0]):null,look:'dots',dark:!!svg.closest('.fig-stage')||S.theme==='dark',calm:reduceMotion()||!!svg.parentNode.classList.contains('paused')});
     // tvillingen: vänta på 3D-modellen (upp till 30 s) hellre än att visa en annan, platt figur först
     if(!ok3&&!(tw&&big&&!(window.FIG3D&&FIG3D.failed)&&now<30000))svg.innerHTML=fdraw(D,J,c.t,c.e);
     svg._drawn=1;
@@ -3482,19 +3510,6 @@ function twinSay(nx,P,s){
 }
 const lastHr=()=>{const k=Object.keys(S.body).sort().reverse().find(d=>S.body[d].hr);return k?+S.body[k].hr:null};
 /* veckans berg: varje pass tar dig ett steg närmare toppen */
-function weekHill(W){
-  const n=SESSIONS.length,d=Math.min(W.done,n),pts=[...Array(n+1)].map((_,i)=>[40+i/n*230+(i%2?18:-18)*(i&&i<n),182-i/n*140]);
-  const [cx,cy]=pts[d],[px,py]=pts[Math.max(0,d-1)];
-  const left=n-d,msg=d===n?'Du är på toppen! Hela veckan klar.':d===0?`${n} pass till toppen. Första steget är det viktigaste.`:`${d} av ${n} pass. ${left===1?'Ett pass kvar':left+' pass kvar'} till toppen!`;
-  return `<section class="card hill"><svg viewBox="0 0 340 200" role="img" aria-label="${msg}">
-    <path d="M-10 200 L110 110 L150 135 L262 30 L350 200Z" fill="color-mix(in srgb,var(--leg) 22%,var(--surface2))"/>
-    <path d="M262 30 L240 66 L254 60 L262 72 L272 58 L284 64Z" fill="var(--surface)"/>
-    <polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--line2)" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round"/>
-    ${pts.map((p,i)=>`<circle class="hl-st" cx="${p[0]}" cy="${p[1]}" r="${i===n?9:7}" fill="${i<=d?'var(--accent)':'var(--surface)'}" stroke="var(--accent)" stroke-width="2.5"/>`).join('')}
-    <text x="${pts[n][0]+4}" y="${pts[n][1]-14}" font-size="22">🚩</text>
-    <g class="climb" style="--fx:${px-cx}px;--fy:${py-cy}px"><circle cx="${cx}" cy="${cy-20}" r="11" fill="var(--hard)" stroke="var(--surface)" stroke-width="3"/><text x="${cx}" y="${cy-16}" font-size="11" font-weight="800" text-anchor="middle" fill="#fff">DU</text></g>
-  </svg><p>${msg}</p></section>`;
-}
 function openCoach(){
   dlgR=()=>{const el=document.getElementById('dlg');if(!el)return;el.innerHTML=`<div class="sh-grip"></div><div class="sh-top"><div><div class="sh-t">Fråga Gemini</div><div class="sh-sub">Gemini ser klockan, vad du ätit och hur träningen gått idag.</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
     ${coachAns?`<div class="note ok" style="white-space:pre-line">${escH(coachAns)}</div>`:''}
@@ -3559,7 +3574,7 @@ const ru=ex=>ex.r+({m:' m',s:' s'}[unitOf(ex)]||'');
 const cName=c=>c.name.toLowerCase().includes('kondition')?c.name:'Kondition: '+c.name.toLowerCase();
 function trainHero(){
   const dow=new Date().getDay(),s=sessionFor(dow),cd=cardioFor(dow),C=activeCoach(),nx=nextSession();
-  const card=(c,kick,title,sub,btn,act,extra='',pre='')=>`<section class="hero" style="--c:${c}"><div class="kick">${kick}</div><div class="hero-t">${escH(title)}</div><p class="hero-s">${sub}</p>${pre}${btn?`<button class="btn pri big" onclick="${act}">${IC.play}${btn}</button>`:''}${extra}</section>`;
+  const card=(c,kick,title,sub,btn,act,extra='',pre='')=>`<section class="hero" style="--c:${c}">${TR_FIG}<div class="kick">${kick}</div><div class="hero-t">${escH(title)}</div><p class="hero-s">${sub}</p>${pre}${btn?`<button class="btn pri big" onclick="${act}">${IC.play}${btn}</button>`:''}${extra}</section>`;
   if(C&&C.kind==='str'){
     const ss=coSess(C);if(ss){const st=coSteps(C)[C.i],pos=st.pos!=null?`övning ${st.pos+1} av ${allEx(ss).length}`:st.t==='done'||st.t==='cool'?'slutet':'uppvärmningen';
     return card(ss.c,'Pågår nu',ss.title,`Du är på ${pos}. Allt du gjort är sparat.`,'Fortsätt passet','coOpen()',`<p class="center"><button class="lnk" onclick="coEndEarly()">Avsluta passet här</button><br><button class="lnk" onclick="undoWorkout()">Ångra – startade av misstag</button></p>`)}
@@ -3575,26 +3590,22 @@ function trainHero(){
   }
   return card(nx.c,'Vilodag idag','Nästa: '+nx.title,`${nx.day} kl ${TRAIN_TIME}. Musklerna växer när du vilar.`,null,null,`<button class="btn sec full" onclick="coStart('${nx.id}')">Träna ändå idag</button>`);
 }
+/* Träna enligt A+C: tvillingen visar vad dagens pass laddar, veckan som en rad dagar */
+let TR_FIG='';
+function sessionMW(s){const w={};allEx(s).forEach(ex=>{const mm=M3D[ex.n];if(!mm)return;mm[1].forEach(m=>w[m]=Math.max(w[m]||0,.35));mm[0].forEach(m=>w[m]=1)});return w}
 function viewWeek(){
-  const dow=new Date().getDay(),wd=weekDates(),pw=programWeek();
+  const dow=new Date().getDay(),wd=weekDates(),pw=programWeek(),s=sessionFor(dow)||(!cardioFor(dow)&&nextSession()),W=isoWeek();
+  TR_FIG=s?`<div class="tr-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" data-mw='${JSON.stringify(sessionMW(s))}' aria-hidden="true"></svg><span>Laddar ${[...new Set(allEx(s).flatMap(ex=>groupsOf(ex.n)))].slice(0,3).join(', ').toLowerCase()}</span></div>`:'';
+  const hero=trainHero();TR_FIG='';
   return `<h1 class="kt">Träna</h1>
-    ${trainHero()}
-    <h2 class="h-big">Veckans berg</h2>
-    ${weekHill(isoWeek())}
-    <section class="prog-card">
-      <div class="kick">Ditt program</div>
-      <div class="pc-name">${PROG.name}</div>
-      <div class="pc-meta"><span>${PROG.days} dagar i veckan</span><span>${PROG.level}</span><span>Vecka ${pw.w} av ${BLOCK}</span></div>
-      <div class="pw-bar" aria-hidden="true">${Array.from({length:BLOCK},(_,i)=>`<i class="${i+1<pw.w?'past':i+1===pw.w?'cur':''}"></i>`).join('')}</div>
-      <div class="row"><button class="btn sec" onclick="openPrograms()">Byt program</button><button class="btn sec" onclick="openProgInfo()">Om programmet</button></div>
-    </section>
-    <h2>Veckan</h2>
-    <ol class="ck-list slim wk-rows">${WEEK.map(([lbl,d],i)=>{
-      const s=sessionFor(d),c=cardioFor(d),done=S.done[wd[i]]||S.cardio[wd[i]];
-      return `<li class="ck${done?' ok':''}${d===dow?' now':''}" style="--c:${(s||c||{}).c||'var(--line2)'}"><button onclick="openDay(${d})"><span class="wd-l">${lbl}</span><span class="ck-t">${s?escH(s.title)+(s.custom?' <em class="tag">Anpassat</em>':''):c?cName(c):'Vila'}</span><span class="ck-r">${done?'✓':d===dow?'Idag':''}</span></button></li>`;
-    }).join('')}</ol>
-    <p class="small" style="margin-top:.6rem">Tryck på en dag för att se övningarna, starta passet eller byta övningar.</p>
-    <button class="btn sec full" style="margin-top:1.2rem" onclick="openSchool()">Frågor om träning</button>`;
+    ${hero}
+    <section class="wk-card"><div class="wk-h"><h2>Veckan</h2><span>${Math.min(W.done,SESSIONS.length)} av ${SESSIONS.length} pass klara</span></div>
+    <div class="wk-strip">${WEEK.map(([lbl,d],i)=>{
+      const ss=sessionFor(d),c=cardioFor(d),done=S.done[wd[i]]||S.cardio[wd[i]],nm=ss?ss.title:c?cName(c):'Vila';
+      return `<button class="wd${done?' ok':''}${d===dow?' now':''}${ss||c?'':' rest'}" style="--c:${(ss||c||{}).c||'var(--line2)'}" onclick="openDay(${d})" aria-label="${lbl}: ${escH(nm)}${done?', klart':''}"><i aria-hidden="true">${done?'✓':ss?'●':c?'🚶':''}</i><span>${lbl}</span></button>`;
+    }).join('')}</div></section>
+    <div class="tr-row"><button class="pc-line" onclick="openProgInfo()" aria-label="Ditt program: ${PROG.name}"><b>${PROG.name}</b><span class="pc-w">Vecka ${pw.w} av ${BLOCK}<span class="pw-bar" aria-hidden="true">${Array.from({length:BLOCK},(_,i)=>`<i class="${i+1<pw.w?'past':i+1===pw.w?'cur':''}"></i>`).join('')}</span></span></button>
+    <button class="ask tr-ask" onclick="openSchool()" aria-label="Frågor om träning"><span aria-hidden="true">${IC.chat}</span>Frågor</button></div>`;
 }
 function openDay(d){
   const s=sessionFor(d),c=cardioFor(d),lbl=DAYN[d][0];
@@ -3618,7 +3629,8 @@ function openProgInfo(){
   openDlg(`<div class="sh-top"><div><div class="kick">Ditt program</div><div class="sh-t">${PROG.name}</div><div class="sh-sub">${PROG.days} dagar · ${PROG.level} · ${PROG.time} per pass</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
     <p class="sh-p"><b>Passar:</b> ${PROG.who}</p><p class="sh-p"><b>Varför det fungerar:</b> ${PROG.why}</p>
     <div class="note ok"><b>Vecka ${pw.w} av ${BLOCK} · ${ph.n}.</b> ${ph.t}</div>
-    <p class="sh-p">Vecka 1–2 hittar du vikterna, vecka 3–7 ökar du lite varje pass och vecka 8 är en lätt vecka. Sedan börjar ett nytt block.</p>`);
+    <p class="sh-p">Vecka 1–2 hittar du vikterna, vecka 3–7 ökar du lite varje pass och vecka 8 är en lätt vecka. Sedan börjar ett nytt block.</p>
+    <div class="sh-btns"><button onclick="openPrograms()">Byt program</button></div>`);
 }
 function openPrograms(){
   openDlg(`<div class="sh-top"><div><div class="sh-t">Välj program</div><div class="sh-sub">Upplägg som personliga tränare ofta använder. Dina loggade vikter följer med.</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
