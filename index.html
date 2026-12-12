@@ -428,6 +428,29 @@ body.fx-off .co-chg .chg-bar s,body.fx-off .co-chg em{animation:none}
 .rest-next h3{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
 .rest-next h3 small{font-weight:800;color:var(--m-lunch);font-size:.9rem}
 .spark{display:block;width:100%;height:3rem;margin:.2rem 0 .4rem;overflow:visible}
+/* Kropp enligt A+C */
+.body-map{grid-template-columns:44% 1fr;grid-template-rows:auto;height:15rem;margin-top:.6rem}
+.body-map .twin-fig{position:relative!important;inset:auto!important;min-height:0}
+.body-map .twin-fig::after{display:none}
+.tr-ask.bm-hist{flex-direction:row;justify-content:flex-start;width:100%;margin-top:.6rem;padding:.6rem 1rem;font-size:.95rem}
+.bm-h{flex-wrap:wrap}
+.bm-bars{display:flex;flex-direction:column;justify-content:center;gap:.4rem;background:none;border:0;padding:0;text-align:left;min-width:0}
+.bm-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.85rem;color:var(--muted)}
+.bm-h b{font:900 1.15rem Archivo,sans-serif;color:#B26A00}
+[data-theme=dark] .bm-h b{color:#FFD27A}
+.bm-r{display:grid;grid-template-columns:3.2rem 1fr;align-items:center;gap:.4rem;font-size:.85rem;font-weight:800}
+.bm-r.rest span::after{content:' ·';color:var(--m-frukost)}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin-top:.6rem}
+.stat3 button{display:flex;flex-direction:column;align-items:flex-start;gap:.05rem;padding:.6rem .7rem;border-radius:1.1rem;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--shadow);text-align:left;min-width:0}
+.stat3 small{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.stat3 b{font:900 1.45rem Archivo,sans-serif}.stat3 em{font-style:normal;font-size:.75rem;color:var(--muted);margin-left:.15rem}
+.stat3 span{font-size:.74rem;font-weight:700;color:var(--ink2);line-height:1.2}
+.lifts{margin-top:.6rem;padding:.8rem 1rem}
+.lifts h2{margin:0 0 .3rem;font-size:1.1rem}
+.lift{display:grid;grid-template-columns:1fr 5.5rem auto;align-items:center;gap:.6rem;padding:.25rem 0;font-weight:700;font-size:.9rem}
+.lift span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lift .spark{height:1.6rem;margin:0}
+.lift b{color:var(--m-lunch);font-variant-numeric:tabular-nums}
 .spark polyline{fill:none;stroke:var(--m-lunch);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .spark circle{fill:var(--surface);stroke:var(--m-lunch);stroke-width:2}.spark circle.on{fill:var(--m-lunch)}
 .co-restbar{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.7rem 1rem;border-radius:1rem;background:var(--warnbg);border:1.5px solid var(--warnline);color:var(--warnink);margin-bottom:1rem;font-size:1rem}
@@ -1723,7 +1746,7 @@ function figTick(now){
     const c=fcycle(D,now-FIG_T0,!!S.figSlow),J=fpose(D,c);
     // stora figurer visas i 3D när modellen har laddats; annars (och i listorna) den platta figuren
     const big=!svg.classList.contains('fig-sm');
-    const tw=svg.dataset.ex==='Twin',home=tw&&tab==='today';
+    const tw=svg.dataset.ex==='Twin',home=tw&&(tab==='today'||tab==='prog');
     const ok3=big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex],fill:1,mw:svg.dataset.mw?(svg._mw||(svg._mw=JSON.parse(svg.dataset.mw))):home&&CHARGE?CHARGE.ch:null,rainbow:tw&&!home&&!svg.dataset.mw,hot:tw?(S.theme==='dark'?[1,.82,.35]:[.95,.55,0]):null,look:'dots',dark:!!svg.closest('.fig-stage')||S.theme==='dark',calm:reduceMotion()||!!svg.parentNode.classList.contains('paused')});
     // tvillingen: vänta på 3D-modellen (upp till 30 s) hellre än att visa en annan, platt figur först
     if(!ok3&&!(tw&&big&&!(window.FIG3D&&FIG3D.failed)&&now<30000))svg.innerHTML=fdraw(D,J,c.t,c.e);
@@ -2941,12 +2964,16 @@ function coRestScreen(s,steps){
   </div>${foot(`<button class="co-btn" onclick="coSkipRest()">Jag är redo nu</button>`,`<div class="co-links"><button class="co-link" onclick="coMoreRest()">+30 sekunder</button></div>`)}`;
 }
 /* styrkekurva: tyngsta klara set per passdag, de senaste 8 gångerna */
-function strengthSpark(n){
-  const L=S.log[n]||{},pts=Object.keys(L).sort().map(d=>Math.max(0,...L[d].filter(x=>x.ok).map(x=>+x.kg||0))).filter(v=>v>0).slice(-8);
-  if(pts.length<2)return `<h3>Din styrka</h3><p class="co-p" style="margin:0 0 .3rem">Kurvan växer fram efter några pass.</p>`;
+const liftPts=n=>{const L=S.log[n]||{};return Object.keys(L).sort().map(d=>Math.max(0,...L[d].filter(x=>x.ok).map(x=>+x.kg||0))).filter(v=>v>0).slice(-8)};
+function sparkSVG(pts){
   const lo=Math.min(...pts),hi=Math.max(...pts),W=200,H=44,xy=pts.map((v,i)=>[6+i/(pts.length-1)*(W-12),H-6-(hi>lo?(v-lo)/(hi-lo):.5)*(H-12)]);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${xy.map(p=>p.join(',')).join(' ')}" vector-effect="non-scaling-stroke"/>${xy.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===xy.length-1?4.5:2.5}"${i===xy.length-1?' class="on"':''}/>`).join('')}</svg>`;
+}
+function strengthSpark(n){
+  const pts=liftPts(n);
+  if(pts.length<2)return `<h3>Din styrka</h3><p class="co-p" style="margin:0 0 .3rem">Kurvan växer fram efter några pass.</p>`;
   const d=pts[pts.length-1]-pts[0];
-  return `<h3>Din styrka <small>${kgTxt(pts[0])} → ${kgTxt(pts[pts.length-1])} kg${d>0?' ↑':''}</small></h3><svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${xy.map(p=>p.join(',')).join(' ')}"/>${xy.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===xy.length-1?4.5:2.5}"${i===xy.length-1?' class="on"':''}/>`).join('')}</svg>`;
+  return `<h3>Din styrka <small>${kgTxt(pts[0])} → ${kgTxt(pts[pts.length-1])} kg${d>0?' ↑':''}</small></h3>${sparkSVG(pts)}`;
 }
 function coSkipRest(){S.coach.rest=null;save();coRender();coSay()}
 function coMoreRest(){const R=S.coach.rest;R.end+=30e3;R.dur+=30;save();coRender()}
@@ -3244,7 +3271,7 @@ function render(){
   const fresh=animTab!==tab;animTab=tab;
   kinetic(v,fresh);countUp(v,fresh);
   if(fresh&&!reduceMotion()){v.classList.add('view-in');clearTimeout(render._t);render._t=setTimeout(()=>v.classList.remove('view-in'),1000)}
-  if(tab==='prog')drawChart();
+
   fxTint();
   fitView();
   if(dlgR)dlgR();
@@ -3551,18 +3578,6 @@ function savePulse(){
   if(!v||v<30||v>200){toast('Skriv en puls mellan 30 och 200');return}
   const d=today();S.body[d]=S.body[d]||{};S.body[d].hr=v;save();closeDlg();
   toast(v>100?'Sparat. Över 100 i vila: ring 1177 och fråga':'Pulsen är sparad ✓');render();
-}
-function heartCard(){
-  const ks=Object.keys(S.body).sort().filter(d=>S.body[d].hr),last=ks.length?+S.body[ks[ks.length-1]].hr:null,first=ks.length>1?+S.body[ks[0]].hr:null,bpm=Math.min(140,Math.max(40,last||64));
-  const goal=last?Math.max(50,Math.min(last-4,60)):null,dt=k=>parseD(k).toLocaleDateString('sv-SE',{month:'short'});
-  return `<section class="card heart-c" style="--beat:${(60/bpm).toFixed(2)}s"><div class="kick">Ditt hjärta</div>
-    <div class="hrt-row"><svg class="hrt" viewBox="0 0 100 92" aria-hidden="true"><path d="M50 88S6 60 6 30A22 22 0 0 1 50 18 22 22 0 0 1 94 30c0 30-44 58-44 58z" fill="var(--hard)"/><path d="M30 22a12 12 0 0 0-12 12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/></svg>
-      <div class="bpm">${last?`<b>${last}</b><span>slag per minut i vila</span>`:`<b>?</b><span>Mät din vilopuls så slår hjärtat i din takt</span>`}</div></div>
-    <svg class="ecg" viewBox="0 0 360 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30H120l10-18 12 40 12-50 10 28H360"/></svg>
-    ${first?`<div class="hr-then"><div>${dt(ks[0])}<b>${first}</b></div><div>Nu<b>${last}</b></div><div>Mål<b>${goal}</b></div></div>`:''}
-    <p class="small" style="margin:.4rem 0 0">Ju lugnare hjärtat slår i vila, desto starkare är det. Promenader och konditionspass sänker pulsen.</p>
-    ${last>100?`<div class="note">Över 100 slag i vila är högt. Ring 1177 och fråga innan du tränar hårt.</div>`:''}
-    <button class="btn ${last?'sec':'pri'} full" style="margin-top:.9rem" onclick="openPulse()">Mät vilopulsen</button></section>`;
 }
 function saveWaist(){
   const v=parseFloat(String(document.getElementById('m-in').value).replace(',','.'));
@@ -3966,49 +3981,42 @@ function weightSeries(days){
 /* Allt som loggats ett visst datum, oavsett vilket pass eller program */
 function dayLog(d){return Object.keys(S.log).map(n=>({n,sv:(EXI[n]||{}).sv||n,t:((S.log[n]||{})[d]||[]).filter(x=>x.ok||x.reps)})).filter(x=>x.t.length)}
 function viewProg(){
-  const b=bodyStats(),d=today(),t=S.body[d]||{};
+  const b=bodyStats();
   const lastW=Object.keys(S.body).sort().reverse().find(k=>S.body[k].w),lastM=Object.keys(S.body).sort().reverse().find(k=>S.body[k].waist);
   const waists=Object.keys(S.body).sort().filter(k=>S.body[k].waist);
-  let trend='Väg dig några morgnar i rad, så räknar appen ut ditt snitt.',advice='';
-  if(b.a0&&b.a1){
-    const dw=b.a0-b.a1,pw=programWeek().abs;
-    trend=`Snittet har ändrats <b>${dw>0?'+':''}${dw.toFixed(1).replace('.',',')} kg</b> sedan förra veckan.`;
-    const ws=b.waist.slice(-2),dWaist=ws.length===2?ws[1].v-ws[0].v:null;
-    if(pw<3)advice='';
-    else if(dw<-0.5)advice=`Du går ner snabbt. Om styrkan sjunker: höj till cirka ${S.budget+150} kcal.`;
-    else if(dw<=-0.1||(dWaist!==null&&dWaist<0))advice='';
-    else if(dw>=0)advice=`Ingen nedgång. Logga maten noga i en vecka. Står det still: sänk till cirka ${S.budget-150} kcal.`;
-  }
-  const pw=programWeek(),recs=records(),hist=historyList();
-  const ser=weightSeries(30),hasData=ser.filter(x=>x.w).length>=2;
-  const dt=k=>parseD(k).toLocaleDateString('sv-SE',{day:'numeric',month:'short'});
+  CHARGE=muscleCharge();
+  const lifts=Object.keys(S.log).map(n=>({n,sv:(EXI[n]||{}).sv||n,p:liftPts(n)})).filter(x=>x.p.length).sort((a,b)=>b.p.length-a.p.length).slice(0,3);
+  const hr=lastHr(),wv=lastW?S.body[lastW].w:null,dw=b.a0&&b.a1?b.a0-b.a1:null,wm=waists.length>=2?S.body[waists[waists.length-1]].waist-S.body[waists[0]].waist:null;
+  const sgn=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(1).replace('.',',');
   return `<h1 class="kt">Kropp</h1>
-    ${heartCard()}
-    <section class="card wcard">
-      <div class="kick">${t.w?'Din vikt idag':lastW?'Senaste vikt · '+dt(lastW):'Ingen vikt än'}</div>
-      <div class="big">${lastW?`<b data-n="${S.body[lastW].w}" data-f="kg">${kgTxt(S.body[lastW].w)}</b>`:'<b>–</b>'}<span>kg</span></div>
-      <p class="muted">${trend}</p>${advice?`<div class="note">${advice}</div>`:''}
-      ${hasData?`<div class="chart" id="chart" onpointermove="chartHover(event)" onpointerdown="chartHover(event)" onpointerleave="chartHide()"></div>
-        <div class="legend"><span><i class="lg-dot"></i>Vägning</span><span><i class="lg-line"></i>Snitt 7 dagar</span></div>`:''}
-      <button class="btn ${t.w?'sec':'pri'} full" style="margin-top:1rem" onclick="openWeigh()">${t.w?'Ändra dagens vikt':'Väg dig nu'}</button>
+    <section class="ac-card body-map">
+      <div class="twin-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg></div>
+      <button class="bm-bars" onclick="openCharge()" aria-label="Laddning per muskelgrupp, ${CHARGE.pct} procent">
+        <div class="bm-h"><span>Laddning</span><b>⚡ ${CHARGE.pct} %</b></div>
+        ${CHARGE.groups.map(x=>`<div class="bm-r${x.rest?' rest':''}"><span>${x.g}</span><i class="chg-bar" style="--v:${x.c.toFixed(2)}"></i></div>`).join('')}
+      </button>
     </section>
-    <h2>Dina bästa lyft</h2>
-    <div class="card recs">${recs.length?recs.slice(0,6).map(r=>`<div class="rec"><span>${escH(r.sv)}<small>${r.date}</small></span><b>${kgTxt(r.kg)} kg × ${r.reps}</b></div>`).join('')+(recs.length>6?`<details class="more"><summary>Visa alla ${recs.length}</summary>${recs.slice(6).map(r=>`<div class="rec"><span>${escH(r.sv)}<small>${r.date}</small></span><b>${kgTxt(r.kg)} kg × ${r.reps}</b></div>`).join('')}</details>`:''):'<p class="small">Kör ett pass, så syns dina bästa vikter här.</p>'}</div>
-    <h2>Mer</h2>
-    <div class="list school">
-      <details><summary>Midja${lastM?' · '+kgTxt(S.body[lastM].waist)+' cm':''}</summary><div>
-        <p style="color:var(--ink2)">${waists.length>=2?`Sedan första mätningen: <b>${(()=>{const dv=S.body[waists[waists.length-1]].waist-S.body[waists[0]].waist;return (dv>0?'+':'')+dv.toFixed(1).replace('.',',')})()} cm</b>.`:'Mät vid naveln en gång i veckan, samma dag.'}</p>
-        <button class="btn sec full" style="margin-top:.8rem" onclick="openWaist()">Mät midjan</button></div></details>
-      <details><summary>Senaste passen</summary><div>${hist||'<p class="small">Inga pass än.</p>'}</div></details>
-      <details><summary>Om programmet</summary><div><p style="color:var(--ink2)">${PROG.name}, vecka <b>${pw.w} av ${BLOCK}</b>. Vecka 1–2 hittar du vikterna, vecka 3–7 ökar du, vecka 8 är en lätt vecka. Sedan börjar det om.</p></div></details>
-    </div>`;
+    <div class="stat3">
+      <button onclick="openWeight()"><small>Vikt</small><b>${wv?kgTxt(wv):'–'}<em>kg</em></b><span>${dw!=null?sgn(dw)+' kg/v':wv?'Väg dig igen':'Väg dig'}</span></button>
+      <button onclick="openPulse()"><small>Vilopuls</small><b>${hr||'–'}<em>slag</em></b><span>${hr?(hr>100?'Hög, ring 1177':'Tryck för att mäta'):'Mät pulsen'}</span></button>
+      <button onclick="openWaist()"><small>Midja</small><b>${lastM?kgTxt(S.body[lastM].waist):'–'}<em>cm</em></b><span>${wm!=null?sgn(wm)+' cm':'Mät midjan'}</span></button>
+    </div>
+    <section class="card lifts"><h2>Din styrka</h2>${lifts.length?lifts.map(x=>`<div class="lift"><span>${escH(x.sv)}</span>${x.p.length>1?sparkSVG(x.p):'<i></i>'}<b>${kgTxt(x.p[x.p.length-1])} kg</b></div>`).join(''):'<p class="small">Logga några pass så växer kurvorna fram här.</p>'}</section>
+    <button class="ask tr-ask bm-hist" onclick="openHistory()"><span aria-hidden="true">📋</span>Senaste passen</button>`;
 }
-function records(){
-  const out=[];
-  Object.keys(S.log).forEach(n=>{
-    let best=null;Object.entries(S.log[n]||{}).forEach(([k,a])=>(a||[]).forEach(x=>{if(x.reps&&x.kg!==''&&(!best||+x.kg>best.kg||(+x.kg===best.kg&&+x.reps>best.reps)))best={kg:+x.kg,reps:+x.reps,k}}));
-    if(best&&best.kg>0)out.push({n,sv:(EXI[n]||{}).sv||n,kg:best.kg,reps:best.reps,k:best.k,date:parseD(best.k).toLocaleDateString('sv-SE',{day:'numeric',month:'short'})})});
-  return out.sort((a,b)=>b.k.localeCompare(a.k));
+function openHistory(){
+  openDlg(`<div class="sh-top"><div><div class="sh-t">Senaste passen</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div><div class="card recs" style="margin-top:.8rem">${historyList()||'<p class="small">Inga pass än.</p>'}</div>`);
+}
+function openWeight(){
+  const b=bodyStats(),t=S.body[today()]||{},lastW=Object.keys(S.body).sort().reverse().find(k=>S.body[k].w),hasData=weightSeries(30).filter(x=>x.w).length>=2;
+  let trend='Väg dig några morgnar i rad, så räknar appen ut ditt snitt.',advice='';
+  if(b.a0&&b.a1){const dw=b.a0-b.a1;trend=`Snittet har ändrats <b>${dw>0?'+':''}${dw.toFixed(1).replace('.',',')} kg</b> sedan förra veckan.`;
+    if(programWeek().abs>=3){if(dw<-0.5)advice=`Du går ner snabbt. Om styrkan sjunker: höj till cirka ${S.budget+150} kcal.`;else if(dw>=0)advice=`Ingen nedgång. Logga maten noga i en vecka. Står det still: sänk till cirka ${S.budget-150} kcal.`}}
+  openDlg(`<div class="sh-top"><div><div class="kick">Din vikt</div><div class="sh-t">${lastW?kgTxt(S.body[lastW].w)+' kg':'Ingen vikt än'}</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
+    <p class="sh-p">${trend}</p>${advice?`<div class="note">${advice}</div>`:''}
+    ${hasData?`<div class="chart" id="chart" onpointermove="chartHover(event)" onpointerdown="chartHover(event)" onpointerleave="chartHide()"></div><div class="legend"><span><i class="lg-dot"></i>Vägning</span><span><i class="lg-line"></i>Snitt 7 dagar</span></div>`:''}
+    <div class="sh-btns"><button class="pri" onclick="closeDlg();openWeigh()">${t.w?'Ändra dagens vikt':'Väg dig nu'}</button></div>`);
+  if(hasData)requestAnimationFrame(drawChart);
 }
 function historyList(){
   const items=[...Object.entries(S.done).map(([d,id])=>({d,id,k:'s'})),...Object.entries(S.cardio).map(([d,c])=>({d,c,k:'c'}))].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,10);
@@ -4196,7 +4204,7 @@ setInterval(()=>{
   if(t!==lastMin){lastMin=t;if((tab==='today'||tab==='food')&&!coIsOpen&&!typing()&&!dlgOpen()&&gStep===null)render()}
 },1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!typing()&&!coIsOpen&&!dlgOpen()){lastDay=today();render()}});
-window.addEventListener('resize',()=>{if(tab==='prog')drawChart()});
+window.addEventListener('resize',()=>{if(document.getElementById('chart'))drawChart()});
 
 
 /* Partiklarna pausar när tränarläget är öppet */
