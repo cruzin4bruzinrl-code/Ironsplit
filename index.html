@@ -370,6 +370,23 @@ table.tbl{width:100%;border-collapse:collapse;margin-top:.5rem;font-variant-nume
 .co-clock.big{font-size:5.2rem;margin-top:.4rem}
 .co-center{text-align:center}
 .co-tip{font-size:1.05rem;color:var(--ink2);margin-top:.8rem}
+/* setskärmen enligt A+C: figuren med tempo-ring överst, vikt och reps sida vid sida */
+.set-head{display:flex;justify-content:space-between;align-items:flex-end;gap:.8rem}
+.set-goal{text-align:right;line-height:1}
+.set-goal b{display:block;font:900 2.6rem/1 Archivo,sans-serif;color:var(--m-middag)}
+.set-goal span{font-size:.8rem;font-weight:700;color:var(--muted)}
+.co-set .fig-w{margin-top:.6rem}
+.co-set .fig-cap,.co-set .fig-tempo{display:none}
+.co-set .fig{max-height:25vh}
+.fig-ring{position:absolute;left:50%;top:46%;height:88%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(-90deg);pointer-events:none}
+.fig-ring circle{fill:none;stroke:rgba(255,255,255,.08);stroke-width:2.2}
+.fig-ring .fg{stroke:#B6A6FF;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 3px rgba(182,166,255,.6))}
+.st-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.st-row .st-lbl{margin:.7rem 0 .35rem;font-size:.92rem}
+.st-row .stepper{grid-template-columns:2.4rem 1fr 2.4rem;gap:.25rem}
+.st-row .stepper button{font-size:1.5rem}
+.st-row .st-val input{min-height:3.6rem;font-size:1.4rem;padding:.9rem 0 0}
+.co-set .co-more{margin-top:.7rem}
 /* laddning: staplar i laddningsbladet och ljuset som fyller musklerna efter varje set */
 .chg-ready{margin:.2rem 0 .8rem;padding:.7rem .9rem;border-radius:1rem;background:var(--okbg);font-size:1.05rem}
 .chg-list{list-style:none;display:flex;flex-direction:column;gap:.7rem}
@@ -834,7 +851,7 @@ html[data-size=xstor] .big b{font-size:2.6rem}
 .hr-then b{display:block;font-size:1.3rem;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.orb,.hrt,.ecg path,.flow .fp,.twin-say,.hill .climb{animation:none}}
 body.fx-off .orb,body.fx-off .hrt,body.fx-off .ecg path,body.fx-off .flow .fp,body.fx-off .twin-say,body.fx-off .hill .climb{animation:none}
-.co-hurt{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:.6rem auto 0;width:calc(100% - 2rem);max-width:588px;min-height:3rem;border-radius:1rem;border:2px solid var(--hard);background:color-mix(in srgb,var(--hard) 12%,var(--bg));color:var(--ink);font:inherit;font-size:1.05rem;font-weight:700}
+.co-hurt{display:flex;align-items:center;justify-content:center;gap:.4rem;margin:.5rem auto 0;width:max-content;max-width:588px;min-height:2.6rem;padding:0 1rem;font-size:.95rem;border-radius:2rem;border:1.5px solid var(--hard);background:color-mix(in srgb,var(--hard) 12%,var(--bg));color:var(--ink);font:inherit;font-size:1.05rem;font-weight:700}
 .hurt-o{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;margin-top:.7rem;padding:1rem;border-radius:1.1rem;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--surface));color:var(--ink);font:inherit;font-size:1.1rem;line-height:1.3}
 .hurt-o span{font-size:2rem;flex-shrink:0}.hurt-o small{display:block;color:var(--ink2);font-size:.95rem;margin-top:.15rem}
 .hurt-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:4rem;margin-top:.7rem;border-radius:1rem;border:none;background:#C81E1E;color:#fff;font:inherit;font-size:1.25rem;font-weight:800;text-decoration:none}
@@ -1640,7 +1657,7 @@ function figHTML(n,big){
   if(!FIGS[n])return '';
   const lab=FIGS[n].mode==='walk'?'Gå lugnt':FIGS[n].mode==='hold'?'Håll stilla':'Startläge';
   return big
-    ?`<figure class="fig-w"><div class="fig-stage" onclick="figToggle(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();figToggle(this)}" role="button" tabindex="0" aria-pressed="false" aria-label="Animerad figur som visar ${escH(EXI[n]?EXI[n].sv:n)}. Tryck för att pausa."><div class="fig-halo" aria-hidden="true"></div><svg class="fig" viewBox="${FIGS[n].vb||'0 0 200 180'}" data-ex="${escH(n)}"></svg><div class="fig-say" aria-hidden="true"><b>${lab}</b><small></small></div><span class="fig-pz">❚❚ Pausad – tryck för att fortsätta</span></div>
+    ?`<figure class="fig-w"><div class="fig-stage" onclick="figToggle(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();figToggle(this)}" role="button" tabindex="0" aria-pressed="false" aria-label="Animerad figur som visar ${escH(EXI[n]?EXI[n].sv:n)}. Tryck för att pausa."><div class="fig-halo" aria-hidden="true"></div><svg class="fig-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46" pathLength="1"/></svg><svg class="fig" viewBox="${FIGS[n].vb||'0 0 200 180'}" data-ex="${escH(n)}"></svg><div class="fig-say" aria-hidden="true"><b>${lab}</b><small></small></div><span class="fig-pz">❚❚ Pausad – tryck för att fortsätta</span></div>
       <figcaption class="fig-cap"><span class="fig-legend"><i></i>Muskeln som jobbar</span><button class="fig-sl" onclick="figSlow()" aria-pressed="${!!S.figSlow}">${S.figSlow?'Normal takt':'Långsamt'}</button></figcaption>
       <div class="fig-tempo"><span>Lyft ≈ 1 sek</span><span>Sänk ≈ 2–3 sek</span></div></figure>`
     :`<svg class="fig fig-sm" viewBox="${FIGS[n].vb||'0 0 200 180'}" data-ex="${escH(n)}" aria-hidden="true"></svg>`;
@@ -1672,6 +1689,7 @@ function figTick(now){
     const cap=svg.closest('.fig-w');
     if(cap){
       const h=cap.querySelector('.fig-halo');if(h)h.style.transform=`scale(${(.85+c.t*.25).toFixed(3)})`;
+      const rg=cap.querySelector('.fig-ring .fg');if(rg)rg.style.strokeDashoffset=(1-c.t).toFixed(3);
       const b=cap.querySelector('.fig-say');
       if(b&&b._l!==c.lab){b._l=c.lab;b.dataset.st=c.st;const up=()=>{b.querySelector('b').textContent=c.lab;b.querySelector('small').textContent=c.st===1?'andas ut':c.st===3?'andas in':'';b.classList.remove('swap')};
         if(reduceMotion())up();else{b.classList.add('swap');setTimeout(up,200)}}
@@ -2808,18 +2826,16 @@ function coSetScreen(st,s){
     reps=d.reps??(cur.ok?cur.reps:p.reps[k]);
   }
   const last=!st.w&&st.k===n-1;
-  const how=`${figHTML(ex.n,true)}<ol class="co-steps">${(I.how||[]).map(x=>`<li><span>${x}</span></li>`).join('')}</ol><p class="co-tempo">Lyft på 1 sekund, sänk långsamt på 2–3 sekunder. Andas ut när du lyfter.</p>`;
   const noneYet=!log.some(x=>x&&x.ok);
-  const showHow=st.w||st.k===0;
-  return `<div class="co-body">${restBanner()}
-    <div class="co-kicker">${ex.sv}</div>
-    <div class="co-h">${st.w?'Uppvärmningsset':`Set ${st.k+1} av ${n}`}</div>
-    <p class="co-p">${st.w?(unitOf(ex)?'Ta ungefär halva vikten och gör en kort, lugn omgång. Det gör musklerna och lederna redo.':'Ta ungefär halva vikten och gör 12 lugna repetitioner. Det gör musklerna och lederna redo.'):`Sikta på <b>${reps}</b> ${uw(ex)}. Mellan ${lo} och ${hi} är okej.`}</p>
-    <div class="st-lbl"><span>${kgLabel(ex)}</span><small>Tryck på siffran för att skriva</small></div>
-    <div class="stepper"><button aria-label="Minska vikten" onclick="coStep('kg',-${kgStep(ex)})">−</button><div class="st-val"><input id="co-kg" type="number" inputmode="decimal" step="${kgStep(ex)}" min="0" value="${kg}" oninput="coDraft('kg',this.value)"><em>kg</em></div><button aria-label="Öka vikten" onclick="coStep('kg',${kgStep(ex)})">+</button></div>
-    <div class="st-lbl"><span>${{m:'Meter du gick',s:'Sekunder du höll'}[unitOf(ex)]||'Repetitioner du gjorde'}</span></div>
-    <div class="stepper"><button aria-label="Färre repetitioner" onclick="coStep('reps',-${unitOf(ex)==='m'?5:unitOf(ex)==='s'?5:1})">−</button><div class="st-val"><input id="co-reps" type="number" inputmode="numeric" min="0" value="${reps}" oninput="coDraft('reps',this.value)"><em>${ue(ex)}</em></div><button aria-label="Fler repetitioner" onclick="coStep('reps',${unitOf(ex)?5:1})">+</button></div>
-    ${showHow?`<div class="co-card"><h3>Så gör du</h3>${how}</div>`:`<details class="co-card co-more"><summary>Visa hur du gör</summary>${how}</details>`}
+  return `<div class="co-body co-set">${restBanner()}
+    <div class="set-head"><div><div class="co-kicker">${ex.sv}</div><div class="co-h">${st.w?'Uppvärmning':`Set ${st.k+1} av ${n}`}</div></div>
+      <div class="set-goal"><b>${reps}</b><span>${st.w?'lugna':`mål · ${lo}–${hi} ok`}</span></div></div>
+    ${figHTML(ex.n,true)}
+    <div class="st-row">
+      <div><div class="st-lbl"><span>${kgLabel(ex).replace(' (0 = bara kroppen)','').replace('Vikt per hantel','Kg per hantel')}</span></div><div class="stepper"><button aria-label="Minska vikten" onclick="coStep('kg',-${kgStep(ex)})">−</button><div class="st-val"><input id="co-kg" type="number" inputmode="decimal" step="${kgStep(ex)}" min="0" value="${kg}" oninput="coDraft('kg',this.value)"><em>kg</em></div><button aria-label="Öka vikten" onclick="coStep('kg',${kgStep(ex)})">+</button></div></div>
+      <div><div class="st-lbl"><span>${{m:'Meter',s:'Sekunder'}[unitOf(ex)]||'Reps du gjorde'}</span></div><div class="stepper"><button aria-label="Färre repetitioner" onclick="coStep('reps',-${unitOf(ex)==='m'?5:unitOf(ex)==='s'?5:1})">−</button><div class="st-val"><input id="co-reps" type="number" inputmode="numeric" min="0" value="${reps}" oninput="coDraft('reps',this.value)"><em>${ue(ex)}</em></div><button aria-label="Fler repetitioner" onclick="coStep('reps',${unitOf(ex)?5:1})">+</button></div></div>
+    </div>
+    <details class="co-card co-more"><summary>Så gör du</summary><ol class="co-steps">${(I.how||[]).map(x=>`<li><span>${x}</span></li>`).join('')}</ol><p class="co-tempo">Lyft på 1 sekund, sänk långsamt på 2–3 sekunder. Andas ut när du lyfter.</p></details>
   </div>${foot(`<button class="co-btn" onclick="coSetDone()">${last?'Klart – sista setet':`Klart – vila ${durSv(st.w?60:ex.rest)}`}</button>`,`<div class="co-links">${backLink()}${noneYet?'<button class="co-link" onclick="coAltOpen()">Byt övning</button>':''}${!st.w&&!last?'<button class="co-link" onclick="coSkipEx()">Hoppa över resten av övningen</button>':''}</div>`)}`;
 }
 /* ─── Det gör ont: tre tydliga val, det farligaste först ─── */
