@@ -837,11 +837,12 @@ function updateBodyDots(m, now) {
     o.applyBoneTransform(i, v.fromBufferAttribute(o.geometry.getAttribute('position'), i)).applyMatrix4(o.matrixWorld);
     pos.setXYZ(k, v.x, v.y, v.z);
     const mu = o.geometry.getAttribute('_muscle'), mw = o.geometry.getAttribute('_mw');
-    const a = mu ? act[Math.round(mu.getX(i))] * Math.min(1, (mw ? mw.getX(i) : 0) * 2) : 0, tw = .82 + .18 * Math.sin(now * .003 + D.jit[k] * 40);
+    const a = mu ? act[Math.round(mu.getX(i))] * Math.min(1, (mw ? mw.getX(i) : 0) * 3) : 0, tw = .82 + .18 * Math.sin(now * .003 + D.jit[k] * 40);
     if (v.y < lo) lo = v.y; if (v.y > hi) hi = v.y;
     // höjd 0–1 från förra bildrutans lägsta till högsta prick
     const bc = LOOK.rainbow ? rainbow((v.y - D.lo) / (D.hi - D.lo || 1), LOOK.dark ? RAIN.dark : RAIN.light, rc) : pal.body;
-    col.setXYZ(k, (bc[0] + (pal.hot[0] - bc[0]) * a) * tw, (bc[1] + (pal.hot[1] - bc[1]) * a) * tw, (bc[2] + (pal.hot[2] - bc[2]) * a) * tw);
+    const ht = LOOK.hot || pal.hot;
+    col.setXYZ(k, (bc[0] + (ht[0] - bc[0]) * a) * tw, (bc[1] + (ht[1] - bc[1]) * a) * tw, (bc[2] + (ht[2] - bc[2]) * a) * tw);
   }
   D.lo = lo; D.hi = hi;
   pos.needsUpdate = col.needsUpdate = true;
@@ -952,7 +953,7 @@ function draw(svg, D, c, J, o = {}) {
   const v = view(svg, n), id = key + '|' + n, B = built[id] || (built[id] = build(m, n));
   if (!m.root.parent) { for (const k in models) if (models[k].root.parent) scene.remove(models[k].root); scene.add(m.root); }
   if (scene.userData.props !== B.group) { if (scene.userData.props) scene.remove(scene.userData.props); scene.add(B.group); scene.userData.props = B.group; }
-  if (o.fill != null) LOOK.fill = o.fill; LOOK.rainbow = n === 'Twin';
+  if (o.fill != null) LOOK.fill = o.fill; LOOK.rainbow = o.rainbow != null ? o.rainbow : n === 'Twin';
   if (o.look) LOOK.mode = o.look; if (o.dark != null) LOOK.dark = o.dark; if (o.calm != null) LOOK.calm = o.calm;
   const L = frameFor(m, B.X3, B.st, poseAt(B.X3, B.st, c));
   B.update(L);
@@ -962,6 +963,9 @@ function draw(svg, D, c, J, o = {}) {
   const mm = o.m || [D.m || [], []];
   for (const k of mm[1]) { const i = MUSCLES.indexOf(k); if (i > 0) act[i] = Math.max(act[i], c.e * SECONDARY); }
   for (const k of mm[0]) { const i = MUSCLES.indexOf(k); if (i > 0) act[i] = c.e; }
+  // o.mw: egen styrka per muskel 0–1 (t.ex. hur laddad den är), o.hot: egen glödfärg
+  if (o.mw) for (const k in o.mw) { const i = MUSCLES.indexOf(k); if (i > 0) act[i] = Math.max(act[i], o.mw[k]); }
+  LOOK.hot = o.hot || null;
   const w = Math.max(1, Math.round(v.canvas.clientWidth * Math.min(devicePixelRatio, 2))), h = Math.max(1, Math.round(v.canvas.clientHeight * Math.min(devicePixelRatio, 2)));
   if (v.canvas.width !== w || v.canvas.height !== h) { v.canvas.width = w; v.canvas.height = h; }
   const sz = renderer.getSize(new THREE.Vector2());

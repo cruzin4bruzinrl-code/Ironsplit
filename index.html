@@ -1599,12 +1599,14 @@ function figHTML(n,big){
 }
 function figToggle(el){el.classList.toggle('paused');el.setAttribute('aria-pressed',el.classList.contains('paused'))}
 function figSlow(){S.figSlow=!S.figSlow;save();document.querySelectorAll('.fig-sl').forEach(b=>{b.textContent=S.figSlow?'Normal takt':'Långsamt';b.setAttribute('aria-pressed',S.figSlow)})}
+let FIG_GAP=33,FIG_MS=0;
 function figTick(now){
   FIG_RAF=0;
   const figs=document.hidden?[]:document.querySelectorAll('svg.fig');
   if(!figs.length){setTimeout(figStart,400);return}
   FIG_RAF=requestAnimationFrame(figTick);
-  if(now-FIG_LAST<33)return;FIG_LAST=now;
+  // tunga övningar på en svag telefon: rita mer sällan i stället för att hacka
+  if(now-FIG_LAST<FIG_GAP)return;FIG_LAST=now;const tq=performance.now();
   const vh=innerHeight;
   figs.forEach(svg=>{
     const D=FIGS[svg.dataset.ex];if(!D)return;
@@ -1624,6 +1626,8 @@ function figTick(now){
         if(reduceMotion())up();else{b.classList.add('swap');setTimeout(up,200)}}
     }
   });
+  // glidande medel av ritningstiden; över 22 ms går vi ner mot 15 bilder/s, under 12 ms tillbaka till 30
+  FIG_MS=FIG_MS*.9+(performance.now()-tq)*.1;FIG_GAP=FIG_MS>22?66:FIG_MS<12?33:FIG_GAP;
 }
 function figStart(){if(!FIG_RAF)FIG_RAF=requestAnimationFrame(figTick)}
 
