@@ -3216,7 +3216,8 @@ const SLOTW={frukost:.25,lunch:.3,middag:.3,mellanmal:.15};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function roleSlot(r){return{frukost:'frukost',lunch:'lunch',mellanmal:'mellanmal',pre:'middag',post:'mellanmal'}[r]||'mellanmal'}
 function slotOf(x){if(x.slot)return x.slot;if(typeof x.meal==='number'){const m=scaledPlan()[x.meal];if(m)return roleSlot(m.role)}return 'mellanmal'}
-function slotTime(sl){const r={frukost:'frukost',lunch:'lunch',middag:'pre',mellanmal:'mellanmal'}[sl],m=scaledPlan().find(x=>x.role===r);return m?m.time:{frukost:'08:00',lunch:'12:00',middag:'18:00',mellanmal:'15:30'}[sl]}
+// middagen är planens måltid före träning, men ligger kvar på middagstid när man tränar före kl 16 (annars hamnar den före lunch)
+function slotTime(sl){const r={frukost:'frukost',lunch:'lunch',middag:'pre',mellanmal:'mellanmal'}[sl],m=scaledPlan().find(x=>x.role===r);if(m&&sl==='middag'&&toMin(m.time)<16*60)return '18:00';return m?m.time:{frukost:'08:00',lunch:'12:00',middag:'18:00',mellanmal:'15:30'}[sl]}
 function defaultSlot(){const n=new Date(),h=n.getHours()+n.getMinutes()/60;return h<10.5?'frukost':h<14.5?'lunch':h<17?'mellanmal':h<21.5?'middag':'mellanmal'}
 const dayFood=()=>S.food[today()]||[];
 function slotItems(sl){return dayFood().map((x,i)=>({...x,i})).filter(x=>slotOf(x)===sl)}
