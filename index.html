@@ -370,8 +370,31 @@ table.tbl{width:100%;border-collapse:collapse;margin-top:.5rem;font-variant-nume
 .co-clock.big{font-size:5.2rem;margin-top:.4rem}
 .co-center{text-align:center}
 .co-tip{font-size:1.05rem;color:var(--ink2);margin-top:.8rem}
+/* laddning: staplar i laddningsbladet och ljuset som fyller musklerna efter varje set */
+.chg-ready{margin:.2rem 0 .8rem;padding:.7rem .9rem;border-radius:1rem;background:var(--okbg);font-size:1.05rem}
+.chg-list{list-style:none;display:flex;flex-direction:column;gap:.7rem}
+.chg-list li{display:grid;grid-template-columns:8.5rem 1fr;align-items:center;gap:.8rem}
+.chg-list small{display:block;color:var(--muted);font-size:.82rem}
+.chg-bar{position:relative;display:block;height:.8rem;border-radius:1rem;background:var(--surface2);overflow:hidden}
+.chg-bar::before{content:'';position:absolute;inset:0 auto 0 0;width:calc(var(--v,0)*100%);border-radius:1rem;background:linear-gradient(90deg,#F5B400,#FF8A3D)}
+.chg-bar.rest::before{background:linear-gradient(90deg,#F5B400,#FF8A3D);opacity:.55}
+.co-chg{display:grid;grid-template-columns:1fr auto;gap:.4rem .8rem;align-items:center;margin-top:.6rem;padding:.6rem .9rem;border-radius:1.1rem;background:var(--surface);border:1.5px solid color-mix(in srgb,#F5B400 45%,var(--line))}
+.co-chg span{font-weight:800}
+.co-chg b{font-variant-numeric:tabular-nums;color:#B26A00}
+[data-theme=dark] .co-chg b{color:#FFC94D}
+.co-chg .chg-bar{grid-column:1/-1;overflow:visible}
+.co-chg .chg-bar s{position:absolute;inset:0 auto 0 0;border-radius:1rem;background:linear-gradient(90deg,#F5B400,#FF8A3D);width:calc(var(--b)*100%);animation:chgFill 1.6s cubic-bezier(.2,.8,.2,1) .3s both}
+.co-chg .chg-bar::before{display:none}
+@keyframes chgFill{from{width:calc(var(--a)*100%)}}
+.co-chg em{position:absolute;top:50%;left:calc(var(--b)*100%);width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#FFC94D;opacity:0;animation:chgDot 1.1s ease-out both}
+.co-chg em:nth-child(2){--x:-40px;--y:-34px;animation-delay:.1s}.co-chg em:nth-child(3){--x:30px;--y:-40px;animation-delay:.2s}.co-chg em:nth-child(4){--x:-60px;--y:20px;animation-delay:.3s}.co-chg em:nth-child(5){--x:50px;--y:24px;animation-delay:.4s}
+.co-chg em:nth-child(6){--x:-20px;--y:-50px;animation-delay:.5s}.co-chg em:nth-child(7){--x:70px;--y:-10px;animation-delay:.6s}.co-chg em:nth-child(8){--x:-75px;--y:-12px;animation-delay:.7s}.co-chg em:nth-child(9){--x:15px;--y:40px;animation-delay:.8s}
+@keyframes chgDot{0%{opacity:0;transform:translate(var(--x,0),var(--y,0)) scale(1.4)}30%{opacity:1}100%{opacity:0;transform:translate(0,0) scale(.4)}}
+@media (prefers-reduced-motion:reduce){.co-chg .chg-bar s,.co-chg em{animation:none}}
+body.fx-off .co-chg .chg-bar s,body.fx-off .co-chg em{animation:none}
 .co-tip b{color:var(--ink);font-variant-numeric:tabular-nums}
 .ring{position:relative;width:min(15rem,66vw);aspect-ratio:1;margin:.8rem auto 0}
+.co-rest:has(.co-chg) .ring{width:min(12.5rem,56vw)}.co-rest:has(.co-chg) .ring-t{font-size:3rem}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring-bg{fill:none;stroke:var(--surface2);stroke-width:14}
 .ring-fg{fill:none;stroke:var(--c);stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .3s linear}
@@ -1616,7 +1639,7 @@ function figTick(now){
     const c=fcycle(D,now-FIG_T0,!!S.figSlow),J=fpose(D,c);
     // stora figurer visas i 3D när modellen har laddats; annars (och i listorna) den platta figuren
     const big=!svg.classList.contains('fig-sm');
-    if(!(big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex],fill:svg.dataset.ex==='Twin'&&tab==='today'?DAY_FILL:1,look:'dots',dark:!!svg.closest('.fig-stage')||S.theme==='dark',calm:reduceMotion()||!!svg.parentNode.classList.contains('paused')})))svg.innerHTML=fdraw(D,J,c.t,c.e);
+    if(!(big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex],fill:svg.dataset.ex==='Twin'&&tab==='today'?DAY_FILL:1,mw:svg.dataset.ex==='Twin'&&CHARGE?CHARGE.ch:null,hot:svg.dataset.ex==='Twin'?(S.theme==='dark'?[1,.82,.35]:[.95,.55,0]):null,look:'dots',dark:!!svg.closest('.fig-stage')||S.theme==='dark',calm:reduceMotion()||!!svg.parentNode.classList.contains('paused')})))svg.innerHTML=fdraw(D,J,c.t,c.e);
     svg._drawn=1;
     const cap=svg.closest('.fig-w');
     if(cap){
@@ -2810,7 +2833,10 @@ function coSetDone(){
   const kg=parseFloat(document.getElementById('co-kg').value),reps=parseInt(document.getElementById('co-reps').value);
   if(isNaN(kg)||isNaN(reps)){toast('Fyll i vikt och repetitioner');return}
   if(st.w){C.rest={end:Date.now()+60e3,dur:60,full:true};save();coNext();return}
+  // laddningen före och efter setet, för ljuset i vilan
+  const mm=(M3D[ex.n]||[[]])[0],lv=()=>{const c=muscleCharge().ch;return mm.length?mm.reduce((a,m)=>a+(c[m]||0),0)/mm.length:0},a0=lv();
   const t=todaysSets(ex);t[st.k]={kg,reps,ok:true};
+  if(mm.length)C.flash={g:groupsOf(ex.n),a:a0,b:lv(),at:Date.now()};
   if(st.k+1<n&&t[st.k+1]&&!t[st.k+1].ok)t[st.k+1].kg=kg;
   const last=st.k===n-1;
   C.rest={end:Date.now()+ex.rest*1000,dur:ex.rest,full:!last};
@@ -2824,7 +2850,7 @@ function coRestScreen(s,steps){
     <div class="co-kicker">Vila</div>
     <div class="ring"><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="108" class="ring-bg"/><circle id="co-ring" cx="120" cy="120" r="108" class="ring-fg" stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-r/C.rest.dur)}"/></svg>
       <div class="ring-t" id="co-rest">${fmt(r)}</div></div>
-    <p class="co-center co-tip">${REST_TIPS[(C.i)%REST_TIPS.length]}</p>
+    ${C.flash&&Date.now()-C.flash.at<6e4?`<div class="co-chg" style="--a:${C.flash.a.toFixed(2)};--b:${C.flash.b.toFixed(2)}"><span>⚡ ${C.flash.g.join(' och ')} laddas</span><b>${Math.round(C.flash.b*100)} %</b><i class="chg-bar"><s></s>${'<em></em>'.repeat(8)}</i></div>`:`<p class="co-center co-tip">${REST_TIPS[(C.i)%REST_TIPS.length]}</p>`}
     <div class="co-card"><h3>Sedan</h3><p class="co-p" style="margin:0"><b>Set ${st.k+1} av ${setsFor(ex)}</b> – ${ex.sv}, ${kgTxt(prev.ok?prev.kg:p.kg)} kg.</p></div>
   </div>${foot(`<button class="co-btn" onclick="coSkipRest()">Jag är redo nu</button>`,`<div class="co-links"><button class="co-link" onclick="coMoreRest()">+30 sekunder</button></div>`)}`;
 }
@@ -3291,6 +3317,29 @@ function slotNeed(sl){
   return{kcal:Math.max(0,Math.round((T.kcal-E.kcal)*SLOTW[sl]/w/10)*10),p:Math.max(0,Math.round((T.p-E.p)*SLOTW[sl]/w))};
 }
 
+/* ═════════ LADDNING ═════════
+   Varje klart set laddar musklerna som övningen tränar (huvudmuskler mer, hjälpmuskler mindre).
+   Laddningen slocknar jämnt under fem dagar. En muskelgrupp vilar dagen den tränas och dagen efter,
+   sedan är den redo igen. Tvillingen lyser där den är laddad. */
+const MGROUP=[['Ben',['quad','ham','glute','calf','adduct','abduct','soleus']],['Rygg',['back','lowback','traps','rhomb']],['Bröst',['chest','chestup']],['Axlar',['delt','sdelt','rdelt','cuff']],['Armar',['bi','tri','fore','brach','forex']],['Mage',['abs','obl']]];
+function muscleCharge(){
+  const ch={},last={},t0=new Date(today()).getTime();
+  for(const n in S.log){const mm=M3D[n];if(!mm)continue;
+    for(const d in S.log[n]){const age=Math.round((t0-new Date(d).getTime())/864e5);if(age<0||age>4)continue;
+      const k=(S.log[n][d]||[]).filter(x=>x&&x.ok).length;if(!k)continue;const f=1-age/5;
+      mm[0].forEach(m=>{ch[m]=Math.min(1,(ch[m]||0)+k*.3*f);last[m]=Math.min(last[m]??9,age)});
+      mm[1].forEach(m=>{ch[m]=Math.min(1,(ch[m]||0)+k*.12*f)});}}
+  const groups=MGROUP.map(([g,ms])=>{const c=Math.max(0,...ms.map(m=>ch[m]||0)),l=Math.min(9,...ms.map(m=>last[m]??9));return{g,c,rest:l<=1,l}});
+  return{ch,groups,pct:Math.round(groups.reduce((a,x)=>a+x.c,0)/groups.length*100)};
+}
+const groupsOf=n=>{const mm=M3D[n];return mm?MGROUP.filter(([,ms])=>ms.some(m=>mm[0].includes(m))).map(([g])=>g):[]};
+let CHARGE=null;
+function openCharge(){
+  const C=muscleCharge(),ready=C.groups.filter(x=>!x.rest).map(x=>x.g);
+  openDlg(`<div class="sh-top"><div><div class="sh-t">Din laddning ⚡ ${C.pct} %</div><div class="sh-sub">Varje set du loggar laddar musklerna som jobbar. Laddningen slocknar sakta under fem dagar, så det som slocknar är det som ska tränas härnäst.</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
+    ${ready.length?`<p class="chg-ready"><b>Redo idag:</b> ${ready.join(', ')}</p>`:''}
+    <ul class="chg-list">${C.groups.map(x=>`<li><span><b>${x.g}</b><small>${x.l===0?'Tränat idag · vilar':x.l===1?'Tränat igår · vilar':x.c>0?'Redo · laddningen sjunker':'Redo · inte tränat på ett tag'}</small></span><i class="chg-bar${x.rest?' rest':''}" style="--v:${x.c.toFixed(2)}"></i></li>`).join('')}</ul>`);
+}
 /* ═════════ IDAG ═════════ */
 function dayItems(){
   const dow=new Date().getDay(),s=sessionFor(dow),cd=cardioFor(dow),d=today(),C=activeCoach(),w=S.body[d]&&S.body[d].w;
@@ -3314,7 +3363,7 @@ const rowList=rows=>`<ol class="ck-list slim">${rows.map(x=>`<li class="ck${x.ok
 let DAY_FILL=null;
 function viewToday(){
   const items=dayItems(),nx=nextItem(items),m=nowMin(),dow=new Date().getDay(),s=sessionFor(dow),cd=cardioFor(dow),P=S.profile||{},W=isoWeek();
-  const cnt=items.filter(x=>x.k!=='weigh'||x.ok),done=cnt.filter(x=>x.ok).length;DAY_FILL=cnt.length?done/cnt.length:1;
+  const cnt=items.filter(x=>x.k!=='weigh'||x.ok),done=cnt.filter(x=>x.ok).length;DAY_FILL=cnt.length?done/cnt.length:1;CHARGE=muscleCharge();
   // något blev klart sedan förra gången Idag visades: prickarna flyger in i tvillingen (en gång)
   const seen=S.fillSeen&&S.fillSeen.d===today()?S.fillSeen.n:null;
   if(seen==null||done!==seen){S.fillSeen={d:today(),n:done};save();if(seen!=null&&done>seen)setTimeout(()=>dayCheer(done===cnt.length),350)}
@@ -3354,7 +3403,7 @@ function twinSay(nx,P,s){
   const h=new Date().getHours(),hi=h<10?'God morgon':h<18?'Hej':'God kväll',nm=P.name?' '+escH(P.name):'',f=P.sex==='f';
   let t;
   if(!nx)t=`Bra jobbat${nm}! Hela dagen är klar. Nu vilar vi, det är då musklerna växer.`;
-  else if(nx.k==='train')t=`Idag tränar vi ${escH(nx.title.toLowerCase())}. Jag visar varje övning först, sedan gör du efter.${f?' Tunga lyft ger ett starkare skelett.':''}`;
+  else if(nx.k==='train'){const r=(CHARGE||muscleCharge()).groups.filter(x=>!x.rest).map(x=>x.g.toLowerCase());t=`Idag tränar vi ${escH(nx.title.toLowerCase())}.${r.length&&r.length<6?` Utvilat och redo: ${r.join(', ')}.`:''} Varje set laddar mig med ljus.`}
   else if(nx.k==='cardio')t='Idag tränar vi hjärtat. Lugnt tempo: du ska kunna prata hela tiden.';
   else if(nx.k==='meal')t=`Snart dags för ${escH(nx.title.toLowerCase())}. Fota maten så räknar jag åt dig.`;
   else t='Börja dagen med att väga dig, före frukost.';
@@ -3366,7 +3415,7 @@ function twinOrbs(W){
   if(b.waist.length>1){const d=+(b.waist[b.waist.length-1].v-b.waist[0].v).toFixed(1);o.push([`${d>0?'+':d<0?'−':'±'}${String(Math.abs(d)).replace('.',',')} cm`,'midja','openWaist()'])}
   else o.push(['Mät','midjan','openWaist()']);
   o.push(hr?[hr,'vilopuls',"go('prog')"]:['Mät','vilopulsen','openPulse()']);
-  o.push([`${Math.min(W.done,SESSIONS.length)}/${SESSIONS.length}`,'pass',"go('week')"]);
+  const C=CHARGE||muscleCharge();o.push([`⚡${C.pct}%`,'laddad','openCharge()']);
   return o;
 }
 /* veckans berg: varje pass tar dig ett steg närmare toppen */
