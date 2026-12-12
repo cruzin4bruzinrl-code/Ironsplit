@@ -886,6 +886,14 @@ body.fx-off .more-hint i{animation:none}
 .twin-say b{color:var(--accent)}
 .twin-fig{position:absolute;left:12%;right:12%;top:8.6rem;bottom:calc(1.6rem + 6px);z-index:2}
 .twin-fig .fig{width:100%;height:100%;display:block}
+.fly-dot{position:fixed;left:0;top:0;z-index:60;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#4F86FF;box-shadow:0 0 10px #8FB4FF;pointer-events:none}
+.twin-fig.cheer .fig{animation:cheerGlow 2.6s ease-out}
+.twin-fig.cheer::before{content:'';position:absolute;left:5%;right:5%;top:0;bottom:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,230,140,.75),rgba(255,200,90,.25) 55%,transparent);animation:cheerHalo 2.6s ease-out forwards;z-index:-1}
+@keyframes cheerGlow{0%{filter:none}25%{filter:brightness(1.6) drop-shadow(0 0 14px #FFD873)}100%{filter:none}}
+@keyframes cheerHalo{0%{opacity:0;transform:scale(.6)}30%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.2)}}
+.cheer-spark{position:absolute;font-style:normal;color:#F5B400;text-shadow:0 0 8px #FFE38A;pointer-events:none;animation:cheerSpark 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cheerSpark{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(120deg)}}
+@media (prefers-reduced-motion:reduce){.twin-fig.cheer .fig,.twin-fig.cheer::before{animation:none}}
 .twin-prog{position:absolute;left:50%;bottom:-.3rem;transform:translateX(-50%);white-space:nowrap;padding:.2rem .7rem;border-radius:1rem;background:rgba(255,255,255,.85);font-size:.85rem;font-weight:800;color:#1E3A6E;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .twin-fig::after{content:'';position:absolute;left:30%;right:30%;bottom:4px;height:18px;border-radius:50%;background:rgba(20,40,20,.25);filter:blur(4px);z-index:-1}
 .home .orb{position:absolute;z-index:3;width:auto;height:auto;padding:.5rem .8rem;border-radius:1.1rem;border:1.5px solid var(--line);background:var(--surface);box-shadow:var(--shadow);color:var(--ink2);font-size:.85rem;line-height:1.15}
@@ -3109,6 +3117,25 @@ function fitView(){
     const say=home.querySelector('.twin-say'),tf=home.querySelector('.twin-fig');if(say&&tf)tf.style.top=(say.offsetTop+say.offsetHeight+6)+'px';
   }
 }
+/* belöning: prickar flyger från Nästa-kortet in i tvillingen; när hela dagen är klar lyser tvillingen upp med gnistor */
+function dayCheer(all){
+  const tf=document.querySelector('#view .twin-fig');if(!tf||tab!=='today')return;
+  const t=tf.getBoundingClientRect(),src=(document.querySelector('#view .nx-card')||tf).getBoundingClientRect();
+  const tx=t.left+t.width/2,ty=t.top+t.height*.45;
+  if(!reduceMotion())for(let i=0;i<28;i++){
+    const d=document.createElement('i');d.className='fly-dot';document.body.append(d);
+    const x0=src.left+src.width*(.15+Math.random()*.7),y0=src.top+10+Math.random()*30,mx=(x0+tx)/2+(Math.random()-.5)*140,my=Math.min(y0,ty)-40-Math.random()*60;
+    d.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`,opacity:0},{transform:`translate(${mx}px,${my}px) scale(1)`,opacity:1,offset:.45},{transform:`translate(${tx+(Math.random()-.5)*40}px,${ty+(Math.random()-.5)*90}px) scale(.4)`,opacity:0}],
+      {duration:900+Math.random()*500,delay:i*28,easing:'cubic-bezier(.3,.7,.3,1)'}).onfinish=()=>d.remove();
+  }
+  if(!all)return;
+  setTimeout(()=>{
+    tf.classList.add('cheer');setTimeout(()=>tf.classList.remove('cheer'),2600);
+    if(reduceMotion())return;
+    for(let i=0;i<14;i++){const s=document.createElement('i');s.className='cheer-spark';s.textContent='✦';const a=Math.random()*Math.PI*2,r=60+Math.random()*70;
+      s.style.cssText=`left:50%;top:45%;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;animation-delay:${i*40}ms;font-size:${.8+Math.random()*.9}rem`;tf.append(s);setTimeout(()=>s.remove(),1900)}
+  },reduceMotion()?0:1100);
+}
 function moreGo(){const t=document.querySelector('#view [data-more]');if(t)t.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'start'})}
 addEventListener('resize',fitView);
 function renderHeader(){
@@ -3261,6 +3288,9 @@ let DAY_FILL=null;
 function viewToday(){
   const items=dayItems(),nx=nextItem(items),m=nowMin(),dow=new Date().getDay(),s=sessionFor(dow),cd=cardioFor(dow),P=S.profile||{},W=isoWeek();
   const cnt=items.filter(x=>x.k!=='weigh'||x.ok),done=cnt.filter(x=>x.ok).length;DAY_FILL=cnt.length?done/cnt.length:1;
+  // något blev klart sedan förra gången Idag visades: prickarna flyger in i tvillingen (en gång)
+  const seen=S.fillSeen&&S.fillSeen.d===today()?S.fillSeen.n:null;
+  if(seen==null||done!==seen){S.fillSeen={d:today(),n:done};save();if(seen!=null&&done>seen)setTimeout(()=>dayCheer(done===cnt.length),350)}
   let next;
   if(nx){
     const late=nx.t&&toMin(nx.t)+90<m,verb=nx.k==='meal'?'Ät '+nx.title.toLowerCase():nx.title;
@@ -3296,7 +3326,7 @@ function dayTrail(items,nx){
 function twinSay(nx,P,s){
   const h=new Date().getHours(),hi=h<10?'God morgon':h<18?'Hej':'God kväll',nm=P.name?' '+escH(P.name):'',f=P.sex==='f';
   let t;
-  if(!nx)t='Allt är klart för idag. Nu vilar vi, det är då musklerna växer.';
+  if(!nx)t=`Bra jobbat${nm}! Hela dagen är klar. Nu vilar vi, det är då musklerna växer.`;
   else if(nx.k==='train')t=`Idag tränar vi ${escH(nx.title.toLowerCase())}. Jag visar varje övning först, sedan gör du efter.${f?' Tunga lyft ger ett starkare skelett.':''}`;
   else if(nx.k==='cardio')t='Idag tränar vi hjärtat. Lugnt tempo: du ska kunna prata hela tiden.';
   else if(nx.k==='meal')t=`Snart dags för ${escH(nx.title.toLowerCase())}. Fota maten så räknar jag åt dig.`;
