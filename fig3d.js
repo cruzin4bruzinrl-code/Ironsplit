@@ -755,21 +755,39 @@ function poseAt(X3, st, c) {
 const LOOK = {mode: 'solid', dark: true, calm: false, fill: null};
 const DOT = {body: [.43, .89, 1], hot: [1, .36, .2], prop: [.55, .64, .8]};
 const DOT_L = {body: [.1, .2, .42], hot: [.88, .2, .1], prop: [.62, .66, .74]};
-// prickarna lever i shadern: varje prick vandrar runt sin plats, några lossnar och stiger som gnistor, och ett mjukt ljusband
-// sveper uppåt genom kroppen (som när en 3D-modell byggs upp). uMove 0 = stilla (lugnt läge).
+// prickarna lever i shadern, som när en 3D-modell byggs upp:
+// - ett vågflöde glider över ytan (närliggande prickar rör sig tillsammans)
+// - kroppens prickar som inte är "fyllda" än (dagens framsteg) virvlar i ett moln runt kroppen och dras in när fyllnaden ökar
+// - en liten del strömmar hela tiden från molnet in till sin plats
+// - ett ljusband sveper uppåt. uMove 0 = stilla (lugnt läge); uBody 1 = kroppen (bara den har moln)
 function dotMaterial() {
   return new THREE.ShaderMaterial({transparent: true, depthWrite: false,
-    uniforms: {uScale: {value: 600}, uA: {value: 1}, uT: {value: 0}, uMove: {value: 1}, uK: {value: 1}, uRise: {value: 1}, uFill: {value: 1}},
-    vertexShader: `attribute vec3 color; attribute float size; attribute float seed; uniform float uScale, uT, uMove, uK, uRise, uFill; varying vec3 vC; varying float vA;
+    uniforms: {uScale: {value: 600}, uA: {value: 1}, uT: {value: 0}, uMove: {value: 1}, uK: {value: 1}, uBody: {value: 0}, uFill: {value: 1}, uC: {value: new THREE.Vector3()}, uH: {value: 1.7}},
+    vertexShader: `attribute vec3 color; attribute float size; attribute float seed; uniform float uScale, uT, uMove, uK, uBody, uFill, uH; uniform vec3 uC; varying vec3 vC; varying float vA;
       void main(){
-        float s = seed, t = uT * uMove;
-        vec3 p = position + vec3(sin(t * 1.3 + s * 40.), sin(t * 1.1 + s * 73.), cos(t * 1.7 + s * 29.)) * .0035 * uK * uMove;
-        float f = step(.955, s) * uRise * fract(t * .22 + s * 17.);
-        p.y += f * .16 * uK; p.x += sin(f * 5. + s * 60.) * .025 * uK; p.z += cos(f * 4. + s * 30.) * .025 * uK;
+        float s = seed, t = uT;
+        vec3 p = position;
+        p += vec3(sin(t * 1.1 + p.y * 9. / uK + s * 6.), sin(t * .9 + p.x * 9. / uK + s * 5.), cos(t * 1.3 + p.y * 7. / uK + s * 4.)) * .009 * uK * uMove;
+        float a = 1.;
+        if (uBody > .5) {
+          float kf = clamp((uFill - s) / .1, 0., 1.);
+          float ph = fract(t * .07 + s * 13.), ks = (s > .94 && uMove > .5) ? smoothstep(.05, .95, ph) : 1.;
+          float k = min(kf, ks);
+          if (k < 1.) {
+            // oberoende slumptal per prick (annars bildar molnet streck)
+            vec3 h = fract(sin(vec3(s * 127.1, s * 311.7, s * 74.7)) * 43758.5453);
+            float ang = t * (.3 + .35 * h.x) + h.y * 6.2832, rad = uH * (.08 + .13 * sqrt(h.z));
+            vec3 orb = uC + vec3(cos(ang) * rad, (fract(h.x * 17.3 + h.z * 5.1) - .48) * uH * .82 + sin(t * .7 + h.y * 9.) * .06, sin(ang) * rad);
+            float e = k * k * (3. - 2. * k);
+            p = mix(orb, p, e);
+            a = mix(.55, 1., e) * (ks < 1. ? smoothstep(0., .12, ph) : 1.);
+            if (uMove < .5) a *= kf;
+          }
+        }
         vec4 w = modelMatrix * vec4(p, 1.);
         float band = smoothstep(.12, 0., abs(fract(w.y * .55 - t * .18) - .5)) * uMove;
-        vC = color * (1. + band * .9); vA = (1. - f) * (.75 + .25 * sin(t * 2. + s * 90.)) * smoothstep(uFill, uFill - .03, s);
-        vec4 mv = viewMatrix * w; gl_PointSize = size * uScale / -mv.z * (1. + band * .5); gl_Position = projectionMatrix * mv; }`,
+        vC = color * (1. + band * .8); vA = a * (.78 + .22 * sin(t * 2. + s * 90.) * uMove);
+        vec4 mv = viewMatrix * w; gl_PointSize = size * uScale / -mv.z * (1. + band * .4); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `varying vec3 vC; varying float vA; uniform float uA; void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; gl_FragColor = vec4(vC, uA * vA * smoothstep(.5, .1, d)); }`});
 }
 const HIDE = new THREE.MeshBasicMaterial({colorWrite: false, depthWrite: false});
@@ -846,7 +864,7 @@ let skel = null;
 function skelDots() {
   if (skel) return skel;
   const n = BONES.length * SEGN + TRAIL.length * TN + ARCN + 1;
-  const pts = new THREE.Points(pointsGeo(n), mkDotMat(1)); pts.frustumCulled = false; pts.material.uniforms.uRise.value = 0; pts.material.uniforms.uMove.value = .4;
+  const pts = new THREE.Points(pointsGeo(n), mkDotMat(1)); pts.frustumCulled = false; pts.material.userData.skel = true;
   return skel = {pts, hist: TRAIL.map(() => []), last: 0};
 }
 const info = {knee: 0, safe: true};
@@ -871,8 +889,9 @@ function applyLookTo(m, B, now) {
   const solid = LOOK.mode === 'solid';
   m.root.traverse(o => { if (o.isMesh) o.visible = solid; });
   const D = bodyDots(m), Sk = skelDots();
-  // tätheten: dagens framsteg (0–1) ger 30–100 % av prickarna; ändras mjukt
-  const fu = D.pts.material.uniforms.uFill, goal = LOOK.fill == null ? 1 : .3 + .7 * LOOK.fill;
+  // tätheten: dagens framsteg (0–1) ger 45–100 % av prickarna på kroppen, resten virvlar runt; ändras mjukt
+  const U = D.pts.material.uniforms; U.uBody.value = 1; m.bones.Hips.getWorldPosition(U.uC.value); U.uC.value.y += .1;
+  const fu = D.pts.material.uniforms.uFill, goal = LOOK.fill == null ? 1 : .45 + .55 * LOOK.fill;
   fu.value += (goal - fu.value) * (LOOK.calm ? 1 : .04);
   if (LOOK.mode === 'dots') { updateBodyDots(m, now); if (!D.pts.parent) scene.add(D.pts); } else if (D.pts.parent) scene.remove(D.pts);
   if (LOOK.mode === 'lines') { updateSkel(m, now); if (!Sk.pts.parent) scene.add(Sk.pts); } else if (Sk.pts.parent) scene.remove(Sk.pts);
@@ -931,7 +950,7 @@ function draw(svg, D, c, J, o = {}) {
   const dist = (Math.max(size.y / 2 / t, rad / (t * camera.aspect)) + rad) * (o.far || 1);
   if (o.focus) { const f = m.bones[o.focus].getWorldPosition(V()), y2 = (o.yaw ?? yaw); camera.position.set(f.x + Math.sin(y2) * .6, f.y + .1, f.z + Math.cos(y2) * .6); camera.lookAt(f); }
   else { camera.position.set(ctr.x + Math.sin(yaw) * dist, ctr.y + dist * .12, ctr.z + Math.cos(yaw) * dist); camera.lookAt(ctr); }
-  for (const d of dotMats) { d.uniforms.uScale.value = h / 2 / Math.tan(camera.fov * Math.PI / 360) * (LOOK.dark ? 1 : 1.4); if (!LOOK.calm) d.uniforms.uT.value = performance.now() / 1000; if (d.uniforms.uRise.value) d.uniforms.uMove.value = LOOK.calm ? 0 : 1; }
+  for (const d of dotMats) { d.uniforms.uScale.value = h / 2 / Math.tan(camera.fov * Math.PI / 360) * (LOOK.dark ? 1 : 1.4); if (!LOOK.calm) d.uniforms.uT.value = performance.now() / 1000; d.uniforms.uMove.value = LOOK.calm ? 0 : d.userData.skel ? .4 : 1; }
   applyLookTo(m, B, performance.now());
   renderer.render(scene, camera);
   v.ctx.clearRect(0, 0, w, h);
