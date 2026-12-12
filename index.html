@@ -962,6 +962,31 @@ body.fx-off .home::before{animation:none}
 .trail .stop span{border-left:5px solid var(--c)}
 .trail .stop.r span{border-left:1.5px solid var(--line);border-right:5px solid var(--c)}
 .trail .tr-path{stroke:color-mix(in srgb,var(--m-middag) 20%,var(--surface2))}
+/* Idag enligt A+C: hälsning, tvillingkort med laddning och redo/vilar, dagens framsteg */
+.home.ac{display:flex;flex-direction:column;gap:.55rem;padding:.2rem 1.1rem .9rem}
+.home.ac .sun,.home.ac .hills{display:none}
+.ac-top .kick{margin-top:.2rem}
+.ac-hi{font:900 1.9rem/1.05 Archivo,sans-serif;letter-spacing:-.015em;margin:.1rem 0 .15rem}
+.ac-say{color:var(--ink2);font-size:1.02rem;line-height:1.35}
+.ac-card{flex:1;min-height:0;display:grid;grid-template-columns:1fr 42%;grid-template-rows:minmax(0,1fr) auto;gap:.4rem .6rem;padding:.7rem;border-radius:1.8rem;background:color-mix(in srgb,var(--surface) 78%,transparent);border:1.5px solid color-mix(in srgb,var(--m-middag) 22%,var(--line));box-shadow:0 10px 30px rgba(60,40,120,.10);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ac .twin-fig{position:relative!important;inset:auto!important;min-height:0}
+.ac .twin-fig::after{display:none}
+.ac-side{display:flex;flex-direction:column;justify-content:center;gap:.35rem;min-width:0;min-height:0}
+.ac-chip{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:0;padding:.4rem .65rem;border-radius:1.1rem;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--shadow)}
+.ac-chip span{font-size:.8rem;font-weight:800}
+.ac-chip b{font-size:.95rem;line-height:1.2}
+.ac-chip.chg{background:linear-gradient(135deg,#FFF3CC,#FFE2B8);border-color:#F2C46B}
+.ac-chip.chg b{font:900 1.3rem Archivo,sans-serif;color:#8A4B00}
+.ac-chip.chg span{color:#8A4B00}
+[data-theme=dark] .ac-chip.chg{background:linear-gradient(135deg,#3A2A08,#4A2A12);border-color:#7A5A20}
+[data-theme=dark] .ac-chip.chg b,[data-theme=dark] .ac-chip.chg span{color:#FFD27A}
+.ac-chip.ok span{color:var(--m-lunch)}
+.ac-chip.rest span{color:var(--m-frukost)}
+.ac-prog{grid-column:1/-1;display:flex;flex-direction:column;gap:.3rem;font-weight:800;font-size:.92rem}
+.ac-prog .chg-bar::before{background:linear-gradient(90deg,#2EC4B6,#8A6CFF,#FF6FAE)}
+.home.ac+.nx-card{margin-top:.1rem}
+.home.ac.tight .ac-hi{font-size:1.5rem}.home.ac.tight .ac-say{font-size:.92rem}
+.home.ac.tiny .ac-say{display:none}
 /* dagens stig */
 .trail{position:relative;margin:0 -.2rem}
 .trail svg{position:absolute;inset:0;width:100%;height:100%}
@@ -1639,7 +1664,10 @@ function figTick(now){
     const c=fcycle(D,now-FIG_T0,!!S.figSlow),J=fpose(D,c);
     // stora figurer visas i 3D när modellen har laddats; annars (och i listorna) den platta figuren
     const big=!svg.classList.contains('fig-sm');
-    if(!(big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex],fill:svg.dataset.ex==='Twin'&&tab==='today'?DAY_FILL:1,mw:svg.dataset.ex==='Twin'&&CHARGE?CHARGE.ch:null,hot:svg.dataset.ex==='Twin'?(S.theme==='dark'?[1,.82,.35]:[.95,.55,0]):null,look:'dots',dark:!!svg.closest('.fig-stage')||S.theme==='dark',calm:reduceMotion()||!!svg.parentNode.classList.contains('paused')})))svg.innerHTML=fdraw(D,J,c.t,c.e);
+    const tw=svg.dataset.ex==='Twin',home=tw&&tab==='today';
+    const ok3=big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex],fill:1,mw:home&&CHARGE?CHARGE.ch:null,rainbow:tw&&!home,hot:tw?(S.theme==='dark'?[1,.82,.35]:[.95,.55,0]):null,look:'dots',dark:!!svg.closest('.fig-stage')||S.theme==='dark',calm:reduceMotion()||!!svg.parentNode.classList.contains('paused')});
+    // tvillingen: vänta på 3D-modellen (upp till 30 s) hellre än att visa en annan, platt figur först
+    if(!ok3&&!(tw&&big&&!(window.FIG3D&&FIG3D.failed)&&now<30000))svg.innerHTML=fdraw(D,J,c.t,c.e);
     svg._drawn=1;
     const cap=svg.closest('.fig-w');
     if(cap){
@@ -3373,15 +3401,20 @@ function viewToday(){
     const when=!nx.t?'Gör nu':late?`Planerat kl ${nx.t}`:toMin(nx.t)<=m?`Nu · kl ${nx.t}`:`Nästa · kl ${nx.t}`;
     next=`<section class="nx-card" style="--c:${nx.c}" aria-label="Nästa steg"><div class="nx-ic" aria-hidden="true">${stopIcon(nx)}</div><div class="nx-tx"><div class="kick">${when}</div><div class="nx-t">${escH(verb)}</div><p>${nx.sub}</p></div><button class="btn pri big full" onclick="${nx.act}">${nx.play?IC.play:''}${nx.btn}</button></section>`;
   }else next=`<section class="nx-card" style="--c:var(--ok)"><div class="nx-ic" aria-hidden="true">🌙</div><div class="nx-tx"><div class="kick">Idag</div><div class="nx-t">Allt klart</div><p>Bra jobbat. Sov 7–9 timmar, det är då musklerna växer.</p></div></section>`;
-  // solen går i en båge från kl 6 till 20
-  const h=new Date().getHours()+new Date().getMinutes()/60,f=Math.max(0,Math.min(1,(h-6)/14)),sx=Math.round(8+f*84),sy=Math.round(150-Math.sin(f*Math.PI)*90);
-  return `<section class="home" aria-label="Din tvilling">
-      <div class="sun" style="left:${sx}%;top:${sy}px" aria-hidden="true"></div>
-      <svg class="hills" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true"><path class="h1" d="M0 70C80 28 160 38 232 68S340 58 400 42V150H0Z"/><path class="h2" d="M0 110C90 82 210 80 300 100S380 104 400 94V150H0Z"/></svg>
-      <div class="kick home-day">${dayName()} · ${s?escH(s.title):cd?'Kondition':'Vilodag'}</div>
-      <p class="twin-say" role="status">${twinSay(nx,P)}</p>
-      <div class="twin-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg><span class="twin-prog">${done===cnt.length?'Allt klart idag ✓':`${done} av ${cnt.length} klart · du fylls på`}</span></div>
-      ${twinOrbs(W).map((x,i)=>`<button class="orb o${i}" style="--c:${['var(--m-mellanmal)','var(--hard)','var(--m-middag)'][i]}" onclick="${x[2]}"><b>${x[0]}</b>${x[1]}</button>`).join('')}
+  // tvillingen är en muskelkarta: guld där den är laddad, bredvid vad som är utvilat och vad som vilar
+  const hr=new Date().getHours(),hi=`${hr<10?'God morgon':hr<18?'Hej':'God kväll'}${P.name?' '+escH(P.name):''}!`;
+  const ready=CHARGE.groups.filter(x=>!x.rest).map(x=>x.g),resting=CHARGE.groups.filter(x=>x.rest).map(x=>x.g);
+  return `<section class="home ac" aria-label="Din tvilling">
+      <div class="ac-top"><div class="kick">${dayName()} · ${s?escH(s.title):cd?'Kondition':'Vilodag'}</div><h1 class="ac-hi">${hi}</h1><p class="ac-say" role="status">${twinSay(nx,P)}</p></div>
+      <div class="ac-card">
+        <div class="twin-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg></div>
+        <div class="ac-side">
+          <button class="ac-chip chg" onclick="openCharge()"><b>⚡ ${CHARGE.pct} %</b><span>laddad</span></button>
+          <button class="ac-chip ok" onclick="openCharge()"><span>● Redo</span><b>${ready.length===MGROUP.length?'Hela kroppen':ready.length?ready.join(', '):'Vila idag'}</b></button>
+          ${resting.length?`<button class="ac-chip rest" onclick="openCharge()"><span>● Vilar</span><b>${resting.slice(0,2).join(', ')}${resting.length>2?` +${resting.length-2}`:''}</b></button>`:''}
+        </div>
+        <div class="ac-prog"><span>${done===cnt.length?'Allt klart idag ✓':`${done} av ${cnt.length} klart idag`}</span><i class="chg-bar" style="--v:${DAY_FILL.toFixed(2)}"></i></div>
+      </div>
     </section>
     ${next}
     <button class="more-hint" onclick="moreGo()">Resten av dagen <i aria-hidden="true">↓</i></button>
@@ -3400,24 +3433,16 @@ function dayTrail(items,nx){
 }
 /* tvillingen pratar: vad som gäller just nu, i en mening */
 function twinSay(nx,P,s){
-  const h=new Date().getHours(),hi=h<10?'God morgon':h<18?'Hej':'God kväll',nm=P.name?' '+escH(P.name):'',f=P.sex==='f';
+  const f=P.sex==='f';
   let t;
-  if(!nx)t=`Bra jobbat${nm}! Hela dagen är klar. Nu vilar vi, det är då musklerna växer.`;
-  else if(nx.k==='train'){const r=(CHARGE||muscleCharge()).groups.filter(x=>!x.rest).map(x=>x.g.toLowerCase());t=`Idag tränar vi ${escH(nx.title.toLowerCase())}.${r.length&&r.length<6?` Utvilat och redo: ${r.join(', ')}.`:''} Varje set laddar mig med ljus.`}
+  if(!nx)t='Hela dagen är klar. Nu vilar vi, det är då musklerna växer.';
+  else if(nx.k==='train')t=`Idag tränar vi ${escH(nx.title.toLowerCase())}. Varje set du loggar laddar musklerna med ljus.${f?' Tunga lyft ger ett starkare skelett.':''}`;
   else if(nx.k==='cardio')t='Idag tränar vi hjärtat. Lugnt tempo: du ska kunna prata hela tiden.';
   else if(nx.k==='meal')t=`Snart dags för ${escH(nx.title.toLowerCase())}. Fota maten så räknar jag åt dig.`;
   else t='Börja dagen med att väga dig, före frukost.';
-  return `${hi}${nm}! Jag är <b>du</b>. ${t}`;
+  return t;
 }
 const lastHr=()=>{const k=Object.keys(S.body).sort().reverse().find(d=>S.body[d].hr);return k?+S.body[k].hr:null};
-function twinOrbs(W){
-  const b=bodyStats(),o=[],hr=lastHr();
-  if(b.waist.length>1){const d=+(b.waist[b.waist.length-1].v-b.waist[0].v).toFixed(1);o.push([`${d>0?'+':d<0?'−':'±'}${String(Math.abs(d)).replace('.',',')} cm`,'midja','openWaist()'])}
-  else o.push(['Mät','midjan','openWaist()']);
-  o.push(hr?[hr,'vilopuls',"go('prog')"]:['Mät','vilopulsen','openPulse()']);
-  const C=CHARGE||muscleCharge();o.push([`⚡${C.pct}%`,'laddad','openCharge()']);
-  return o;
-}
 /* veckans berg: varje pass tar dig ett steg närmare toppen */
 function weekHill(W){
   const n=SESSIONS.length,d=Math.min(W.done,n),pts=[...Array(n+1)].map((_,i)=>[40+i/n*230+(i%2?18:-18)*(i&&i<n),182-i/n*140]);
