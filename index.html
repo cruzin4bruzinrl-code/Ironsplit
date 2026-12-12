@@ -410,12 +410,26 @@ table.tbl{width:100%;border-collapse:collapse;margin-top:.5rem;font-variant-nume
 @media (prefers-reduced-motion:reduce){.co-chg .chg-bar s,.co-chg em{animation:none}}
 body.fx-off .co-chg .chg-bar s,body.fx-off .co-chg em{animation:none}
 .co-tip b{color:var(--ink);font-variant-numeric:tabular-nums}
-.ring{position:relative;width:min(15rem,66vw);aspect-ratio:1;margin:.8rem auto 0}
+.ring{position:relative;width:min(13.5rem,60vw);aspect-ratio:1;margin:.6rem auto 0}
 .co-rest:has(.co-chg) .ring{width:min(12.5rem,56vw)}.co-rest:has(.co-chg) .ring-t{font-size:3rem}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring-bg{fill:none;stroke:var(--surface2);stroke-width:14}
 .ring-fg{fill:none;stroke:var(--c);stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .3s linear}
-.ring-t{position:absolute;inset:0;display:grid;place-items:center;font-size:3.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.ring-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:3.6rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+/* vila enligt C: en cirkel som andas (4 s in, 6 s ut) bakom nedräkningen */
+.breath{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--m-lunch) 30%,transparent),color-mix(in srgb,var(--m-lunch) 8%,transparent));animation:breathe 10s ease-in-out infinite}
+@keyframes breathe{0%{transform:scale(.62)}40%{transform:scale(1)}100%{transform:scale(.62)}}
+.br-t{position:relative;display:block;height:1.3em;width:8rem;margin-top:.4rem;font-size:1rem;font-weight:800;color:var(--m-lunch)}
+.br-t span{position:absolute;inset:0;text-align:center;animation:brIn 10s infinite}
+.br-t span+span{animation-name:brOut}
+@keyframes brIn{0%,36%{opacity:1}40%,96%{opacity:0}100%{opacity:1}}
+@keyframes brOut{0%,36%{opacity:0}40%,96%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.breath,.br-t span{animation:none}.br-t span+span{display:none}}
+.rest-next h3{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.rest-next h3 small{font-weight:800;color:var(--m-lunch);font-size:.9rem}
+.spark{display:block;width:100%;height:3rem;margin:.2rem 0 .4rem;overflow:visible}
+.spark polyline{fill:none;stroke:var(--m-lunch);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.spark circle{fill:var(--surface);stroke:var(--m-lunch);stroke-width:2}.spark circle.on{fill:var(--m-lunch)}
 .co-restbar{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.7rem 1rem;border-radius:1rem;background:var(--warnbg);border:1.5px solid var(--warnline);color:var(--warnink);margin-bottom:1rem;font-size:1rem}
 .co-restbar b{font-size:1.5rem;font-variant-numeric:tabular-nums}
 .rate{display:grid;gap:.7rem;margin-top:1.1rem}
@@ -2758,7 +2772,7 @@ function voiceSwitch(){return `<button class="co-switch" role="switch" aria-chec
 function coIntro(st,s){
   const pw=programWeek(),n=allEx(s).length;
   return `<div class="co-body">
-    <div class="co-kicker">${s.day} · vecka ${pw.w} av ${BLOCK}</div>
+    <div class="co-kicker">${S.coach&&S.coach.date===today()?dayName().split(" ")[0]:s.day} · vecka ${pw.w} av ${BLOCK}</div>
     <div class="co-h">${s.title}</div>
     <p class="co-p">${s.muscles}. ${n} övningar, ungefär ${estMin(s)} minuter. ${s.idea}</p>
     ${isDeload()?`<div class="co-sug amber"><b>Lätt vecka.</b> Idag gör du hälften så många set med samma vikt. Det ger kroppen tid att återhämta sig.</div>`:''}
@@ -2893,10 +2907,18 @@ function coRestScreen(s,steps){
   return `<div class="co-body co-rest">
     <div class="co-kicker">Vila</div>
     <div class="ring"><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="108" class="ring-bg"/><circle id="co-ring" cx="120" cy="120" r="108" class="ring-fg" stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-r/C.rest.dur)}"/></svg>
-      <div class="ring-t" id="co-rest">${fmt(r)}</div></div>
+      <div class="breath" aria-hidden="true"></div><div class="ring-t"><span id="co-rest">${fmt(r)}</span><small class="br-t" aria-hidden="true"><span>Andas in</span><span>Andas ut</span></small></div></div>
     ${C.flash&&Date.now()-C.flash.at<6e4?`<div class="co-chg" style="--a:${C.flash.a.toFixed(2)};--b:${C.flash.b.toFixed(2)}"><span>⚡ ${C.flash.g.join(' och ')} laddas</span><b>${Math.round(C.flash.b*100)} %</b><i class="chg-bar"><s></s>${'<em></em>'.repeat(8)}</i></div>`:`<p class="co-center co-tip">${REST_TIPS[(C.i)%REST_TIPS.length]}</p>`}
-    <div class="co-card"><h3>Sedan</h3><p class="co-p" style="margin:0"><b>Set ${st.k+1} av ${setsFor(ex)}</b> – ${ex.sv}, ${kgTxt(prev.ok?prev.kg:p.kg)} kg.</p></div>
+    <div class="co-card rest-next">${strengthSpark(ex.n)}<p class="co-p" style="margin:0"><b>Sedan: set ${st.k+1} av ${setsFor(ex)}</b> · ${kgTxt(prev.ok?prev.kg:p.kg)} kg</p></div>
   </div>${foot(`<button class="co-btn" onclick="coSkipRest()">Jag är redo nu</button>`,`<div class="co-links"><button class="co-link" onclick="coMoreRest()">+30 sekunder</button></div>`)}`;
+}
+/* styrkekurva: tyngsta klara set per passdag, de senaste 8 gångerna */
+function strengthSpark(n){
+  const L=S.log[n]||{},pts=Object.keys(L).sort().map(d=>Math.max(0,...L[d].filter(x=>x.ok).map(x=>+x.kg||0))).filter(v=>v>0).slice(-8);
+  if(pts.length<2)return `<h3>Din styrka</h3><p class="co-p" style="margin:0 0 .3rem">Kurvan växer fram efter några pass.</p>`;
+  const lo=Math.min(...pts),hi=Math.max(...pts),W=200,H=44,xy=pts.map((v,i)=>[6+i/(pts.length-1)*(W-12),H-6-(hi>lo?(v-lo)/(hi-lo):.5)*(H-12)]);
+  const d=pts[pts.length-1]-pts[0];
+  return `<h3>Din styrka <small>${kgTxt(pts[0])} → ${kgTxt(pts[pts.length-1])} kg${d>0?' ↑':''}</small></h3><svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${xy.map(p=>p.join(',')).join(' ')}"/>${xy.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===xy.length-1?4.5:2.5}"${i===xy.length-1?' class="on"':''}/>`).join('')}</svg>`;
 }
 function coSkipRest(){S.coach.rest=null;save();coRender();coSay()}
 function coMoreRest(){const R=S.coach.rest;R.end+=30e3;R.dur+=30;save();coRender()}
@@ -3341,11 +3363,11 @@ function isoWeek(){
       ${x.sets?`<text x="${cx}" y="${y-h-ISO.b-6}" class="iso-val" text-anchor="middle">${x.sets}</text>`:x.cardio?`<text x="${cx}" y="${y-ISO.b-6}" class="iso-val c" text-anchor="middle">${x.cardio.min}′</text>`:''}
       <text x="${cx}" y="${y+ISO.b+17}" class="iso-lbl${today?' on':''}" text-anchor="middle">${x.l}</text></g>`;
   });
-  const tot=data.reduce((a,x)=>a+x.sets,0),done=data.filter(x=>x.sets).length,card=data.filter(x=>x.cardio).length;
+  const tot=data.reduce((a,x)=>a+x.sets,0),done=data.filter(x=>S.done[x.date]).length,card=data.filter(x=>x.cardio).length;
   return{svg:`<svg class="iso" viewBox="0 0 ${W} ${y0+ISO.b+26}" role="img" aria-label="Veckans träning: ${data.map(x=>`${x.l} ${x.sets} set`).join(', ')}">${s}</svg>`,tot,done,card};
 }
 /* ═════════ MÅLTIDER (dagbok) ═════════ */
-const SLOTS=[['frukost','Frukost'],['lunch','Lunch'],['middag','Middag'],['mellanmal','Mellanmål']];
+const SLOTS=[['frukost','Frukost'],['lunch','Lunch'],['mellanmal','Mellanmål'],['middag','Middag']];
 const SLOTN=Object.fromEntries(SLOTS);
 const SLOTW={frukost:.25,lunch:.3,middag:.3,mellanmal:.15};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
