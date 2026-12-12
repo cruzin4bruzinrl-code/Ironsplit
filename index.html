@@ -884,7 +884,7 @@ body.fx-off .more-hint i{animation:none}
 .home-day{position:absolute;left:1.1rem;top:.3rem;z-index:3}
 .home .twin-say{position:absolute;left:1.1rem;right:1.1rem;top:1.9rem;z-index:4;margin:0;border:none;border-radius:1.4rem 1.4rem 1.4rem .4rem;font-size:1.18rem;box-shadow:0 8px 24px rgba(30,30,50,.14)}
 .twin-say b{color:var(--accent)}
-.twin-fig{position:absolute;left:12%;right:12%;top:8.6rem;bottom:14px;z-index:2}
+.twin-fig{position:absolute;left:12%;right:12%;top:8.6rem;bottom:calc(1.6rem + 6px);z-index:2}
 .twin-fig .fig{width:100%;height:100%;display:block}
 .twin-fig::after{content:'';position:absolute;left:30%;right:30%;bottom:4px;height:18px;border-radius:50%;background:rgba(20,40,20,.25);filter:blur(4px);z-index:-1}
 .home .orb{position:absolute;z-index:3;width:auto;height:auto;padding:.5rem .8rem;border-radius:1.1rem;border:1.5px solid var(--line);background:var(--surface);box-shadow:var(--shadow);color:var(--ink2);font-size:.85rem;line-height:1.15}
@@ -3104,6 +3104,8 @@ function fitView(){
     let h=fit();if(h<440){home.classList.add('tight');h=fit()}
     if(h<290)home.classList.add('tiny'); // mycket låg skärm: mätknapparna finns ändå under Kropp
     home.style.height=Math.max(220,Math.min(560,h))+'px';
+    // tvillingen börjar under pratbubblan så att huvudet syns
+    const say=home.querySelector('.twin-say'),tf=home.querySelector('.twin-fig');if(say&&tf)tf.style.top=(say.offsetTop+say.offsetHeight+6)+'px';
   }
 }
 function moreGo(){const t=document.querySelector('#view [data-more]');if(t)t.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'start'})}

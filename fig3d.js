@@ -434,8 +434,8 @@ M.gym = (n, p, x, z, f) => {
 const SIT = {p: -5, l: [85, 8, 90], fl: true};
 const LIE = {p: -90, l: [18, 180, 85], fl: true};
 // vridpunkt för en hävarm: lika långt från greppet i start- och slutläget, åt framåt-uppåt-hållet
-function arcPiv(a, b, r) {
-  const m = avg2(a, b), d = b.clone().sub(a); let n = V(0, -d.z, d.y).normalize(); if (n.z + n.y < 0) n.negate();
+function arcPiv(a, b, r, back) {
+  const m = avg2(a, b), d = b.clone().sub(a); let n = V(0, -d.z, d.y).normalize(); if ((n.z + n.y < 0) !== !!back) n.negate();
   r = Math.max(r, d.length() * .8); return m.addScaledVector(n, Math.sqrt(r * r - d.lengthSq() / 4));
 }
 const seat = (c, w = .36) => K.pad(c.t('Hips', 0, -.12, -.02).setX(0).add(V(0, 0, -.2)), c.t('Hips', 0, -.12, -.02).setX(0).add(V(0, 0, .2)), w, .08);
@@ -445,9 +445,9 @@ const mid = (L, a, b, k = .5) => L.p(a).lerp(L.p(b), k);
 const rackBench = c => K.gym('weightroom1', c.A('Hips'), .02, .5);
 const EX = {
   'Machine Chest Press': {at: 'seat', A: {...SIT, a: [70, 105, 100, 0, 20]}, B: {a: [88, 18, 5, 0]}, gr: 'LR',
-    pr: c => [seat(c), back(c), K.stack(c.t('Hips', 0, 0, -.65)), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(c.A(s + 'Arm').add(V(s === 'Left' ? .2 : -.2, .55, -.3)), L => L.g(s).p))]},
+    pr: c => [seat(c), back(c), K.stack(c.t('Hips', 0, 0, -.65)), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(arcPiv(c.A(s + 'Hand'), c.B(s + 'Hand'), .75), L => L.g(s).p, .026))]},
   'Incline Chest Press Machine': {at: 'seat', A: {p: -30, l: [60, 8, 90], fl: true, a: [68, 100, 100, 0, 20]}, B: {a: [92, 18, 5, 0]}, gr: 'LR',
-    pr: c => [seat(c), back(c, 'Head'), K.stack(c.t('Hips', 0, 0, -.7)), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(c.A(s + 'Arm').add(V(s === 'Left' ? .2 : -.2, .6, -.15)), L => L.g(s).p))]},
+    pr: c => [seat(c), back(c, 'Head'), K.stack(c.t('Hips', 0, 0, -.7)), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(arcPiv(c.A(s + 'Hand'), c.B(s + 'Hand'), .75), L => L.g(s).p, .026))]},
   'Pec Deck': {at: 'seat', cam: 25, A: {...SIT, a: [86, 100, 88, 0, 88]}, B: {a: [86, 22, 88, 0, 5]}, gr: 'LR',
     pr: c => pecDeck(c)},
   'Cable Crossover': {at: 'stand', cam: 25, A: {p: 12, lR: [20, 8, 14], lL: [14, 172, 6], fl: true, a: [100, 95, 25, -40]}, B: {a: [48, 20, 18, -10]}, gr: 'LR',
@@ -473,7 +473,7 @@ const EX = {
   'High Row Machine': {at: 'seat', A: {...SIT, a: [148, 25, 10, 0]}, B: {a: [38, 150, 112, 0]}, gr: 'LR',
     pr: c => [seat(c), K.block(c.t('Spine2', 0, .02, .2).setX(0), [.34, .45, .08]), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(arcPiv(c.A(s + 'Hand'), c.B(s + 'Hand'), 1.05), L => L.g(s).p, .028)), ...((p, w) => [-1, 1].map(k => K.block(V(k * w, p.y / 2, p.z + .04), [.08, p.y, .08], IRON)).concat(K.block(V(0, p.y, p.z), [w * 2 + .08, .07, .07], IRON)))(arcPiv(c.A('LeftHand'), c.B('LeftHand'), 1.05), Math.abs(c.A('LeftHand').x) + .12)]},
   'Seated Machine Row': {at: 'seat', A: {...SIT, a: [94, 8, 6, 0]}, B: {a: [45, 175, 135, 0]}, gr: 'LR',
-    pr: c => [seat(c), K.block(c.t('Spine2', 0, -.05, .2).setX(0), [.34, .45, .08]), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(c.g(s).p.add(V(0, -.45, .2)), L => L.g(s).p))]},
+    pr: c => [seat(c), K.block(c.t('Spine2', 0, -.05, .2).setX(0), [.34, .45, .08]), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(arcPiv(c.A(s + 'Hand'), c.B(s + 'Hand'), .7), L => L.g(s).p, .026))]},
   'Straight-Arm Pulldown': {at: 'stand', bar: .55, A: {p: 22, l: [24, 8, 12], fl: true, a: [132, 10, 8, -90]}, B: {a: [18, 8, 5, -90]}, gr: 'LR',
     pr: c => [K.stack(V(0, 0, c.bar.c.z + .45)), ...M.rod(.7), ...M.cable(V(0, 2.05, c.bar.c.z + .3), L => L.bar.c)]},
   'One-Arm Dumbbell Row': {at: 'floor', fc: ['soleR'], anc: ['Hips'], cam: -60, holdL: true,
@@ -481,7 +481,7 @@ const EX = {
     pr: c => [K.pad(c.A('LeftLeg').add(V(-.05, -.1, -.1)), c.A('LeftHand').add(V(-.05, -.08, .1)).setY(c.A('LeftLeg').y - .1), .3, .08), ...M.dbs('R')]},
   'Barbell Row': {bal: true, at: 'stand', bar: .55, A: {p: 50, tf: 5, l: [62, 10, 34], fl: true, a: [55, 10, 5, -90]}, B: {a: [42, 178, 112, -90]}, gr: 'LR', pr: () => M.bb()},
   'Machine Shoulder Press': {at: 'seat', A: {...SIT, a: [85, 78, 105, 0, 92]}, B: {a: [165, 72, 10, 0, 40]}, gr: 'LR',
-    pr: c => [seat(c), back(c, 'Head'), K.stack(c.t('Hips', 0, 0, -.65)), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(c.A(s + 'Arm').add(V(s === 'Left' ? .22 : -.22, -.1, -.3)), L => L.g(s).p))]},
+    pr: c => [seat(c), back(c, 'Head'), K.stack(c.t('Hips', 0, 0, -.65)), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(arcPiv(c.A(s + 'Hand'), c.B(s + 'Hand'), .7, true), L => L.g(s).p, .026))]},
   'Dumbbell Shoulder Press': {at: 'seat', A: {...SIT, a: [82, 88, 102, -90, 90]}, B: {a: [168, 80, 8, -90, 55]}, gr: 'LR', pr: c => [seat(c), back(c, 'Head'), ...M.dbs()]},
   'Cable Lateral Raise': {at: 'stand', cam: 25, A: {fl: true, aR: [18, -15, 12, 0], aL: [35, 70, 70, 0]}, B: {aR: [86, 90, 15, -10]}, gr: 'R',
     pr: c => [K.post(V(.62, 0, 0), 2.1, .035), ...M.handles('R'), ...M.cable(V(.6, .15, 0), L => L.g('Right').p)]},
@@ -516,8 +516,8 @@ const EX = {
   'Overhead Cable Triceps Extension': {at: 'stand', A: {fl: true, p: 25, lR: [30, 8, 15], lL: [12, 176, 10], a: [162, 12, 135, 0]}, B: {a: [160, 12, 8, 0]}, gr: 'LR',
     pr: c => [K.stack(V(0, 0, c.gm.z - 1)), ...M.rope(), ...M.cable(V(0, c.gm.y, c.gm.z - .85), L => L.gm())]},
   'Overhead Dumbbell Extension': {at: 'seat', A: {...SIT, a: [170, 6, 145, 0, -18]}, B: {a: [172, 6, 8, 0, -18]}, gr: 'LR', pr: c => [seat(c), back(c, 'Spine2'), ...M.db1()]},
-  'Triceps Dip Machine': {at: 'seat', A: {...SIT, a: [42, 176, 100, 0]}, B: {a: [8, 172, 5, 0]}, gr: 'LR',
-    pr: c => [seat(c), back(c, 'Head'), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(c.g(s).p.add(V(0, .05, -.45)), L => L.g(s).p))]},
+  'Triceps Dip Machine': {at: 'seat', A: {...SIT, a: [60, 176, 125, 0]}, B: {a: [8, 172, 5, 0]}, gr: 'LR',
+    pr: c => [seat(c), back(c, 'Head'), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(arcPiv(c.A(s + 'Hand'), c.B(s + 'Hand'), .55, true), L => L.g(s).p, .026))]},
   'Bench Dip': {at: 'hang', hy: .5, hand: 'flat', cam: -75, A: {p: 0, l: [62, 8, 0, 0], fl: false, a: [18, 178, 5, -90]}, B: {a: [58, 178, 95, -90], l: [72, 8, 0, 0]},
     pr: c => [K.pad(c.A('LeftHand').setX(0).add(V(0, -.07, -.48)), c.A('LeftHand').setX(0).add(V(0, -.07, -.06)), .5, .08)]},
   'Dumbbell Skull Crusher': {at: 'fix', y: .62, cam: -75, A: {...LIE, a: [98, 6, 5, 0]}, B: {a: [102, 6, 125, 0]}, gr: 'LR', pr: c => [rackBench(c), ...M.dbs()]},
@@ -531,7 +531,7 @@ const EX = {
   'Plank': {at: 'floor', fc: ['elbows', 'toes'], anc: ['LeftForeArm', 'RightForeArm', 'LeftToeBase', 'RightToeBase'], cam: -75,
     A: {p: 82, l: [0, 90, 0, 0], a: [82, 10, 90, 0]}, pr: () => []},
   'Crunch': {at: 'floor', fc: ['back'], anc: ['Hips'], cam: -75, A: {p: -90, l: [55, 8, 105], fl: true, nf: 12, a: [150, 70, 150, 0, 90]}, B: {tf: 32, nf: 25}, pr: () => []},
-  'Leg Press': {at: 'seat', y: .3, cam: -80, A: {p: -45, l: [140, 12, 120, 0], a: [25, 70, 30, 0]}, B: {l: [100, 12, 8, 0]}, gr: 'LR',
+  'Leg Press': {at: 'seat', y: .3, cam: -80, A: {p: -45, l: [137, 6, 92, 0], a: [25, 70, 30, 0]}, B: {l: [94, 6, 8, 0]}, gr: 'LR',
     pr: c => legPress(c)},
   'Hack Squat Machine': {at: 'stand', A: {p: -18, l: [-5, 12, 5], fl: true, a: [40, 65, 130, 0]}, B: {l: [80, 15, 115]}, gr: 'LR',
     pr: c => [...M.mpad(L => L.t('Hips', 0, -.05, -.15), L => L.t('Head', 0, .05, -.15), .38, .08), ...[.28, -.28].map(x => K.rail(c.t('Hips', 0, -.5, -.25).setX(x), c.t('Head', 0, .4, -.25).setX(x))),
@@ -562,7 +562,7 @@ const EX = {
       ...M.mpad(L => L.t('Hips', .25, 0, .14), L => L.t('Hips', -.25, 0, .14), .12, .12)]},
   'Barbell Hip Thrust': {holdFeet: true, at: 'floor', fc: ['soles'], anc: ['Spine2'], cam: -75, barHip: true, A: {p: -55, l: [50, 12, 100], fl: true, a: [30, 60, 40, -90]}, B: {p: -88, l: [5, 12, 92]}, gr: 'LR',
     pr: c => [K.pad(c.t('Spine2', 0, 0, -.16).setX(0), c.t('Spine2', 0, 0, -.16).setX(0).add(V(0, 0, -.5)), .45, .08), ...M.bb()]},
-  'Glute Bridge': {holdFeet: true, at: 'floor', fc: ['back', 'soles'], anc: ['Spine2'], cam: -75, holdA: true, A: {p: -90, l: [45, 10, 140], fl: true, a: [12, 60, 0, -90]}, B: {p: -62, l: [60, 10, 128]}, pr: () => []},
+  'Glute Bridge': {holdFeet: true, at: 'floor', fc: ['back', 'soles'], anc: ['Spine2'], cam: -75, holdA: true, A: {p: -90, l: [45, 10, 140], fl: true, a: [12, 60, 0, -90]}, B: {p: -118, l: [2, 10, 100]}, pr: () => []},  // höften upp: axlar, höft och knän i en rak linje
   'Hip Abduction Machine': {at: 'seat', cam: 25, A: {...SIT, l: [88, 2, 90], a: [25, 50, 30, 0]}, B: {l: [88, 38, 90]}, gr: 'LR',
     pr: c => [seat(c), back(c, 'Head'), ...['Left', 'Right'].flatMap(s => M.mpad(L => L.p(s + 'Leg').add(V(s === 'Left' ? .07 : -.07, 0, -.12)), L => L.p(s + 'Leg').add(V(s === 'Left' ? .07 : -.07, 0, .06)), .08, .1))]},
   'Cable Glute Kickback': {at: 'floor', fc: ['soleL'], anc: ['LeftFoot'], A: {p: 22, lL: [24, 8, 8], lR: [30, 8, 25, 10], fl: 'L', a: [92, 8, 20, -90]}, B: {lR: [30, 180, 10, 10]}, gr: 'LR',
