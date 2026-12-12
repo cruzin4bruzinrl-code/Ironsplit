@@ -866,7 +866,14 @@ h2,.h-big{font-size:1.45rem;font-weight:900;font-variation-settings:'wdth' 100;l
 /* startsidan: tvillingen står på en kulle under en sol som följer klockan */
 body[data-tab=today] .hd .brand{visibility:hidden}
 body[data-tab=today] .main{padding-top:0}
-.home{position:relative;height:min(70vh,560px);min-height:470px;margin:-.4rem -1.1rem 0;overflow:hidden}
+.home{position:relative;height:min(70vh,560px);min-height:220px;margin:-.4rem -1.1rem 0;overflow:hidden}
+/* hänvisning när det finns mer nedanför: ligger sist på första skärmen och leder ner dit */
+.more-hint{display:flex;align-items:center;gap:.45rem;width:max-content;margin:.8rem auto 0;min-height:2.9rem;padding:.55rem 1.15rem;border-radius:2rem;border:1.5px solid var(--line);background:var(--surface);color:var(--accent);font-weight:800;font-size:1.02rem;box-shadow:0 4px 0 rgba(90,60,30,.08)}
+.more-hint i{font-style:normal;display:inline-block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.more-hint i{animation:none}}
+body.fx-off .more-hint i{animation:none}
+[data-more]{scroll-margin-top:4.5rem}
 .home .sun{position:absolute;width:62px;height:62px;margin-left:-31px;border-radius:50%;background:#FFB23F;box-shadow:0 0 0 14px rgba(255,178,63,.2),0 0 0 30px rgba(255,178,63,.1)}
 [data-theme=dark] .home .sun,body[data-sky=night] .home .sun{background:#F4F1DE;box-shadow:0 0 0 12px rgba(244,241,222,.12)}
 .home .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px}
@@ -885,6 +892,18 @@ body[data-tab=today] .main{padding-top:0}
 .nx-t{font-size:1.75rem;font-weight:900;line-height:1.05;letter-spacing:-.015em}
 .nx-tx p{color:var(--ink2);margin:.25rem 0 0;font-size:1rem}
 .nx-card .btn{grid-column:1/-1;margin-top:.7rem;min-height:4.2rem;font-size:1.2rem}
+/* låg skärm: kompaktare kort och scen, så att Nästa-kortet ryms ovanför menyn */
+.home.tight .twin-say{font-size:1rem;padding:.7rem .95rem;top:1.7rem}
+.home.tight .twin-fig{top:6.6rem}
+.home.tight .orb{padding:.4rem .65rem;font-size:.78rem}.home.tight .orb b{font-size:1.1rem}
+.home.tight .orb.o0{top:8.4rem}.home.tight .orb.o1{top:7.4rem}.home.tight .orb.o2{top:11.6rem}
+.home.tight .hills{height:110px}
+.home.tiny .orb{display:none}.home.tiny .twin-fig{left:30%;right:30%}
+.home.tight+.nx-card{padding:.85rem 1rem;column-gap:.8rem}
+.home.tight+.nx-card .nx-ic{width:3.3rem;height:3.3rem;font-size:1.7rem}
+.home.tight+.nx-card .nx-t{font-size:1.45rem}
+.home.tight+.nx-card p{font-size:.95rem}
+.home.tight+.nx-card .btn{min-height:3.6rem;margin-top:.55rem}
 /* dagens stig */
 .trail{position:relative;margin:0 -.2rem}
 .trail svg{position:absolute;inset:0;width:100%;height:100%}
@@ -3063,8 +3082,24 @@ function render(){
   if(fresh&&!reduceMotion()){v.classList.add('view-in');clearTimeout(render._t);render._t=setTimeout(()=>v.classList.remove('view-in'),1000)}
   if(tab==='prog')drawChart();
   fxTint();
+  fitView();
   if(dlgR)dlgR();
 }
+/* det viktiga ska synas utan skrollning: hemscenen krymps så att hela Nästa-kortet får plats ovanför menyn,
+   och hänvisningen under det leder ner till resten (elementet med data-more) */
+function navTop(){const n=document.getElementById('tabbar');return (n?n.getBoundingClientRect().top:innerHeight)-8}
+function fitView(){
+  const v=document.getElementById('view'),home=v.querySelector('.home'),nx=v.querySelector('.nx-card');
+  if(home&&nx){
+    home.style.height='';home.classList.remove('tight','tiny');
+    const hint=v.querySelector('.more-hint'),fit=()=>home.offsetHeight+navTop()-10-((hint||nx).getBoundingClientRect().bottom+scrollY);
+    let h=fit();if(h<440){home.classList.add('tight');h=fit()}
+    if(h<290)home.classList.add('tiny'); // mycket låg skärm: mätknapparna finns ändå under Kropp
+    home.style.height=Math.max(220,Math.min(560,h))+'px';
+  }
+}
+function moreGo(){const t=document.querySelector('#view [data-more]');if(t)t.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'start'})}
+addEventListener('resize',fitView);
 function renderHeader(){
   const hl=gStep!==null&&GUIDE[gStep].tab==='settings'?' hl':'';
   document.getElementById('hd').innerHTML=`<div class="hd-in"><div class="brand" aria-label="IronSplit"><span class="brand-m" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-t">IRONSPLIT</span></div>
@@ -3229,7 +3264,8 @@ function viewToday(){
       ${twinOrbs(W).map((x,i)=>`<button class="orb o${i}" onclick="${x[2]}"><b>${x[0]}</b>${x[1]}</button>`).join('')}
     </section>
     ${next}
-    <h2 class="h-big">Dagens stig</h2>
+    <button class="more-hint" onclick="moreGo()">Resten av dagen <i aria-hidden="true">↓</i></button>
+    <h2 class="h-big" data-more>Dagens stig</h2>
     ${dayTrail(items,nx)}
     <button class="ask" onclick="openCoach()"><span aria-hidden="true">${IC.chat}</span>Osäker? Fråga Gemini vad du ska göra nu</button>`;
 }
