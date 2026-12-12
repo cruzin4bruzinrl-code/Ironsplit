@@ -886,6 +886,7 @@ body.fx-off .more-hint i{animation:none}
 .twin-say b{color:var(--accent)}
 .twin-fig{position:absolute;left:12%;right:12%;top:8.6rem;bottom:calc(1.6rem + 6px);z-index:2}
 .twin-fig .fig{width:100%;height:100%;display:block}
+.twin-prog{position:absolute;left:50%;bottom:-.3rem;transform:translateX(-50%);white-space:nowrap;padding:.2rem .7rem;border-radius:1rem;background:rgba(255,255,255,.85);font-size:.85rem;font-weight:800;color:#1E3A6E;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .twin-fig::after{content:'';position:absolute;left:30%;right:30%;bottom:4px;height:18px;border-radius:50%;background:rgba(20,40,20,.25);filter:blur(4px);z-index:-1}
 .home .orb{position:absolute;z-index:3;width:auto;height:auto;padding:.5rem .8rem;border-radius:1.1rem;border:1.5px solid var(--line);background:var(--surface);box-shadow:var(--shadow);color:var(--ink2);font-size:.85rem;line-height:1.15}
 .home .orb b{display:block;font-family:'Archivo',sans-serif;font-size:1.3rem;font-weight:900;color:var(--c)}
@@ -1582,7 +1583,7 @@ function figTick(now){
     const c=fcycle(D,now-FIG_T0,!!S.figSlow),J=fpose(D,c);
     // stora figurer visas i 3D när modellen har laddats; annars (och i listorna) den platta figuren
     const big=!svg.classList.contains('fig-sm');
-    if(!(big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex],look:'dots',dark:!!svg.closest('.fig-stage')||S.theme==='dark',calm:reduceMotion()||!!svg.parentNode.classList.contains('paused')})))svg.innerHTML=fdraw(D,J,c.t,c.e);
+    if(!(big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex],fill:svg.dataset.ex==='Twin'&&tab==='today'?DAY_FILL:1,look:'dots',dark:!!svg.closest('.fig-stage')||S.theme==='dark',calm:reduceMotion()||!!svg.parentNode.classList.contains('paused')})))svg.innerHTML=fdraw(D,J,c.t,c.e);
     svg._drawn=1;
     const cap=svg.closest('.fig-w');
     if(cap){
@@ -3256,8 +3257,10 @@ function nextItem(items){
   return open.find(x=>!x.t||toMin(x.t)+150>=m)||open[open.length-1];
 }
 const rowList=rows=>`<ol class="ck-list slim">${rows.map(x=>`<li class="ck${x.ok?' ok':''}${x.now?' now':''}" style="--c:${x.c}"><button onclick="${x.act}" aria-label="${escH(x.title)}${x.ok?', klart':''}"><span class="ck-box" aria-hidden="true">✓</span><span class="ck-t">${escH(x.title)}</span><span class="ck-r">${x.r||''}</span></button></li>`).join('')}</ol>`;
+let DAY_FILL=null;
 function viewToday(){
   const items=dayItems(),nx=nextItem(items),m=nowMin(),dow=new Date().getDay(),s=sessionFor(dow),cd=cardioFor(dow),P=S.profile||{},W=isoWeek();
+  const cnt=items.filter(x=>x.k!=='weigh'||x.ok),done=cnt.filter(x=>x.ok).length;DAY_FILL=cnt.length?done/cnt.length:1;
   let next;
   if(nx){
     const late=nx.t&&toMin(nx.t)+90<m,verb=nx.k==='meal'?'Ät '+nx.title.toLowerCase():nx.title;
@@ -3271,7 +3274,7 @@ function viewToday(){
       <svg class="hills" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true"><path class="h1" d="M0 70C80 28 160 38 232 68S340 58 400 42V150H0Z"/><path class="h2" d="M0 110C90 82 210 80 300 100S380 104 400 94V150H0Z"/></svg>
       <div class="kick home-day">${dayName()} · ${s?escH(s.title):cd?'Kondition':'Vilodag'}</div>
       <p class="twin-say" role="status">${twinSay(nx,P)}</p>
-      <div class="twin-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg></div>
+      <div class="twin-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg><span class="twin-prog">${done===cnt.length?'Allt klart idag ✓':`${done} av ${cnt.length} klart · du fylls på`}</span></div>
       ${twinOrbs(W).map((x,i)=>`<button class="orb o${i}" onclick="${x[2]}"><b>${x[0]}</b>${x[1]}</button>`).join('')}
     </section>
     ${next}

@@ -752,15 +752,15 @@ function poseAt(X3, st, c) {
 
 /* ── utseende: 'solid' (vanlig figur), 'dots' (punktmoln, som när en 3D-modell laddas) eller 'lines' (leder och ben
    som ljuspunkter, med rörelsespår och knävinkel). Samma rörelser och redskap i alla tre. ── */
-const LOOK = {mode: 'solid', dark: true, calm: false};
+const LOOK = {mode: 'solid', dark: true, calm: false, fill: null};
 const DOT = {body: [.43, .89, 1], hot: [1, .36, .2], prop: [.55, .64, .8]};
 const DOT_L = {body: [.1, .2, .42], hot: [.88, .2, .1], prop: [.62, .66, .74]};
 // prickarna lever i shadern: varje prick vandrar runt sin plats, några lossnar och stiger som gnistor, och ett mjukt ljusband
 // sveper uppåt genom kroppen (som när en 3D-modell byggs upp). uMove 0 = stilla (lugnt läge).
 function dotMaterial() {
   return new THREE.ShaderMaterial({transparent: true, depthWrite: false,
-    uniforms: {uScale: {value: 600}, uA: {value: 1}, uT: {value: 0}, uMove: {value: 1}, uK: {value: 1}, uRise: {value: 1}},
-    vertexShader: `attribute vec3 color; attribute float size; attribute float seed; uniform float uScale, uT, uMove, uK, uRise; varying vec3 vC; varying float vA;
+    uniforms: {uScale: {value: 600}, uA: {value: 1}, uT: {value: 0}, uMove: {value: 1}, uK: {value: 1}, uRise: {value: 1}, uFill: {value: 1}},
+    vertexShader: `attribute vec3 color; attribute float size; attribute float seed; uniform float uScale, uT, uMove, uK, uRise, uFill; varying vec3 vC; varying float vA;
       void main(){
         float s = seed, t = uT * uMove;
         vec3 p = position + vec3(sin(t * 1.3 + s * 40.), sin(t * 1.1 + s * 73.), cos(t * 1.7 + s * 29.)) * .0035 * uK * uMove;
@@ -768,7 +768,7 @@ function dotMaterial() {
         p.y += f * .16 * uK; p.x += sin(f * 5. + s * 60.) * .025 * uK; p.z += cos(f * 4. + s * 30.) * .025 * uK;
         vec4 w = modelMatrix * vec4(p, 1.);
         float band = smoothstep(.12, 0., abs(fract(w.y * .55 - t * .18) - .5)) * uMove;
-        vC = color * (1. + band * .9); vA = (1. - f) * (.75 + .25 * sin(t * 2. + s * 90.));
+        vC = color * (1. + band * .9); vA = (1. - f) * (.75 + .25 * sin(t * 2. + s * 90.)) * smoothstep(uFill, uFill - .03, s);
         vec4 mv = viewMatrix * w; gl_PointSize = size * uScale / -mv.z * (1. + band * .5); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `varying vec3 vC; varying float vA; uniform float uA; void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; gl_FragColor = vec4(vC, uA * vA * smoothstep(.5, .1, d)); }`});
 }
@@ -871,6 +871,9 @@ function applyLookTo(m, B, now) {
   const solid = LOOK.mode === 'solid';
   m.root.traverse(o => { if (o.isMesh) o.visible = solid; });
   const D = bodyDots(m), Sk = skelDots();
+  // tätheten: dagens framsteg (0–1) ger 30–100 % av prickarna; ändras mjukt
+  const fu = D.pts.material.uniforms.uFill, goal = LOOK.fill == null ? 1 : .3 + .7 * LOOK.fill;
+  fu.value += (goal - fu.value) * (LOOK.calm ? 1 : .04);
   if (LOOK.mode === 'dots') { updateBodyDots(m, now); if (!D.pts.parent) scene.add(D.pts); } else if (D.pts.parent) scene.remove(D.pts);
   if (LOOK.mode === 'lines') { updateSkel(m, now); if (!Sk.pts.parent) scene.add(Sk.pts); } else if (Sk.pts.parent) scene.remove(Sk.pts);
   for (const k in models) if (models[k] !== m && models[k].dots && models[k].dots.pts.parent) scene.remove(models[k].dots.pts);
@@ -907,6 +910,7 @@ function draw(svg, D, c, J, o = {}) {
   const v = view(svg, n), id = key + '|' + n, B = built[id] || (built[id] = build(m, n));
   if (!m.root.parent) { for (const k in models) if (models[k].root.parent) scene.remove(models[k].root); scene.add(m.root); }
   if (scene.userData.props !== B.group) { if (scene.userData.props) scene.remove(scene.userData.props); scene.add(B.group); scene.userData.props = B.group; }
+  if (o.fill != null) LOOK.fill = o.fill;
   if (o.look) LOOK.mode = o.look; if (o.dark != null) LOOK.dark = o.dark; if (o.calm != null) LOOK.calm = o.calm;
   const L = frameFor(m, B.X3, B.st, poseAt(B.X3, B.st, c));
   B.update(L);
