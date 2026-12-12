@@ -765,6 +765,13 @@ function poseAt(X3, st, c) {
 const LOOK = {mode: 'solid', dark: true, calm: false, fill: null};
 const DOT = {body: [.43, .89, 1], hot: [1, .36, .2], prop: [.55, .64, .8]};
 const DOT_L = {body: [.1, .2, .42], hot: [.88, .2, .1], prop: [.62, .66, .74]};
+// tvillingen på Idag: färgskiftning från fötterna (turkos) via bålen (lila) till huvudet (rosa)
+const RAIN = {dark: [[.25, .95, .85], [.62, .5, 1], [1, .45, .72]], light: [[0, .55, .58], [.43, .24, .86], [.88, .16, .5]]};
+function rainbow(y, pal, out) {
+  const k = Math.min(1, Math.max(0, y)) * 2, i = Math.min(1, Math.floor(k)), f = k - i, a = pal[i], b = pal[i + 1];
+  for (let j = 0; j < 3; j++) out[j] = a[j] + (b[j] - a[j]) * f;
+  return out;
+}
 // prickarna lever i shadern, som när en 3D-modell byggs upp:
 // - ett vågflöde glider över ytan (närliggande prickar rör sig tillsammans)
 // - kroppens prickar som inte är "fyllda" än (dagens framsteg) virvlar i ett moln runt kroppen och dras in när fyllnaden ökar
@@ -821,16 +828,22 @@ function bodyDots(m) {
   const jit = Float32Array.from(list, () => Math.random());
   return m.dots = {src, list, pts, jit};
 }
+const rc = [0, 0, 0];
 function updateBodyDots(m, now) {
   const D = bodyDots(m), pos = D.pts.geometry.getAttribute('position'), col = D.pts.geometry.getAttribute('color'), v = V(), pal = LOOK.dark ? DOT : DOT_L;
+  let lo = 1e9, hi = -1e9; if (D.lo == null) { D.lo = 0; D.hi = 1.75; }
   for (let k = 0; k < D.list.length; k++) {
     const [o, i] = D.list[k];
     o.applyBoneTransform(i, v.fromBufferAttribute(o.geometry.getAttribute('position'), i)).applyMatrix4(o.matrixWorld);
     pos.setXYZ(k, v.x, v.y, v.z);
     const mu = o.geometry.getAttribute('_muscle'), mw = o.geometry.getAttribute('_mw');
     const a = mu ? act[Math.round(mu.getX(i))] * Math.min(1, (mw ? mw.getX(i) : 0) * 2) : 0, tw = .82 + .18 * Math.sin(now * .003 + D.jit[k] * 40);
-    col.setXYZ(k, (pal.body[0] + (pal.hot[0] - pal.body[0]) * a) * tw, (pal.body[1] + (pal.hot[1] - pal.body[1]) * a) * tw, (pal.body[2] + (pal.hot[2] - pal.body[2]) * a) * tw);
+    if (v.y < lo) lo = v.y; if (v.y > hi) hi = v.y;
+    // höjd 0–1 från förra bildrutans lägsta till högsta prick
+    const bc = LOOK.rainbow ? rainbow((v.y - D.lo) / (D.hi - D.lo || 1), LOOK.dark ? RAIN.dark : RAIN.light, rc) : pal.body;
+    col.setXYZ(k, (bc[0] + (pal.hot[0] - bc[0]) * a) * tw, (bc[1] + (pal.hot[1] - bc[1]) * a) * tw, (bc[2] + (pal.hot[2] - bc[2]) * a) * tw);
   }
+  D.lo = lo; D.hi = hi;
   pos.needsUpdate = col.needsUpdate = true;
 }
 // redskapens punkter: utspridda över ytan, som barn till varje nät så att rörliga delar följer med
@@ -939,7 +952,7 @@ function draw(svg, D, c, J, o = {}) {
   const v = view(svg, n), id = key + '|' + n, B = built[id] || (built[id] = build(m, n));
   if (!m.root.parent) { for (const k in models) if (models[k].root.parent) scene.remove(models[k].root); scene.add(m.root); }
   if (scene.userData.props !== B.group) { if (scene.userData.props) scene.remove(scene.userData.props); scene.add(B.group); scene.userData.props = B.group; }
-  if (o.fill != null) LOOK.fill = o.fill;
+  if (o.fill != null) LOOK.fill = o.fill; LOOK.rainbow = n === 'Twin';
   if (o.look) LOOK.mode = o.look; if (o.dark != null) LOOK.dark = o.dark; if (o.calm != null) LOOK.calm = o.calm;
   const L = frameFor(m, B.X3, B.st, poseAt(B.X3, B.st, c));
   B.update(L);

@@ -886,7 +886,7 @@ body.fx-off .more-hint i{animation:none}
 .twin-say b{color:var(--accent)}
 .twin-fig{position:absolute;left:12%;right:12%;top:8.6rem;bottom:calc(1.6rem + 6px);z-index:2}
 .twin-fig .fig{width:100%;height:100%;display:block}
-.fly-dot{position:fixed;left:0;top:0;z-index:60;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#4F86FF;box-shadow:0 0 10px #8FB4FF;pointer-events:none}
+.fly-dot{position:fixed;left:0;top:0;z-index:60;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--h,#4F86FF);box-shadow:0 0 10px var(--h,#8FB4FF);pointer-events:none}
 .twin-fig.cheer .fig{animation:cheerGlow 2.6s ease-out}
 .twin-fig.cheer::before{content:'';position:absolute;left:5%;right:5%;top:0;bottom:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,230,140,.75),rgba(255,200,90,.25) 55%,transparent);animation:cheerHalo 2.6s ease-out forwards;z-index:-1}
 @keyframes cheerGlow{0%{filter:none}25%{filter:brightness(1.6) drop-shadow(0 0 14px #FFD873)}100%{filter:none}}
@@ -916,6 +916,29 @@ body.fx-off .more-hint i{animation:none}
 .home.tight+.nx-card .nx-t{font-size:1.45rem}
 .home.tight+.nx-card p{font-size:.95rem}
 .home.tight+.nx-card .btn{min-height:3.6rem;margin-top:.55rem}
+/* färgrikare Idag: varje sak har sin egen färg, himlen har mjuka färgmoln som glider */
+:root{--weigh:#2563C9;--m-frukost:#B45309;--m-lunch:#1F7A45;--m-mellanmal:#C0266D;--m-middag:#7A3FD1}
+[data-theme=light]{--hill1:#9BE0B0;--hill2:#4DBB7E}
+[data-theme=dark]{--weigh:#7FB0FF;--m-frukost:#FFC069;--m-lunch:#7CE0A0;--m-mellanmal:#FF8DC0;--m-middag:#C3A6FF}
+.home::before{content:'';position:absolute;inset:-20% -30% 25%;pointer-events:none;background:radial-gradient(38% 32% at 18% 32%,rgba(255,110,175,.34),transparent 70%),radial-gradient(34% 30% at 82% 22%,rgba(120,100,255,.30),transparent 70%),radial-gradient(44% 34% at 58% 62%,rgba(40,210,190,.28),transparent 70%);filter:blur(6px);animation:aurora 18s ease-in-out infinite alternate}
+[data-theme=dark] .home::before{opacity:.7}
+@keyframes aurora{0%{transform:translate(-5%,0) rotate(0)}100%{transform:translate(5%,4%) rotate(7deg)}}
+@media (prefers-reduced-motion:reduce){.home::before{animation:none}}
+body.fx-off .home::before{animation:none}
+.home .twin-say{border:2px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(120deg,#2EC4B6,#8A6CFF,#FF6FAE) border-box}
+.twin-prog{background:linear-gradient(90deg,#DDFBF6,#ECE6FF,#FFE4F1);color:#4A2E91}
+[data-theme=dark] .twin-prog{background:linear-gradient(90deg,#11403C,#2C2560,#52203F);color:#F3F5FA}
+.home .orb{background:color-mix(in srgb,var(--c) 11%,var(--surface));border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
+.nx-card{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,var(--surface)),var(--surface) 62%);border-color:color-mix(in srgb,var(--c) 45%,var(--line));box-shadow:0 6px 0 color-mix(in srgb,var(--c) 28%,transparent),0 14px 34px color-mix(in srgb,var(--c) 20%,transparent)}
+.nx-card .kick{color:var(--c)}
+.nx-ic{background:linear-gradient(140deg,color-mix(in srgb,var(--c) 32%,var(--surface)),color-mix(in srgb,var(--c) 12%,var(--surface)));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 40%,transparent)}
+.nx-card .btn.pri{background:var(--c);box-shadow:0 5px 0 color-mix(in srgb,var(--c) 62%,#000)}
+.nx-card .btn.pri:active{box-shadow:0 2px 0 color-mix(in srgb,var(--c) 62%,#000)}
+.trail .stop i{background:color-mix(in srgb,var(--c) 16%,var(--surface));border:2px solid color-mix(in srgb,var(--c) 55%,var(--line))}
+.trail .stop.now i{background:var(--c);border-color:var(--c)}
+.trail .stop span{border-left:5px solid var(--c)}
+.trail .stop.r span{border-left:1.5px solid var(--line);border-right:5px solid var(--c)}
+.trail .tr-path{stroke:color-mix(in srgb,var(--m-middag) 20%,var(--surface2))}
 /* dagens stig */
 .trail{position:relative;margin:0 -.2rem}
 .trail svg{position:absolute;inset:0;width:100%;height:100%}
@@ -3123,7 +3146,7 @@ function dayCheer(all){
   const t=tf.getBoundingClientRect(),src=(document.querySelector('#view .nx-card')||tf).getBoundingClientRect();
   const tx=t.left+t.width/2,ty=t.top+t.height*.45;
   if(!reduceMotion())for(let i=0;i<28;i++){
-    const d=document.createElement('i');d.className='fly-dot';document.body.append(d);
+    const d=document.createElement('i');d.className='fly-dot';d.style.setProperty('--h',['#2EC4B6','#8A6CFF','#FF6FAE','#FFB23F'][i%4]);document.body.append(d);
     const x0=src.left+src.width*(.15+Math.random()*.7),y0=src.top+10+Math.random()*30,mx=(x0+tx)/2+(Math.random()-.5)*140,my=Math.min(y0,ty)-40-Math.random()*60;
     d.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`,opacity:0},{transform:`translate(${mx}px,${my}px) scale(1)`,opacity:1,offset:.45},{transform:`translate(${tx+(Math.random()-.5)*40}px,${ty+(Math.random()-.5)*90}px) scale(.4)`,opacity:0}],
       {duration:900+Math.random()*500,delay:i*28,easing:'cubic-bezier(.3,.7,.3,1)'}).onfinish=()=>d.remove();
@@ -3267,9 +3290,9 @@ function slotNeed(sl){
 /* ═════════ IDAG ═════════ */
 function dayItems(){
   const dow=new Date().getDay(),s=sessionFor(dow),cd=cardioFor(dow),d=today(),C=activeCoach(),w=S.body[d]&&S.body[d].w;
-  const items=[{k:'weigh',sort:-1,t:'',title:'Väg dig',sub:w?`${kgTxt(w)} kg idag`:'På morgonen, före frukost',ok:!!w,c:'var(--accent)',act:'openWeigh()',btn:'Skriv in vikten'}];
+  const items=[{k:'weigh',sort:-1,t:'',title:'Väg dig',sub:w?`${kgTxt(w)} kg idag`:'På morgonen, före frukost',ok:!!w,c:'var(--weigh)',act:'openWeigh()',btn:'Skriv in vikten'}];
   SLOTS.forEach(([k,n])=>{const it=slotItems(k),ok=it.length>0,sum=it.reduce((a,x)=>a+(x.kcal||0),0),nd=slotNeed(k);
-    items.push({k:'meal',slot:k,sort:toMin(slotTime(k)),t:slotTime(k),title:n,sub:ok?`${kcalTxt(sum)} kcal loggat`:`Sikta på ungefär ${nd.kcal} kcal och ${nd.p} g protein.`,ok,c:'var(--food)',act:`openAdd('${k}')`,btn:'Logga '+n.toLowerCase()})});
+    items.push({k:'meal',slot:k,sort:toMin(slotTime(k)),t:slotTime(k),title:n,sub:ok?`${kcalTxt(sum)} kcal loggat`:`Sikta på ungefär ${nd.kcal} kcal och ${nd.p} g protein.`,ok,c:`var(--m-${k})`,act:`openAdd('${k}')`,btn:'Logga '+n.toLowerCase()})});
   if(s){
     const done=S.done[d]===s.id,run=C&&C.kind==='str';
     items.push({k:'train',sort:toMin(TRAIN_TIME),t:TRAIN_TIME,title:s.title,sub:done?`Klart ✓ ${sessionStats(s,d).sets} set sparade`:run?'Pågår – fortsätt där du var':`${s.muscles} · cirka ${estMin(s)} min`,ok:done,c:s.c,act:run?'coOpen()':`coStart('${s.id}')`,btn:run?'Fortsätt passet':'Starta passet',play:1});
@@ -3305,7 +3328,7 @@ function viewToday(){
       <div class="kick home-day">${dayName()} · ${s?escH(s.title):cd?'Kondition':'Vilodag'}</div>
       <p class="twin-say" role="status">${twinSay(nx,P)}</p>
       <div class="twin-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg><span class="twin-prog">${done===cnt.length?'Allt klart idag ✓':`${done} av ${cnt.length} klart · du fylls på`}</span></div>
-      ${twinOrbs(W).map((x,i)=>`<button class="orb o${i}" onclick="${x[2]}"><b>${x[0]}</b>${x[1]}</button>`).join('')}
+      ${twinOrbs(W).map((x,i)=>`<button class="orb o${i}" style="--c:${['var(--m-mellanmal)','var(--hard)','var(--m-middag)'][i]}" onclick="${x[2]}"><b>${x[0]}</b>${x[1]}</button>`).join('')}
     </section>
     ${next}
     <button class="more-hint" onclick="moreGo()">Resten av dagen <i aria-hidden="true">↓</i></button>
