@@ -451,15 +451,46 @@ body.fx-off .co-chg .chg-bar s,body.fx-off .co-chg em{animation:none}
 .m4.now{box-shadow:0 0 0 2px var(--c)}
 .m4 b{font-size:.82rem;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .m4 span{font-size:.72rem;font-weight:700;color:var(--muted)}
+.wk-ring{position:absolute;inset:0 0 1.1rem;width:100%;height:calc(100% - 1.1rem);pointer-events:none}
+.wk-ring path{fill:none;stroke-width:3.2;stroke-linecap:round}
+.wk-ring .bg{stroke:color-mix(in srgb,var(--ink) 10%,transparent)}.wk-ring .bg.cur{stroke:color-mix(in srgb,var(--ink) 22%,transparent)}
+.wk-ring .fg{stroke:#A47BEA}.wk-ring .fg.full{stroke:#7A3FD1;filter:drop-shadow(0 0 2px rgba(122,63,209,.6))}
+.ac .twin-fig{display:flex;flex-direction:column;justify-content:flex-end}
+.ac .twin-fig .fig,.ac .twin-fig canvas{flex:1;min-height:0}
+.tw-key{position:relative;display:flex;justify-content:center;align-items:center;gap:.3rem;font-size:.7rem;font-weight:800;color:var(--muted)}
+.tw-key i{width:.6rem;height:.6rem;border-radius:50%}.tw-key .k1{background:#F0A000}.tw-key .k2{background:#12B866;margin-left:.3rem}.tw-key .k3{background:#7A3FD1;margin-left:.3rem}
+.bm-r{grid-template-columns:1fr auto!important;row-gap:.1rem!important;font-size:.78rem!important}
+.bm-r .chg-bar{grid-column:1/-1;grid-row:2;height:.45rem}
+.bm-r em{font-style:normal;font-size:.72rem;font-weight:800;color:#0F9A55;text-align:right}
+.pr-b{display:grid;grid-template-columns:5.5rem 1fr;align-items:center;gap:.7rem;margin-top:.6rem;padding:.5rem .9rem .5rem .5rem;border-radius:1.2rem;background:linear-gradient(135deg,#FFF3CC,#FFE0B0);border:1.5px solid #F2C46B;animation:prIn .5s cubic-bezier(.2,1.4,.4,1) both}
+[data-theme=dark] .pr-b{background:linear-gradient(135deg,#3A2A08,#4A2A12);border-color:#7A5A20}
+.pr-b small{display:block;font-weight:800;font-size:.85rem;color:#8A4B00}.pr-b b{display:block;font:900 1.8rem/1.05 Archivo,sans-serif;color:#8A4B00}.pr-b span{font-size:.82rem;font-weight:700;color:var(--ink2)}
+[data-theme=dark] .pr-b small,[data-theme=dark] .pr-b b{color:#FFD27A}
+.pr-fig,.win-fig{position:relative;height:6.5rem}
+.co-rest:has(.pr-b) .ring{width:min(11.5rem,52vw)}.co-rest:has(.pr-b) .ring-t{font-size:3rem}
+.co-rest:has(.pr-b) .rest-next h3,.co-rest:has(.pr-b) .rest-next .spark{display:none}
+.pr-fig .fig,.pr-fig canvas{height:100%;width:100%;max-height:none}
+.pr-fig em,.win-fig em{position:absolute;left:50%;top:45%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#FFC94D;box-shadow:0 0 6px #FFB000;opacity:0;animation:spark 1.6s ease-out infinite}
+.pr-fig em:nth-of-type(2n),.win-fig em:nth-of-type(2n){background:#fff}
+.pr-fig em:nth-of-type(1),.win-fig em:nth-of-type(1){--x:-38px;--y:-30px}.pr-fig em:nth-of-type(2),.win-fig em:nth-of-type(2){--x:36px;--y:-36px;animation-delay:.2s}
+.pr-fig em:nth-of-type(3),.win-fig em:nth-of-type(3){--x:-44px;--y:12px;animation-delay:.4s}.pr-fig em:nth-of-type(4),.win-fig em:nth-of-type(4){--x:44px;--y:8px;animation-delay:.6s}
+.pr-fig em:nth-of-type(5),.win-fig em:nth-of-type(5){--x:-14px;--y:-46px;animation-delay:.8s}.pr-fig em:nth-of-type(6),.win-fig em:nth-of-type(6){--x:18px;--y:-48px;animation-delay:1s}
+.pr-fig em:nth-of-type(7),.win-fig em:nth-of-type(7){--x:-30px;--y:34px;animation-delay:1.2s}.pr-fig em:nth-of-type(8),.win-fig em:nth-of-type(8){--x:30px;--y:36px;animation-delay:1.4s}
+.win-fig em:nth-of-type(9){--x:-60px;--y:-10px;animation-delay:.3s}.win-fig em:nth-of-type(10){--x:60px;--y:-14px;animation-delay:.9s}
+@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
+@keyframes prIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.win-fig{height:11rem;margin:.3rem 0}.win-fig .fig,.win-fig canvas{height:100%;width:100%;max-height:none}
+.win-fig em{top:30%}
+@media (prefers-reduced-motion:reduce){.pr-fig em,.win-fig em{display:none}.pr-b{animation:none}}
 /* Kropp enligt A+C */
-.body-map{grid-template-columns:44% 1fr;grid-template-rows:auto;height:15rem;margin-top:.6rem}
+.body-map{grid-template-columns:36% 1fr;grid-template-rows:auto;height:14rem;margin-top:.6rem}
 .body-map .twin-fig{position:relative!important;inset:auto!important;min-height:0}
 .body-map .twin-fig::after{display:none}
 .tr-ask.bm-hist{flex-direction:row;justify-content:flex-start;width:100%;margin-top:.6rem;padding:.6rem 1rem;font-size:.95rem}
-.bm-h{flex-wrap:wrap}
-.bm-bars{display:flex;flex-direction:column;justify-content:center;gap:.4rem;background:none;border:0;padding:0;text-align:left;min-width:0}
+
+.bm-bars{width:100%;display:flex;flex-direction:column;justify-content:center;gap:.1rem;background:none;border:0;padding:0;text-align:left;min-width:0}
 .bm-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.85rem;color:var(--muted)}
-.bm-h b{font:900 1.15rem Archivo,sans-serif;color:#B26A00}
+.bm-h b{font:900 1.05rem Archivo,sans-serif;color:#B26A00;white-space:nowrap}
 [data-theme=dark] .bm-h b{color:#FFD27A}
 .bm-r{display:grid;grid-template-columns:3.2rem 1fr;align-items:center;gap:.4rem;font-size:.85rem;font-weight:800}
 .bm-r.rest span::after{content:' ·';color:var(--m-frukost)}
@@ -999,6 +1030,10 @@ body[data-tab=today] .hd .brand{visibility:hidden}
 body[data-tab=today] .main{padding-top:0}
 .home{position:relative;height:min(70vh,560px);min-height:220px;margin:-.4rem -1.1rem 0;overflow:hidden}
 /* hänvisning när det finns mer nedanför: ligger sist på första skärmen och leder ner dit */
+ #cue{position:fixed;left:50%;z-index:60;padding:.45rem 1rem;border-radius:2rem;background:var(--ink);color:var(--bg);font-weight:800;font-size:.9rem;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transform:translate(-50%,6px);pointer-events:none;transition:opacity .35s,transform .35s}
+#cue.show{opacity:.92;transform:translate(-50%,0);animation:cueBob 1.4s ease-in-out .35s 2}
+@keyframes cueBob{50%{transform:translate(-50%,4px)}}
+@media (prefers-reduced-motion:reduce){#cue.show{animation:none}}
 .more-hint{display:flex;align-items:center;gap:.45rem;width:max-content;margin:.8rem auto 0;min-height:2.9rem;padding:.55rem 1.15rem;border-radius:2rem;border:1.5px solid var(--line);background:var(--surface);color:var(--accent);font-weight:800;font-size:1.02rem;box-shadow:0 4px 0 rgba(90,60,30,.08)}
 .more-hint i{font-style:normal;display:inline-block;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
@@ -1769,8 +1804,8 @@ function figTick(now){
     const c=fcycle(D,now-FIG_T0,!!S.figSlow),J=fpose(D,c);
     // stora figurer visas i 3D när modellen har laddats; annars (och i listorna) den platta figuren
     const big=!svg.classList.contains('fig-sm');
-    const tw=svg.dataset.ex==='Twin',home=tw&&(tab==='today'||tab==='prog');
-    const ok3=big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex],fill:svg.dataset.fill?.25+.75*svg.dataset.fill:1,mw:svg.dataset.mw?(svg._mw||(svg._mw=JSON.parse(svg.dataset.mw))):home&&CHARGE?CHARGE.ch:null,rainbow:tw&&!home&&!svg.dataset.mw,hot:tw?(S.theme==='dark'?[1,.82,.35]:[.95,.55,0]):null,look:'dots',dark:!!svg.closest('.fig-stage')||S.theme==='dark',calm:reduceMotion()||!!svg.parentNode.classList.contains('paused')});
+    const tw=svg.dataset.ex==='Twin'||svg.dataset.ex==='Victory',home=tw&&(tab==='today'||tab==='prog');
+    const ok3=big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex],fill:svg.dataset.fill?.25+.75*svg.dataset.fill:1,mw:svg.dataset.mw?(svg._mw||(svg._mw=JSON.parse(svg.dataset.mw))):home&&CHARGE?CHARGE.ch:null,rainbow:false,hot:tw?(S.theme==='dark'?[1,.82,.35]:[.95,.55,0]):null,look:tw?'solid':'dots',mw2:tw?STRENGTH:null,dark:!!svg.closest('.fig-stage')||S.theme==='dark',calm:reduceMotion()||!!svg.parentNode.classList.contains('paused')});
     // tvillingen: vänta på 3D-modellen (upp till 30 s) hellre än att visa en annan, platt figur först
     if(!ok3&&!(tw&&big&&!(window.FIG3D&&FIG3D.failed)&&now<30000))svg.innerHTML=fdraw(D,J,c.t,c.e);
     svg._drawn=1;
@@ -1794,6 +1829,7 @@ const PH_PRESS=['Pressa ut','Sänk långsamt'],PH_UP=['Pressa upp','Sänk långs
 const FSEAT=x=>[['seat',x,132,36],['ln',[x-16,132],[x-16,170],0,'fe']];
 const FIGS={
  'Twin':{v:'f',A:{h:[100,86],l:[6,0],a:[4,0]},B:{sy:-3},pr:[],m:[],ph:['Andas in','Andas ut'],tp:[.6,1.8,.4,2.2,.4]},
+ 'Victory':{v:'f',A:{h:[100,86],l:[6,0],a:[4,0]},B:{sy:-3},pr:[],m:[],ph:['Klart!','Klart!'],tp:[.5,.8,.6,.8,.3]},
  'Machine Chest Press':{A:{h:[74,126],t:-10,l:[90,0],w:[68,90],af:.8},B:{w:[122,82],af:1},pr:[['stk',16,52,118],...FSEAT(74),['back',[60,128],[50,76]],['lev',[30,26],'wr'],['grip','wr']],m:['chest','delt','tri'],ph:PH_PRESS},
  'Incline Chest Press Machine':{A:{h:[76,126],t:-24,l:[90,0],w:[66,96],af:.7},B:{w:[104,40],af:1},pr:[['stk',16,52,118],...FSEAT(76),['back',[64,130],[42,78]],['lev',[26,120],'wr'],['grip','wr']],m:['chest','delt','tri'],ph:PH_PRESS},
  'Pec Deck':{v:'f',A:{h:[100,114],tf:.32,l:[10,0],a:[94,180]},B:{a:[38,176],af:.42},pr:[['ln',[100,118],[100,40],18,'fq'],['seat',100,120,48],['pad',['el',0,-6],6,'top'],['pad',['el2',0,-6],6,'top'],['grip','wr'],['grip','wr2']],m:['chest'],ph:['För ihop','Öppna långsamt']},
@@ -2964,8 +3000,9 @@ function coSetDone(){
   if(st.w){C.rest={end:Date.now()+60e3,dur:60,full:true};save();coNext();return}
   // laddningen före och efter setet, för ljuset i vilan
   const mm=(M3D[ex.n]||[[]])[0],lv=()=>{const c=muscleCharge().ch;return mm.length?mm.reduce((a,m)=>a+(c[m]||0),0)/mm.length:0},a0=lv();
+  const prev=Math.max(0,...Object.values(S.log[ex.n]||{}).flatMap(a=>(a||[]).filter(x=>x&&x.ok).map(x=>+x.kg||0)));
   const t=todaysSets(ex);t[st.k]={kg,reps,ok:true};
-  if(mm.length)C.flash={g:groupsOf(ex.n),a:a0,b:lv(),at:Date.now()};
+  C.flash={g:groupsOf(ex.n),a:a0,b:lv(),at:Date.now(),pr:prev>0&&kg>prev?{kg,prev,n:ex.n,sv:ex.sv}:null};
   if(st.k+1<n&&t[st.k+1]&&!t[st.k+1].ok)t[st.k+1].kg=kg;
   const last=st.k===n-1;
   C.rest={end:Date.now()+ex.rest*1000,dur:ex.rest,full:!last};
@@ -2979,7 +3016,7 @@ function coRestScreen(s,steps){
     <div class="co-kicker">Vila</div>
     <div class="ring"><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="108" class="ring-bg"/><circle id="co-ring" cx="120" cy="120" r="108" class="ring-fg" stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-r/C.rest.dur)}"/></svg>
       <div class="breath" aria-hidden="true"></div><div class="ring-t"><span id="co-rest">${fmt(r)}</span><small class="br-t" aria-hidden="true"><span>Andas in</span><span>Andas ut</span></small></div></div>
-    ${C.flash&&Date.now()-C.flash.at<6e4?`<div class="co-chg" style="--a:${C.flash.a.toFixed(2)};--b:${C.flash.b.toFixed(2)}"><span>⚡ ${C.flash.g.join(' och ')} laddas</span><b>${Math.round(C.flash.b*100)} %</b><i class="chg-bar"><s></s>${'<em></em>'.repeat(8)}</i></div>`:`<p class="co-center co-tip">${REST_TIPS[(C.i)%REST_TIPS.length]}</p>`}
+    ${C.flash&&C.flash.pr&&Date.now()-C.flash.at<6e4?prBanner(C.flash.pr):C.flash&&C.flash.g.length&&Date.now()-C.flash.at<6e4?`<div class="co-chg" style="--a:${C.flash.a.toFixed(2)};--b:${C.flash.b.toFixed(2)}"><span>⚡ ${C.flash.g.join(' och ')} laddas</span><b>${Math.round(C.flash.b*100)} %</b><i class="chg-bar"><s></s>${'<em></em>'.repeat(8)}</i></div>`:`<p class="co-center co-tip">${REST_TIPS[(C.i)%REST_TIPS.length]}</p>`}
     <div class="co-card rest-next">${strengthSpark(ex.n)}<p class="co-p" style="margin:0"><b>Sedan: set ${st.k+1} av ${setsFor(ex)}</b> · ${kgTxt(prev.ok?prev.kg:p.kg)} kg</p></div>
   </div>${foot(`<button class="co-btn" onclick="coSkipRest()">Jag är redo nu</button>`,`<div class="co-links"><button class="co-link" onclick="coMoreRest()">+30 sekunder</button></div>`)}`;
 }
@@ -2995,6 +3032,11 @@ function strengthSpark(n){
   const d=pts[pts.length-1]-pts[0];
   return `<h3>Din styrka <small>${kgTxt(pts[0])} → ${kgTxt(pts[pts.length-1])} kg${d>0?' ↑':''}</small></h3>${sparkSVG(pts)}`;
 }
+/* nytt rekord: tvillingen lyser i muskeln som slog rekordet, med gnistor */
+function prBanner(r){
+  const mw={};((M3D[r.n]||[[]])[0]).forEach(m=>mw[m]=1);
+  return `<div class="pr-b" role="status"><div class="pr-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" data-mw='${JSON.stringify(mw)}' aria-hidden="true"></svg>${'<em></em>'.repeat(8)}</div><div><small>Nytt rekord 🏆</small><b>${kgTxt(r.kg)} kg</b><span>${escH(r.sv)} · förra bästa ${kgTxt(r.prev)} kg</span></div></div>`;
+}
 function coSkipRest(){S.coach.rest=null;save();coRender();coSay()}
 function coMoreRest(){const R=S.coach.rest;R.end+=30e3;R.dur+=30;save();coRender()}
 
@@ -3002,6 +3044,7 @@ function coRate(st,s){
   const ex=allEx(s)[st.ei];
   return `<div class="co-body">${restBanner()}
     <div class="co-kicker">${ex.sv} – klart ✓</div>
+    ${S.coach.flash&&S.coach.flash.pr&&S.coach.flash.pr.n===ex.n&&Date.now()-S.coach.flash.at<12e4?prBanner(S.coach.flash.pr):''}
     <div class="co-h">Hur kändes det?</div>
     <p class="co-p">Tänk på det sista setet. Svaret styr vilken vikt jag föreslår nästa gång.</p>
     <div class="rate">
@@ -3036,10 +3079,10 @@ function coDone(st,s){
   const C=S.coach,{sets,vol,prs}=sessionStats(s,today()),min=Math.max(1,Math.round((Date.now()-C.started)/6e4)),nx=nextSession();
   return `<div class="co-body">
     <div class="co-kicker">Passet är klart</div><div class="co-h">Bra jobbat! 💪</div>
+    ${C.kind==='str'?`<div class="win-fig">${'<em></em>'.repeat(10)}<svg class="fig" viewBox="0 0 200 180" data-ex="Victory" data-mw='${JSON.stringify(sessionMW(s))}' aria-hidden="true"></svg></div>`:''}
     <div class="co-tiles"><div><b>${min}</b><span>${min===1?'minut':'minuter'}</span></div><div><b>${sets}</b><span>set</span></div><div><b>${vol>=1000?kgTxt(Math.round(vol/100)/10):vol}</b><span>${vol>=1000?'ton':'kg'} lyft</span></div></div>
     ${prs.length?`<div class="co-sug"><b>Nya rekord 🏆</b><br>${prs.join('<br>')}</div>`:''}
-    <div class="co-card"><h3>Nu</h3><p class="co-p" style="margin:0">Ät din måltid efter träningen inom ett par timmar: protein och kolhydrater. Drick vatten.</p></div>
-    <div class="co-card"><h3>Nästa pass</h3><p class="co-p" style="margin:0">${nx.title} på ${nx.day.toLowerCase()} kl ${TRAIN_TIME}.</p></div>
+    <div class="co-card"><p class="co-p" style="margin:0"><b>Nu:</b> ät protein och kolhydrater inom ett par timmar och drick vatten.<br><b>Nästa pass:</b> ${nx.title} på ${nx.day.toLowerCase()} kl ${TRAIN_TIME}.</p></div>
   </div>${foot(`<button class="co-btn" onclick="coSave()">Spara passet</button>`,backLink())}`;
 }
 function coSave(){
@@ -3281,9 +3324,9 @@ const IC={
 const TABS=[['today','Idag'],['week','Träna'],['food','Mat'],['prog','Kropp']];
 
 /* ─── rendering ─── */
-function go(t){if(t!=='settings'&&tab!=='settings')prevTab=t;else if(t==='settings'&&tab!=='settings')prevTab=tab;tab=t;render();window.scrollTo(0,0)}
+function go(t){if(t!=='settings'&&tab!=='settings')prevTab=t;else if(t==='settings'&&tab!=='settings')prevTab=tab;tab=t;render();window.scrollTo(0,0);cueSoon()}
 function render(){
-  applyLook();
+  applyLook();STRENGTH=strengthLayer().g;
   document.body.dataset.tab=tab;
   renderHeader();renderTabs();
   const v=document.getElementById('view');
@@ -3330,7 +3373,34 @@ function dayCheer(all){
       s.style.cssText=`left:50%;top:45%;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;animation-delay:${i*40}ms;font-size:${.8+Math.random()*.9}rem`;tf.append(s);setTimeout(()=>s.remove(),1900)}
   },reduceMotion()?0:1100);
 }
-function moreGo(){const t=document.querySelector('#view [data-more]');if(t)t.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'start'})}
+/* skrolltips: när en sida eller ruta har mer innehåll än som syns visas en tillfällig markering
+   (nedanför eller ovanför) som försvinner efter några sekunder eller när man skrollar */
+let CUE_K='',CUE_T=0;
+const cueSoon=()=>setTimeout(()=>{CUE_K='';scrollCue()},700);
+function cueTarget(){
+  const bg=document.getElementById('dlg-bg');if(bg&&bg.classList.contains('show'))return document.getElementById('dlg');
+  const co=document.getElementById('coach');if(co&&co.offsetParent!==null&&getComputedStyle(co).display!=='none'){const b=co.querySelector('.co-body');if(b)return b}
+  return document.scrollingElement;
+}
+function scrollCue(){
+  const el=cueTarget();if(!el)return;
+  const win=el===document.scrollingElement,h=win?innerHeight:el.clientHeight,top=win?scrollY:el.scrollTop,over=el.scrollHeight-h;
+  const nav=win?navTop():el.getBoundingClientRect().bottom,dir=over<24?'':top<8?'down':top>8?'up':'';
+  const k=(win?'w'+tab:el.id||'co')+':'+dir+':'+Math.round(el.scrollHeight/80);
+  if(k===CUE_K)return;CUE_K=k;
+  let c=document.getElementById('cue');if(!dir){if(c)c.classList.remove('show');return}
+  if(!c){c=document.createElement('div');c.id='cue';c.setAttribute('aria-hidden','true');document.body.appendChild(c)}
+  const r=win?{top:(document.querySelector('header')||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom}:el.getBoundingClientRect();
+  c.textContent=dir==='down'?'Mer nedanför ↓':'↑ Mer ovanför';
+  c.style.top=(dir==='down'?Math.min(nav,innerHeight)-52:Math.max(8,(win?r.top:r.top)+10))+'px';
+  c.classList.add('show');c._el=el;c._st=top;clearTimeout(CUE_T);CUE_T=setTimeout(()=>c.classList.remove('show'),3500);
+}
+{let t=0;const kick=()=>{clearTimeout(t);t=setTimeout(scrollCue,450)};
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});
+  // tipset försvinner först när just den sidan eller rutan faktiskt skrollats
+  addEventListener('scroll',()=>{const c=document.getElementById('cue');if(!c||!c._el)return;const t=c._el===document.scrollingElement?scrollY:c._el.scrollTop;if(Math.abs(t-c._st)>12)c.classList.remove('show')},true);
+  addEventListener('resize',()=>{CUE_K='';kick()});
+  addEventListener('load',()=>setTimeout(()=>{CUE_K='';scrollCue()},1500));}
 addEventListener('resize',fitView);
 function renderHeader(){
   const hl=gStep!==null&&GUIDE[gStep].tab==='settings'?' hl':'';
@@ -3474,7 +3544,23 @@ function muscleCharge(){
   return{ch,groups,pct:Math.round(groups.reduce((a,x)=>a+x.c,0)/groups.length*100)};
 }
 const groupsOf=n=>{const mm=M3D[n];return mm?MGROUP.filter(([,ms])=>ms.some(m=>mm[0].includes(m))).map(([g])=>g):[]};
-let CHARGE=null;
+let CHARGE=null,STRENGTH=null;
+const e1rm=a=>Math.max(0,...(a||[]).filter(x=>x&&x.ok).map(x=>(+x.kg||0)*(1+(+x.reps||0)/30)));
+/* 0,15 = tränad, fullt = 40 % starkare än första gången (uppskattat max av vikt × reps) */
+function weekRing(){
+  const st=parseD(S.start),need=SESSIONS.length||1,pw=programWeek().w,R=47,gap=3,seg=360/BLOCK;
+  const fill=[...Array(BLOCK)].map((_,i)=>{let c=0;for(let d=0;d<7;d++){const x=new Date(st);x.setDate(st.getDate()+7*((programWeek().block-1)*BLOCK+i)+d);if(S.done[ds(x)])c++}return Math.min(1,c/need)});
+  const arc=(a0,a1)=>{const p=a=>[50+R*Math.sin(a*Math.PI/180),50-R*Math.cos(a*Math.PI/180)].map(v=>v.toFixed(2)).join(' ');return `M${p(a0)}A${R} ${R} 0 0 1 ${p(a1)}`};
+  return `<svg class="wk-ring" viewBox="0 0 100 100" aria-hidden="true">${fill.map((f,i)=>{const a0=i*seg+gap/2,a1=(i+1)*seg-gap/2;return `<path d="${arc(a0,a1)}" class="bg${i+1===pw?' cur':''}"/>${f>0?`<path d="${arc(a0,a0+(a1-a0)*f)}" class="fg${f>=1?' full':''}"/>`:''}`}).join('')}</svg>`;
+}
+function strengthLayer(){
+  const g={},gain={};
+  for(const n in S.log){const mm=M3D[n];if(!mm)continue;const ds=Object.keys(S.log[n]).sort().filter(d=>e1rm(S.log[n][d])>0);if(!ds.length)continue;
+    // bästa av de tre senaste passen, så att en lätt dag inte sänker kurvan
+    const r=ds.length>1?Math.max(...ds.slice(1).slice(-3).map(d=>e1rm(S.log[n][d])))/e1rm(S.log[n][ds[0]])-1:0;
+    mm[0].forEach(m=>{gain[m]=Math.max(gain[m]??-1,r);g[m]=Math.max(g[m]||0,Math.min(1,.15+Math.max(0,r)/.4*.85))})}
+  return{g,gain,groups:MGROUP.map(([gr,ms])=>({g:gr,v:Math.max(-1,...ms.map(m=>gain[m]??-1))}))};
+}
 function openCharge(){
   const C=muscleCharge(),ready=C.groups.filter(x=>!x.rest).map(x=>x.g);
   openDlg(`<div class="sh-top"><div><div class="sh-t">Din laddning ⚡ ${C.pct} %</div><div class="sh-sub">Varje set du loggar laddar musklerna som jobbar. Laddningen slocknar sakta under fem dagar, så det som slocknar är det som ska tränas härnäst.</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
@@ -3520,7 +3606,7 @@ function viewToday(){
   return `<section class="home ac" aria-label="Din tvilling">
       <div class="ac-top"><div class="kick">${dayName()} · ${s?escH(s.title):cd?'Kondition':'Vilodag'}</div><h1 class="ac-hi">${hi}</h1><p class="ac-say" role="status">${twinSay(nx,P)}</p></div>
       <div class="ac-card">
-        <div class="twin-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg></div>
+        <div class="twin-fig">${weekRing()}<svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg><span class="tw-key"><i class="k1"></i>laddad <i class="k2"></i>starkare <i class="k3"></i>veckor</span></div>
         <div class="ac-side">
           <button class="ac-chip chg" onclick="openCharge()"><b>⚡ ${CHARGE.pct} %</b><span>laddad</span></button>
           <button class="ac-chip ok" onclick="openCharge()"><span>● Redo</span><b>${ready.length===MGROUP.length?'Hela kroppen':ready.length?ready.join(', '):'Vila idag'}</b></button>
@@ -3530,7 +3616,6 @@ function viewToday(){
       </div>
     </section>
     ${next}
-    <button class="more-hint" onclick="moreGo()">Resten av dagen <i aria-hidden="true">↓</i></button>
     <h2 class="h-big" data-more>Dagens stig</h2>
     ${dayTrail(items,nx)}
     <button class="ask" onclick="openCoach()"><span aria-hidden="true">${IC.chat}</span>Osäker? Fråga Gemini vad du ska göra nu</button>`;
@@ -3565,7 +3650,7 @@ function openCoach(){
 }
 
 /* ─── dialoger ─── */
-function openDlg(html){dlgR=null;document.getElementById('dlg').innerHTML=`<div class="sh-grip"></div>${html}`;document.getElementById('dlg-bg').classList.add('show');document.getElementById('dlg').scrollTop=0}
+function openDlg(html){dlgR=null;document.getElementById('dlg').innerHTML=`<div class="sh-grip"></div>${html}`;document.getElementById('dlg-bg').classList.add('show');document.getElementById('dlg').scrollTop=0;cueSoon()}
 function closeDlg(){const had=!!EDS;dlgR=null;EDS=null;document.getElementById('dlg-bg').classList.remove('show');if(had)render()}
 function stepVal(id,d,min,dec){const el=document.getElementById(id);let v=(parseFloat(String(el.value).replace(',','.'))||0)+d;v=Math.max(min,+v.toFixed(dec));el.value=v}
 function openWeigh(){
@@ -4014,7 +4099,7 @@ function viewProg(){
       <div class="twin-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg></div>
       <button class="bm-bars" onclick="openCharge()" aria-label="Laddning per muskelgrupp, ${CHARGE.pct} procent">
         <div class="bm-h"><span>Laddning</span><b>⚡ ${CHARGE.pct} %</b></div>
-        ${CHARGE.groups.map(x=>`<div class="bm-r${x.rest?' rest':''}"><span>${x.g}</span><i class="chg-bar" style="--v:${x.c.toFixed(2)}"></i></div>`).join('')}
+        ${(()=>{const SG=strengthLayer().groups;return CHARGE.groups.map((x,i)=>{const v=SG[i].v;return `<div class="bm-r${x.rest?' rest':''}"><span>${x.g}</span><i class="chg-bar" style="--v:${x.c.toFixed(2)}"></i><em>${v>0?'+'+Math.round(v*100)+' %':''}</em></div>`}).join('')})()}
       </button>
     </section>
     <div class="stat3">

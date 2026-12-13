@@ -17,6 +17,8 @@ const UP = V(0, 1, 0), X = V(1, 0, 0), Z = V(0, 0, 1);
 
 let renderer, scene, camera, toonGrad;
 const act = new Float32Array(MUSCLES.length), uAct = {value: act};
+// styrkelagret (o.mw2): en bestående färg per muskel under dagens glöd; uHot = glödens färg
+const act2 = new Float32Array(MUSCLES.length), uAct2 = {value: act2}, uHot = {value: new THREE.Color(.92, .12, .07)}, uC2 = {value: new THREE.Color(.05, .78, .4)};
 const models = {};               // 'man' | 'kvinna' -> {root, bones, rest, S}
 let loading = null;
 
@@ -37,22 +39,23 @@ function muscleShader(mat, geo) {
   geo.setAttribute('aMw', geo.getAttribute('_mw'));
   geo.setAttribute('aFs', geo.getAttribute('_fs'));
   mat.onBeforeCompile = s => {
-    s.uniforms.uAct = uAct;
+    s.uniforms.uAct = uAct; s.uniforms.uAct2 = uAct2; s.uniforms.uHot = uHot; s.uniforms.uC2 = uC2;
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute float aMuscle; attribute float aMw; attribute float aFs; uniform float uAct[${MUSCLES.length}];
-      varying float vA; varying float vMw; varying float vS;`)
+      attribute float aMuscle; attribute float aMw; attribute float aFs; uniform float uAct[${MUSCLES.length}]; uniform float uAct2[${MUSCLES.length}];
+      varying float vA; varying float vB; varying float vMw; varying float vS;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-      vA = uAct[int(aMuscle + .5)]; vMw = aMw; vS = aFs;
+      vA = uAct[int(aMuscle + .5)]; vB = uAct2[int(aMuscle + .5)]; vMw = aMw; vS = aFs;
       transformed += objectNormal * vA * aMw * .004;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying float vA; varying float vMw; varying float vS;`)
+      uniform vec3 uHot; uniform vec3 uC2; varying float vA; varying float vB; varying float vMw; varying float vS;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      float k = vA * smoothstep(.02, .6, vMw);
+      float k = vA * smoothstep(.02, .6, vMw), k2 = vB * smoothstep(.02, .6, vMw);
       float fib = .86 + .14 * smoothstep(-.7, .7, sin(vS));
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.92, .12, .07) * fib, k * .7);
+      diffuseColor.rgb = mix(diffuseColor.rgb, uC2 * fib, k2 * .65);
+      diffuseColor.rgb = mix(diffuseColor.rgb, uHot * fib, k * .7);
       diffuseColor.rgb *= 1. - .28 * vA * smoothstep(.0, .12, vMw) * (1. - smoothstep(.12, .3, vMw));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      totalEmissiveRadiance += vec3(.5, .03, .02) * k * .35;`);
+      totalEmissiveRadiance += uHot * k * .4 + uC2 * k2 * .12;`);
   };
 }
 function outline(mesh) {
@@ -504,6 +507,8 @@ const EX = {
   'Bent-Over Reverse Fly': {bal: true, at: 'stand', cam: 30, A: {p: 55, l: [67, 10, 46], fl: true, a: [55, 0, 15, 0]}, B: {a: [88, 95, 15, 0]}, gr: 'LR', pr: () => M.dbs()},
   // tvillingen på startsidan: står avslappnat och andas
   'Twin': {at: 'stand', cam: -20, noFloor: true, A: {fl: true, a: [7, 90, 14, 0]}, B: {sh: 6, a: [10, 90, 18, 0], nf: -4}, pr: () => []},
+  // segerpose när passet är klart: armarna upp i ett V
+  'Victory': {at: 'stand', cam: -20, noFloor: true, A: {fl: true, a: [7, 90, 14, 0]}, B: {a: [155, 75, 25, 0]}, pr: () => []},
   'Dumbbell Shrug': {at: 'stand', cam: 25, A: {fl: true, a: [5, 90, 3, 0]}, B: {sh: 30}, gr: 'LR', pr: () => M.dbs()},
   'Cable Shrug': {at: 'stand', cam: 25, A: {fl: true, a: [5, 90, 3, 0]}, B: {sh: 30}, gr: 'LR',
     // kabeltorn framför, kablarna går från den nedre trissan upp till händerna
@@ -966,6 +971,8 @@ function draw(svg, D, c, J, o = {}) {
   // o.mw: egen styrka per muskel 0–1 (t.ex. hur laddad den är), o.hot: egen glödfärg
   if (o.mw) for (const k in o.mw) { const i = MUSCLES.indexOf(k); if (i > 0) act[i] = Math.max(act[i], o.mw[k]); }
   LOOK.hot = o.hot || null;
+  uHot.value.setRGB(...(o.hot || [.92, .12, .07]));
+  act2.fill(0); if (o.mw2) for (const k in o.mw2) { const i = MUSCLES.indexOf(k); if (i > 0) act2[i] = o.mw2[k]; }
   const w = Math.max(1, Math.round(v.canvas.clientWidth * Math.min(devicePixelRatio, 2))), h = Math.max(1, Math.round(v.canvas.clientHeight * Math.min(devicePixelRatio, 2)));
   if (v.canvas.width !== w || v.canvas.height !== h) { v.canvas.width = w; v.canvas.height = h; }
   const sz = renderer.getSize(new THREE.Vector2());
