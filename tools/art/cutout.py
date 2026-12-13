@@ -12,7 +12,7 @@ POCKET = 1500  # minsta storlek (pixlar) för en innesluten bakgrundsficka
 WHITE = 252   # så vitt att det bara kan vara bakgrund (skorna är skuggade och mörkare)
 
 def cutout(path):
-    im = np.asarray(Image.open(path).convert('RGB')).astype(np.int16)
+    im = np.asarray((Image.open(path) if isinstance(path, str) else path).convert('RGB')).astype(np.int16)
     h, w, _ = im.shape
     mx, mn = im.max(2), im.min(2)
     L = im.mean(2)

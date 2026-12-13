@@ -1,6 +1,6 @@
 // IronSplit service worker – gör appen snabb och användbar offline.
 // Din data ligger i telefonens lagring (localStorage) och påverkas inte av uppdateringar.
-const CACHE = 'ironsplit-v59';
+const CACHE = 'ironsplit-v60';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './fig3d.min.js', './models/man.glb', './models/kvinna.glb'];
 
 self.addEventListener('install', e => {
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
   }
   // gymredskapen och tvillingens bilder hämtas när en övning visas första gången och sparas sedan för offline
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
-    if (r.ok && (req.url.includes('/models/gym/') || req.url.includes('/assets/twin/'))) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    if (r.ok && (req.url.includes('/models/gym/') || req.url.includes('/assets/'))) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return r;
   })));
 });
