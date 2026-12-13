@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07090D">
+<meta name="theme-color" content="#FFF8EF">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>IronSplit</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%230E1024'/%3E%3Crect x='16' y='46' width='68' height='8' rx='4' fill='%237C6CF6'/%3E%3Crect x='22' y='32' width='13' height='36' rx='6' fill='%237C6CF6'/%3E%3Crect x='65' y='32' width='13' height='36' rx='6' fill='%232DD4BF'/%3E%3C/svg%3E">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://world.openfoodfacts.org" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <script>try{const s=JSON.parse(localStorage.getItem('is5')||'{}');document.documentElement.dataset.size=s.textSize||'normal';document.documentElement.dataset.theme=s.theme||'light'}catch(e){}</script>
@@ -458,7 +458,7 @@ body.fx-off .co-chg .chg-bar s,body.fx-off .co-chg em{animation:none}
 .rest-next h3{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
 .rest-next h3 small{font-weight:800;color:var(--m-lunch);font-size:.9rem}
 .spark{display:block;width:100%;height:3rem;margin:.2rem 0 .4rem;overflow:visible}
-.food-map{grid-template-columns:42% 1fr;grid-template-rows:auto;height:15.5rem;margin-top:.6rem}
+.food-map{grid-template-columns:42% 1fr;grid-template-rows:auto;height:15.3rem;margin-top:.6rem}
 .food-map .twin-fig{position:relative!important;inset:auto!important;min-height:0;display:flex;flex-direction:column}
 .food-map .twin-fig .fig{flex:1;min-height:0}
 .food-map .twin-fig::after{display:none}
@@ -921,14 +921,19 @@ html[data-size=xstor] .big b{font-size:2.6rem}
 /* Animerade figurer */
 .fig-w{margin:1rem 0 0;border-radius:1.1rem;background:var(--surface);border:1.5px solid var(--line);overflow:hidden}
 .fig-stage:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-.fig-stage{position:relative;cursor:pointer;background:radial-gradient(90% 80% at 50% 40%,#1B2440,#0C1020);overflow:hidden}
+.fig-stage{position:relative;cursor:pointer;background:radial-gradient(70% 55% at 50% 38%,rgba(255,255,255,.75),transparent 70%),linear-gradient(180deg,#CFEBFF 0%,#E6F4FF 58%,#F1DDBF 58.5%,#E6CBA3 100%);overflow:hidden}
+[data-theme=dark] .fig-stage{background:radial-gradient(90% 80% at 50% 40%,#1B2440,#0C1020)}
+/* ljus studio: texten blir en ljus etikett i stället för ett mörkt band */
+html:not([data-theme=dark]) .fig-say{left:50%;right:auto;bottom:.5rem;transform:translateX(-50%);width:max-content;max-width:92%;padding:.3rem 1rem .35rem!important;border-radius:1rem;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--ink);text-shadow:none;box-shadow:0 3px 10px rgba(40,30,20,.12)}
+html:not([data-theme=dark]) .fig-say small{color:var(--ink2)}
+html:not([data-theme=dark]) .fig-say.swap{transform:translate(-50%,8px)}
 .fig-halo{position:absolute;left:50%;top:44%;width:80%;aspect-ratio:1;margin:-40% 0 0 -40%;border-radius:50%;background:radial-gradient(closest-side,rgba(110,170,255,.28),rgba(162,116,255,.12) 60%,transparent);pointer-events:none;transition:transform .2s linear}
 .fig-stage .fig{position:relative}
 .fig-say{position:absolute;left:0;right:0;bottom:0;padding:1.6rem 0 .7rem;background:linear-gradient(transparent,rgba(12,16,32,.85) 60%);display:grid;justify-items:center;color:#F2F5FF;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6);transition:opacity .2s ease,transform .35s cubic-bezier(.2,.8,.2,1)}
 .fig-say.swap{opacity:0;transform:translateY(8px)}
 .fig-say b{font-size:1.7rem;font-weight:900;letter-spacing:-.01em;line-height:1.1}
 .fig-say small{font-size:1rem;color:#AEB8D6;min-height:1.2em}
-.fig-stage .fig-pz{background:#0C1020;color:#F2F5FF;border-color:#3A4466}
+.fig-stage .fig-pz{background:var(--surface);color:var(--ink);border-color:var(--line)}
 .fig{display:block;width:100%;height:auto;aspect-ratio:200/180;max-height:36vh;margin:0 auto}
 .fig path,.fig circle{stroke-linecap:round;stroke-linejoin:round}
 .fig .fo{stroke:#2B2B3A;fill:none}
@@ -1175,7 +1180,7 @@ body.fx-off .home::before{animation:none}
 .sky-day{--sky:linear-gradient(180deg,#9FD8FF,#D6EFFF 55%,#F1FAFF);--hA:#9BE0B0;--hB:#4DBB7E}
 .sky-dusk{--sky:linear-gradient(180deg,#F59B7A,#E9A5C8 50%,#C8B9F2);--hA:#8FC79A;--hB:#5A9E77}
 .sky-night{--sky:linear-gradient(180deg,#1B1F4B,#2B2D6A 55%,#3E3B82);--hA:#2F6B5A;--hB:#1F4F45}
-.tab-say{margin:.1rem 0 .5rem}
+.tab-say{margin:.05rem 0 .4rem}
 html[data-size=xstor] .body-map,html[data-size=stor] .body-map,html[data-size=xstor] .food-map,html[data-size=stor] .food-map{height:auto}
 html[data-size=xstor] .body-map .twin-fig,html[data-size=stor] .body-map .twin-fig,html[data-size=xstor] .food-map .twin-fig,html[data-size=stor] .food-map .twin-fig{height:16rem}
 .fm-side,.bm-bars{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:1.1rem;padding:.5rem .65rem!important;align-self:center}
@@ -1186,6 +1191,28 @@ html[data-size=xstor] .body-map .twin-fig,html[data-size=stor] .body-map .twin-f
 .win-fig.sky-box{display:flex;justify-content:center}
 .win-img{flex:none;width:auto;height:100%;padding-top:.4rem;animation:twinHop .6s ease-in-out 5,twinBreath 3.8s 3s ease-in-out infinite}
 .ci-steps .ic3{width:70%;height:70%}
+.ic3.wm{width:2.6rem;height:2.6rem}
+.brand-face{width:2.3rem;height:2.3rem;border-radius:50%;box-shadow:0 0 0 2px var(--surface),0 2px 6px rgba(40,30,20,.18)}
+.brand-t{letter-spacing:.02em!important;font-size:1.1rem!important}
+.ic3.kt-ic{width:1.1em;height:1.1em;vertical-align:-.16em;margin-right:.3rem;filter:drop-shadow(0 2px 2px rgba(40,30,20,.18))}.ic3.hu{width:2.4rem;height:2.4rem}
+.ob-hero{display:flex;justify-content:center;align-items:flex-end;gap:.4rem;height:6.8rem;margin:.3rem 0 .5rem;padding-top:.4rem}
+.ob-hero img{height:100%;width:auto;filter:drop-shadow(0 4px 6px rgba(30,40,50,.25));animation:twinBreath 3.8s ease-in-out infinite;transform-origin:50% 100%}
+.ob-hero img+img{animation-delay:-1.9s}
+.ob-sex{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.ob-sex .ob-opt{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.7rem .4rem}
+.ob-sex img{height:11rem;width:auto}
+@media (prefers-reduced-motion:reduce){.ob-hero img{animation:none}}
+/* den tecknade tvillingen utanför Idag; skenet fyller figuren nerifrån (mat = grönt, laddning = guld) */
+.tart{position:relative;flex:1 1 0;min-height:0;width:100%;height:100%;display:flex}
+.tart .twin-img{position:relative;z-index:0}
+.tart-fill{position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-mask:var(--m) 50% 100%/contain no-repeat;mask:var(--m) 50% 100%/contain no-repeat;background:linear-gradient(to top,var(--fc) calc(var(--f)*100%),transparent calc(var(--f)*100% + 1px));mix-blend-mode:multiply;opacity:.55;transition:background .6s}
+.tart.food{--fc:#3FBF6E}.tart.gold{--fc:#F2B200}
+.tart.gold .tart-fill{display:none}
+.tart.gold .twin-img{filter:drop-shadow(0 0 calc(4px + var(--f)*16px) rgba(255,190,40,calc(.35 + var(--f)*.6)))}
+.tart.food .tart-fill{opacity:.6}
+.pr-fig .tart,.ci-fig .tart,.tr-fig .tart{height:auto}
+.tr-fig .tart{min-height:9rem}
+.ci-fig .tart{padding-top:.5rem}
 .sh-ic{flex:none;width:3.2rem;height:3.2rem;border-radius:50%;display:grid;place-items:center;background:var(--surface2)}
 .sh-top>.sh-ic+div{flex:1;min-width:0}
 @media (prefers-reduced-motion:reduce){.win-img{animation:none}}
@@ -3009,7 +3036,7 @@ function coIntro(st,s){
   return `<div class="co-body co-intro">
     <div class="co-kicker">${S.coach&&S.coach.date===today()?dayName().split(" ")[0]:s.day} · vecka ${pw.w} av ${BLOCK}</div>
     <div class="co-h">${s.title}</div>
-    <div class="ci-top"><div class="ci-fig sky-box" ${skyBox()}><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" data-mw='${JSON.stringify(sessionMW(s))}' aria-hidden="true"></svg></div>
+    <div class="ci-top"><div class="ci-fig sky-box" ${skyBox()}>${twinArt('flex')}</div>
       <div class="ci-facts"><div><b>${n}</b><span>övningar</span></div><div><b>${estMin(s)}</b><span>minuter</span></div><div class="ci-g"><span>Idag laddar du</span><b>${grp.join(', ')}</b></div></div></div>
     ${isDeload()?`<div class="co-sug amber"><b>Lätt vecka.</b> Hälften så många set med samma vikt, så kroppen hinner återhämta sig.</div>`:''}
     <ol class="ci-steps"><li><i>${icImg('cardio')}</i><span>Värm upp<br>7 min</span></li><li><i>${icImg('train')}</i><span>En övning<br>i taget</span></li><li><i>${icImg('water')}</i><span>Jag räknar<br>vilan</span></li><li><i>${icImg('heart')}</i><span>Säg hur<br>det kändes</span></li></ol>
@@ -3022,7 +3049,7 @@ function coWarm(st,s){
   const C=S.coach,legs=isLegs(s),sec=st.k===0?300:120;
   const running=C.wt&&C.wt>Date.now(),r=running?Math.ceil((C.wt-Date.now())/1000):sec;
   const body=st.k===0
-    ?`<div class="co-h">Värm upp kroppen</div><p class="co-p">Lugnt tempo. Du ska bli varm men kunna prata hela tiden.</p><div class="wm-pick"><span>🚲<b>Cykel</b></span><span>🏃<b>Crosstrainer</b></span><span>🚶<b>Löpband</b></span></div>`
+    ?`<div class="co-h">Värm upp kroppen</div><p class="co-p">Lugnt tempo. Du ska bli varm men kunna prata hela tiden.</p><div class="wm-pick"><span>${icImg('bike','ic3 wm')}<b>Cykel</b></span><span>${icImg('cross','ic3 wm')}<b>Crosstrainer</b></span><span>${icImg('tread','ic3 wm')}<b>Löpband</b></span></div>`
     :`<div class="co-h">Rörlighet</div><p class="co-p">2 minuter. Gör rörelserna lugnt, det ska inte göra ont.</p><div class="co-card"><ol class="co-steps">${WARM_MOVES[warmK(s)].map(x=>`<li><span>${x}</span></li>`).join('')}</ol></div>`;
   return `<div class="co-body"><div class="co-kicker">Uppvärmning ${st.k+1} av 2</div>${body}
     <div class="ring wm-ring"><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="108" class="ring-bg"/><circle id="co-wring" cx="120" cy="120" r="108" class="ring-fg" stroke-dasharray="${2*Math.PI*108}" stroke-dashoffset="${2*Math.PI*108*(1-r/sec)}"/></svg><div class="ring-t" id="co-wt">${fmt(r)}</div></div>
@@ -3080,15 +3107,15 @@ function coSetScreen(st,s){
   </div>${foot(`<button class="co-btn" onclick="coSetDone()">${last?'Klart – sista setet':`Klart – vila ${durSv(st.w?60:ex.rest)}`}</button>`,`<div class="co-links">${backLink()}${noneYet?'<button class="co-link" onclick="coAltOpen()">Byt övning</button>':''}${!st.w&&!last?'<button class="co-link" onclick="coSkipEx()">Hoppa över resten av övningen</button>':''}</div>`)}`;
 }
 /* ─── Det gör ont: tre tydliga val, det farligaste först ─── */
-const HURT_BTN=`<button class="co-hurt" onclick="hurtOpen()">⚠️ Det gör ont</button>`;
+const HURT_BTN=`<button class="co-hurt" onclick="hurtOpen()">${icImg('warn','ic3 in')} Det gör ont</button>`;
 const HURT={
-  heart:{c:'var(--hard)',i:'❤️',t:'Bröstet, andningen eller yrsel',s:'Tryck över bröstet, svårt att andas, yr eller illamående',
+  heart:{c:'var(--hard)',i:'heart',t:'Bröstet, andningen eller yrsel',s:'Tryck över bröstet, svårt att andas, yr eller illamående',
     h:'Sluta träna nu',p:'Sätt dig ner och vila. Ring <b>112</b> direkt om du har tryck eller smärta i bröstet, om det strålar ut i armen, halsen eller käken, eller om det inte går över på några minuter.',
     say:'Sluta träna nu. Sätt dig ner. Ring 112 om du har ont i bröstet eller om det inte går över.'},
-  joint:{c:'var(--cardio)',i:'🦴',t:'Skarp smärta i en led eller ryggen',s:'Det hugger, sticker eller låser sig i knä, axel, rygg eller armbåge',
+  joint:{c:'var(--cardio)',i:'bone',t:'Skarp smärta i en led eller ryggen',s:'Det hugger, sticker eller låser sig i knä, axel, rygg eller armbåge',
     h:'Sluta med övningen',p:'Skarp smärta i leder och rygg är en varning, kör inte igenom den. Byt till en annan övning eller hoppa över den. Gör det fortfarande ont i morgon, eller blir det svullet: ring <b>1177</b>.',
     say:'Sluta med övningen. Skarp smärta är en varning. Byt övning eller hoppa över den.'},
-  burn:{c:'var(--ok)',i:'🔥',t:'Det bränner i muskeln',s:'Det svider och känns trött i muskeln som jobbar',
+  burn:{c:'var(--ok)',i:'charge',t:'Det bränner i muskeln',s:'Det svider och känns trött i muskeln som jobbar',
     h:'Det är normalt',p:'Brännande känsla i muskeln betyder att den jobbar. Den går över när du vilar. Vila gärna en minut extra, och ta en lättare vikt om det känns för tungt.',
     say:'Det är normalt. Muskeln jobbar. Vila lite längre om du behöver.'}
 };
@@ -3100,12 +3127,12 @@ function hurtDo(f){delete S.coach.hurt;save();f()}
 function hurtScreen(st){
   const k=S.coach.hurt.k,H=HURT[k],set=st.t==='set'&&!st.w,alt=set&&st.k===0;
   if(!H)return `<div class="co-body"><div class="co-h">Vad känner du?</div><p class="co-p">Tryck på det som stämmer bäst.</p>
-    ${Object.entries(HURT).map(([id,x])=>`<button class="hurt-o" style="--c:${x.c}" onclick="hurtPick('${id}')"><span aria-hidden="true">${x.i}</span><div><b>${x.t}</b><small>${x.s}</small></div></button>`).join('')}
+    ${Object.entries(HURT).map(([id,x])=>`<button class="hurt-o" style="--c:${x.c}" onclick="hurtPick('${id}')"><span aria-hidden="true">${icImg(x.i,'ic3 hu')}</span><div><b>${x.t}</b><small>${x.s}</small></div></button>`).join('')}
     </div>${foot('<button class="co-btn" onclick="hurtClose()">Det var inget, fortsätt</button>')}`;
   const acts=k==='heart'?foot('<button class="co-btn" onclick="hurtEnd()">Avsluta passet</button>','<div class="co-links"><button class="co-link" onclick="S.coach.hurt={};save();coRender()">‹ Fel val, tillbaka</button></div>')
     :k==='joint'?foot(alt?`<button class="co-btn" onclick="hurtDo(coAltOpen)">Byt till en annan övning</button>`:`<button class="co-btn" onclick="hurtClose()">Tillbaka till passet</button>`,`<div class="co-links">${set?'<button class="co-link" onclick="hurtDo(coSkipEx)">Hoppa över övningen</button>':''}<button class="co-link" onclick="hurtEnd()">Avsluta passet</button></div>`)
     :foot('<button class="co-btn" onclick="hurtClose()">Fortsätt passet</button>');
-  return `<div class="co-body"><div class="co-kicker">${H.i} ${H.t}</div><div class="co-h">${H.h}</div><p class="co-p">${H.p}</p>${k==='heart'?'<a class="hurt-go" href="tel:112">Ring 112</a>':''}</div>${acts}`;
+  return `<div class="co-body"><div class="co-kicker">${icImg(H.i,'ic3 in')} ${H.t}</div><div class="co-h">${H.h}</div><p class="co-p">${H.p}</p>${k==='heart'?'<a class="hurt-go" href="tel:112">Ring 112</a>':''}</div>${acts}`;
 }
 function coSkipEx(){const C=S.coach,steps=coSteps(C),st=steps[C.i];let j=C.i+1;while(j<steps.length&&!(steps[j].t==='rate'&&steps[j].ei===st.ei))j++;C.rest=null;C.draft={};save();coGo(Math.min(j,steps.length-1));toast('Resten av övningen hoppas över')}
 function coDraft(f,v){const C=S.coach;(C.draft[C.i]=C.draft[C.i]||{})[f]=v;save()}
@@ -3136,7 +3163,7 @@ function coRestScreen(s,steps){
     <div class="co-kicker">Vila</div>
     <div class="ring"><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="108" class="ring-bg"/><circle id="co-ring" cx="120" cy="120" r="108" class="ring-fg" stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-r/C.rest.dur)}"/></svg>
       <div class="breath" aria-hidden="true"></div><div class="ring-t"><span id="co-rest">${fmt(r)}</span><small class="br-t" aria-hidden="true"><span>Andas in</span><span>Andas ut</span></small></div></div>
-    ${C.flash&&C.flash.pr&&Date.now()-C.flash.at<6e4?prBanner(C.flash.pr):C.flash&&C.flash.g.length&&Date.now()-C.flash.at<6e4?`<div class="co-chg" style="--a:${C.flash.a.toFixed(2)};--b:${C.flash.b.toFixed(2)}"><span>⚡ ${C.flash.g.join(' och ')} laddas</span><b>${Math.round(C.flash.b*100)} %</b><i class="chg-bar"><s></s>${'<em></em>'.repeat(8)}</i></div>`:`<p class="co-center co-tip">${REST_TIPS[(C.i)%REST_TIPS.length]}</p>`}
+    ${C.flash&&C.flash.pr&&Date.now()-C.flash.at<6e4?prBanner(C.flash.pr):C.flash&&C.flash.g.length&&Date.now()-C.flash.at<6e4?`<div class="co-chg" style="--a:${C.flash.a.toFixed(2)};--b:${C.flash.b.toFixed(2)}"><span>${icImg('charge','ic3 in')} ${C.flash.g.join(' och ')} laddas</span><b>${Math.round(C.flash.b*100)} %</b><i class="chg-bar"><s></s>${'<em></em>'.repeat(8)}</i></div>`:`<p class="co-center co-tip">${REST_TIPS[(C.i)%REST_TIPS.length]}</p>`}
     <div class="co-card rest-next">${strengthSpark(ex.n)}<p class="co-p" style="margin:0"><b>Sedan: set ${st.k+1} av ${setsFor(ex)}</b> · ${kgTxt(prev.ok?prev.kg:p.kg)} kg</p></div>
   </div>${foot(`<button class="co-btn" onclick="coSkipRest()">Jag är redo nu</button>`,`<div class="co-links"><button class="co-link" onclick="coMoreRest()">+30 sekunder</button></div>`)}`;
 }
@@ -3155,7 +3182,7 @@ function strengthSpark(n){
 /* nytt rekord: tvillingen lyser i muskeln som slog rekordet, med gnistor */
 function prBanner(r){
   const mw={};((M3D[r.n]||[[]])[0]).forEach(m=>mw[m]=1);
-  return `<div class="pr-b" role="status"><div class="pr-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" data-mw='${JSON.stringify(mw)}' aria-hidden="true"></svg>${'<em></em>'.repeat(8)}</div><div><small>Nytt rekord ${icImg('trophy','ic3 in')}</small><b>${kgTxt(r.kg)} kg</b><span>${escH(r.sv)} · förra bästa ${kgTxt(r.prev)} kg</span></div></div>`;
+  return `<div class="pr-b" role="status"><div class="pr-fig">${twinArt('victory')}${'<em></em>'.repeat(8)}</div><div><small>Nytt rekord ${icImg('trophy','ic3 in')}</small><b>${kgTxt(r.kg)} kg</b><span>${escH(r.sv)} · förra bästa ${kgTxt(r.prev)} kg</span></div></div>`;
 }
 function coSkipRest(){S.coach.rest=null;save();coRender();coSay()}
 function coMoreRest(){const R=S.coach.rest;R.end+=30e3;R.dur+=30;save();coRender()}
@@ -3168,9 +3195,9 @@ function coRate(st,s){
     <div class="co-h">Hur kändes det?</div>
     <p class="co-p">Tänk på det sista setet. Svaret styr vilken vikt jag föreslår nästa gång.</p>
     <div class="rate">
-      <button onclick="coRated('easy')"><span>😌</span><div><b>Lätt</b><small>Jag hade orkat många fler repetitioner</small></div></button>
-      <button onclick="coRated('ok')"><span>🙂</span><div><b>Lagom</b><small>Tungt på slutet, 1–2 repetitioner kvar</small></div></button>
-      <button onclick="coRated('hard')"><span>😮‍💨</span><div><b>Mycket tungt</b><small>Jag orkade knappt, eller tekniken blev sämre</small></div></button>
+      <button onclick="coRated('easy')"><span>${icImg('easy','ic3 hu')}</span><div><b>Lätt</b><small>Jag hade orkat många fler repetitioner</small></div></button>
+      <button onclick="coRated('ok')"><span>${icImg('ok','ic3 hu')}</span><div><b>Lagom</b><small>Tungt på slutet, 1–2 repetitioner kvar</small></div></button>
+      <button onclick="coRated('hard')"><span>${icImg('hard','ic3 hu')}</span><div><b>Mycket tungt</b><small>Jag orkade knappt, eller tekniken blev sämre</small></div></button>
     </div></div>${foot('',backLink())}`;
 }
 function coRated(v){
@@ -3351,7 +3378,7 @@ function cRender(){
   let body;
   if(C.i===0){
     body=`<div class="co-body co-intro"><div class="co-kicker">${dayName().split(" ")[0]} · kondition</div><div class="co-h">${c.name}</div>
-      <div class="ci-top"><div class="ci-fig sky-box" ${skyBox()}><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" data-mw='{"quad":0.7,"ham":0.5,"glute":0.5,"calf":0.8,"soleus":0.6}' aria-hidden="true"></svg></div>
+      <div class="ci-top"><div class="ci-fig sky-box" ${skyBox()}>${twinArt('idle')}</div>
         <div class="ci-facts"><div><b>${c.min}</b><span>minuter</span></div><div><b>${icImg('heart','ic3 in')}</b><span>${c.id==='int'?'6 intervaller':'jämnt tempo'}</span></div>
         <div class="ci-g"><span>Så hårt</span><b style="color:var(--leg)">Lätt: du kan prata i hela meningar.</b>${c.id==='int'?'<b style="color:var(--hard)">Hårt: bara enstaka ord.</b>':''}</div></div></div>
       <div class="co-card"><p class="co-tempo" style="margin:0 0 .5rem">${c.why}</p><ol class="co-steps small">${c.how.map(x=>`<li><span>${x}</span></li>`).join('')}</ol></div>
@@ -3531,7 +3558,7 @@ function scrollCue(){
 addEventListener('resize',fitView);
 function renderHeader(){
   const hl=gStep!==null&&GUIDE[gStep].tab==='settings'?' hl':'';
-  document.getElementById('hd').innerHTML=`<div class="hd-in"><div class="brand" aria-label="IronSplit"><span class="brand-m" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-t">IRONSPLIT</span></div>
+  document.getElementById('hd').innerHTML=`<div class="hd-in"><div class="brand" aria-label="IronSplit"><img class="brand-face" src="assets/twin/face_${S.profile&&S.profile.sex==='f'?'f':'m'}.webp" alt="" aria-hidden="true"><span class="brand-t">IronSplit</span></div>
     ${tab==='settings'?`<button class="hd-btn" onclick="go(prevTab)" aria-label="Tillbaka">${IC.back}<span>Tillbaka</span></button>`:`<button class="hd-btn${hl}" onclick="go('settings')" aria-label="Inställningar">${IC.gear}<span>Inställningar</span></button>`}</div>`;
 }
 function renderTabs(){
@@ -3544,7 +3571,8 @@ function kinetic(root,fresh){
   root.querySelectorAll('.kt').forEach(el=>{
     if(el.dataset.k)return;el.dataset.k=1;
     const txt=el.textContent;el.setAttribute('aria-label',txt);
-    el.innerHTML=[...txt].map((ch,i)=>ch===' '?'<span class="kt-s"> </span>':`<span class="kt-c" style="--i:${i}" aria-hidden="true">${escH(ch)}</span>`).join('');
+    const ic=el.querySelector('img');  // rubrikens ikon står kvar framför bokstäverna
+    el.innerHTML=(ic?ic.outerHTML:'')+[...txt].map((ch,i)=>ch===' '?'<span class="kt-s"> </span>':`<span class="kt-c" style="--i:${i}" aria-hidden="true">${escH(ch)}</span>`).join('');
     if(fresh&&!reduceMotion())el.classList.add('go');
   });
 }
@@ -3690,7 +3718,7 @@ function strengthLayer(){
 }
 function openCharge(){
   const C=muscleCharge(),SG=strengthLayer().groups,ready=C.groups.filter(x=>!x.rest).map(x=>x.g);
-  openDlg(`<div class="sh-top"><div><div class="sh-t">Laddning ⚡ ${C.pct} %</div><div class="sh-sub">Varje set laddar musklerna med guld som slocknar under fem dagar. Det som slocknat ska tränas härnäst. Grönt visar hur mycket starkare du blivit sedan start.</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
+  openDlg(`<div class="sh-top"><div><div class="sh-t">Laddning ${icImg('charge','ic3 in')} ${C.pct} %</div><div class="sh-sub">Varje set laddar musklerna med guld som slocknar under fem dagar. Det som slocknat ska tränas härnäst. Grönt visar hur mycket starkare du blivit sedan start.</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
     ${ready.length?`<p class="chg-ready"><b>Redo idag:</b> ${ready.join(', ')}</p>`:''}
     <ul class="chg-list">${C.groups.map(x=>`<li><span><b>${x.g}${SG.find(y=>y.g===x.g).v>0?` <em class="chg-up">+${Math.round(SG.find(y=>y.g===x.g).v*100)} %</em>`:''}</b><small>${x.l===0?'Tränat idag · vilar':x.l===1?'Tränat igår · vilar':x.c>0?'Redo · laddningen sjunker':'Redo · inte tränat på ett tag'}</small></span><i class="chg-bar${x.rest?' rest':''}" style="--v:${x.c.toFixed(2)}"></i></li>`).join('')}</ul>`);
 }
@@ -3767,9 +3795,10 @@ function twinImg(){
   if(twinImg.sex!==twinSrc('')){twinImg.sex=twinSrc('');['idle','wave','eat','flex','victory','rest','sleep'].forEach(x=>{new Image().src=twinSrc(x)})}
   return `<img class="twin-img" src="${twinSrc(p)}" data-pose="${p}" alt="" draggable="false">`;
 }
-function twinSet(p){const im=document.querySelector('#view .twin-img');if(!im||im.dataset.pose===p)return;im.src=twinSrc(p);im.dataset.pose=p;im.classList.remove('pop');void im.offsetWidth;im.classList.add('pop')}
+function twinArt(p,f=0,c=''){const u=twinSrc(p);return `<div class="tart${c?' '+c:''}" style="--f:${(+f).toFixed(2)};--m:url(${u})" aria-hidden="true"><img class="twin-img" src="${u}" data-pose="${p}" alt="" draggable="false">${f>0?'<i class="tart-fill"></i>':''}</div>`}
+function twinSet(p){const im=document.querySelector('#view .home .twin-img');if(!im||im.dataset.pose===p)return;im.src=twinSrc(p);im.dataset.pose=p;im.classList.remove('pop');void im.offsetWidth;im.classList.add('pop')}
 function twinDo(ex,ms){
-  if(!document.querySelector('#view .twin-img'))return;
+  if(!document.querySelector('#view .home .twin-img'))return;
   clearTimeout(twinDo._t);twinDo.ex=ex;twinDo.until=Date.now()+ms;twinSet(TWIN_POSE[ex]);
   twinDo._t=setTimeout(()=>twinSet(twinBase()),ms);
 }
@@ -3784,12 +3813,12 @@ function twinTap(){
 // första gången Idag visas efter att appen öppnats: tvillingen vinkar hej när bilden har laddats
 function twinHello(){
   if(twinHello.done||tab!=='today')return;
-  let k=0;const w=()=>{if(tab!=='today')return;const im=document.querySelector('#view .twin-img');if(im&&im.complete&&im.naturalWidth){twinHello.done=1;setTimeout(()=>twinDo('Wave',3400),350)}else if(++k<40)setTimeout(w,250)};w();
+  let k=0;const w=()=>{if(tab!=='today')return;const im=document.querySelector('#view .home .twin-img');if(im&&im.complete&&im.naturalWidth){twinHello.done=1;setTimeout(()=>twinDo('Wave',3400),350)}else if(++k<40)setTimeout(w,250)};w();
 }
 // samma målade himmel som på Idag, som bakgrund i en ruta (klassen sky-box)
 const skyBox=()=>`style="--trsky:url(assets/scene/scene_${skyPhase(new Date().getHours())}.webp)"`;
-const icImg=(n,c='ic3')=>`<img class="${c}" src="assets/icon/ic_${n}.webp" alt="" draggable="false">`;
-const stopIcon=x=>{const n=({weigh:'weigh',train:'train',cardio:'cardio'})[x.k]||({frukost:'breakfast',lunch:'lunch',middag:'dinner',mellanmal:'snack'})[x.slot];return n?icImg(n):'🍴'};
+function icImg(n,c='ic3'){return `<img class="${c}" src="assets/icon/ic_${n}.webp" alt="" draggable="false">`} // vanlig funktion: används redan när HURT_BTN skapas
+const stopIcon=x=>{const n=({weigh:'weigh',train:'train',cardio:'cardio'})[x.k]||({frukost:'breakfast',lunch:'lunch',middag:'dinner',mellanmal:'snack'})[x.slot];return icImg(n||'cutlery')};
 /* dagens stig: stoppen ligger i ordning längs en slingrande väg, DU står vid det som gäller nu */
 function dayTrail(items,nx){
   const H=110,n=items.length,pts=items.map((_,i)=>[i%2?72:28,i*H+50]);
@@ -3885,9 +3914,9 @@ function sessionMW(s){const w={};allEx(s).forEach(ex=>{const mm=M3D[ex.n];if(!mm
 function viewWeek(){
   const dow=new Date().getDay(),wd=weekDates(),pw=programWeek(),s=sessionFor(dow)||(!cardioFor(dow)&&nextSession()),W=isoWeek();
   const cdx=!s&&cardioFor(dow);
-  TR_FIG=cdx?`<div class="tr-fig sky-box" ${skyBox()}><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" data-mw='{"quad":0.7,"ham":0.5,"glute":0.5,"calf":0.8,"soleus":0.6}' aria-hidden="true"></svg><span>Laddar hjärtat och benen</span></div>`:s?`<div class="tr-fig sky-box" ${skyBox()}><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" data-mw='${JSON.stringify(sessionMW(s))}' aria-hidden="true"></svg><span>Laddar ${[...new Set(allEx(s).flatMap(ex=>groupsOf(ex.n)))].slice(0,3).join(', ').toLowerCase()}</span></div>`:'';
+  TR_FIG=cdx?`<div class="tr-fig sky-box" ${skyBox()}>${twinArt('wave')}<span>Laddar hjärtat och benen</span></div>`:s?`<div class="tr-fig sky-box" ${skyBox()}>${twinArt('flex')}<span>Laddar ${[...new Set(allEx(s).flatMap(ex=>groupsOf(ex.n)))].slice(0,3).join(', ').toLowerCase()}</span></div>`:'';
   const hero=trainHero();TR_FIG='';
-  return `<h1 class="kt">Träna</h1>
+  return `<h1 class="kt">${icImg('train','ic3 kt-ic')}Träna</h1>
     ${hero}
     <section class="wk-card"><div class="wk-h"><h2>Veckan</h2><span>${Math.min(W.done,SESSIONS.length)} av ${SESSIONS.length} pass klara</span></div>
     <div class="wk-strip">${WEEK.map(([lbl,d],i)=>{
@@ -3990,9 +4019,9 @@ function viewFood(){
   const T=dayTargets(),E=dayEaten(),kl=T.kcal-E.kcal,f=Math.min(1,E.kcal/T.kcal),now=defaultSlot();
   const mac=[['Protein',E.p,T.p,'#D93A2B','bygger musklerna'],['Kolhydrater',E.c,T.c,'#E6A100','energi till passet'],['Fett',E.f,T.f,'#2E7FD9','hormoner och leder']];
   const say=!E.kcal?'Fota maten så räknar jag åt dig.':kl<0?'Lite över idag. Ingen fara, imorgon är en ny dag.':T.p-E.p>15?`Bra! Sikta på ${Math.round(T.p-E.p)} g protein till idag.`:'Snyggt, proteinet är nästan klart för idag.';
-  return `<h1 class="kt">Mat</h1><p class="ac-say tab-say" role="status">${say}</p>
+  return `<h1 class="kt">${icImg('lunch','ic3 kt-ic')}Mat</h1><p class="ac-say tab-say" role="status">${say}</p>
     <section class="ac-card food-map sky-${skyPhase(new Date().getHours())}">${skyScene(new Date().getHours())}
-      <div class="twin-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" data-fill="${f.toFixed(2)}" aria-hidden="true"></svg><span class="fm-cap">${E.kcal?'Maten fyller på dig':'Ät så fylls jag på'}</span></div>
+      <div class="twin-fig">${twinArt(E.kcal?'eat':'idle',Math.max(f,.04),'food')}<span class="fm-cap">${E.kcal?'Maten fyller på dig':'Ät så fylls jag på'}</span></div>
       <div class="fm-side">
         <div class="fm-left"><small>${kl>=0?'Kvar idag':'Över målet'}</small><b>${kcalTxt(Math.abs(kl))}</b><span>kcal av ${kcalTxt(T.kcal)}</span></div>
         ${mac.map(([n,v,t,c,w])=>`<div class="fm-mac" style="--c:${c}" title="${n}: ${w}"><div><span>${n}</span><b>${Math.round(v)}/${t} g</b></div><i class="chg-bar" style="--v:${Math.min(1,v/(t||1)).toFixed(2)}"></i></div>`).join('')}
@@ -4264,9 +4293,9 @@ function viewProg(){
   const lifts=Object.keys(S.log).map(n=>({n,sv:(EXI[n]||{}).sv||n,p:liftPts(n)})).filter(x=>x.p.length).sort((a,b)=>b.p.length-a.p.length).slice(0,3);
   const hr=lastHr(),wv=lastW?S.body[lastW].w:null,dw=b.a0&&b.a1?b.a0-b.a1:null,wm=waists.length>=2?S.body[waists[waists.length-1]].waist-S.body[waists[0]].waist:null;
   const sgn=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(1).replace('.',',');
-  return `<h1 class="kt">Kropp</h1>
+  return `<h1 class="kt">${icImg('heart','ic3 kt-ic')}Kropp</h1>
     <section class="ac-card body-map sky-${skyPhase(new Date().getHours())}">${skyScene(new Date().getHours())}
-      <div class="twin-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg></div>
+      <div class="twin-fig">${twinArt('flex',Math.max(CHARGE.pct/100,.04),'gold')}</div>
       <button class="bm-bars" onclick="openCharge()" aria-label="Laddning per muskelgrupp, ${CHARGE.pct} procent">
         <div class="bm-h"><span>Laddning</span><b>${icImg('charge','ic3 in')} ${CHARGE.pct} %</b></div>
         ${(()=>{const SG=strengthLayer().groups;return CHARGE.groups.map((x,i)=>{const v=SG[i].v;return `<div class="bm-r${x.rest?' rest':''}"><span>${x.g}</span><i class="chg-bar" style="--v:${x.c.toFixed(2)}"></i><em>${v>0?'+'+Math.round(v*100)+' %':''}</em></div>`}).join('')})()}
@@ -4278,7 +4307,7 @@ function viewProg(){
       <button onclick="openWaist()"><small>Midja</small><b>${lastM?kgTxt(S.body[lastM].waist):'–'}<em>cm</em></b><span>${wm!=null?sgn(wm)+' cm':'Mät midjan'}</span></button>
     </div>
     <section class="card lifts"><h2>Din styrka</h2>${lifts.length?lifts.map(x=>`<div class="lift"><span>${escH(x.sv)}</span>${x.p.length>1?sparkSVG(x.p):'<i></i>'}<b>${kgTxt(x.p[x.p.length-1])} kg</b></div>`).join(''):'<p class="small">Logga några pass så växer kurvorna fram här.</p>'}</section>
-    <button class="ask tr-ask bm-hist" onclick="openHistory()"><span aria-hidden="true">📋</span>Senaste passen</button>`;
+    <button class="ask tr-ask bm-hist" onclick="openHistory()"><span aria-hidden="true">${icImg('list','ic3 in')}</span>Senaste passen</button>`;
 }
 function openHistory(){
   openDlg(`<div class="sh-top"><div><div class="sh-t">Senaste passen</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div><div class="card recs" style="margin-top:.8rem">${historyList()||'<p class="small">Inga pass än.</p>'}</div>`);
@@ -4352,7 +4381,7 @@ function viewSettings(){
     <div class="card"><p style="color:var(--ink2)">Spara en kopia en gång i veckan, så försvinner inget om du byter telefon. Senaste: ${S.lastBackup||'aldrig'}.</p>
       <div class="row" style="margin-top:.8rem"><button class="btn pri" onclick="exportData()">Spara kopia</button><button class="btn sec" onclick="document.getElementById('imp').click()">Läs in kopia</button></div>
       <input type="file" id="imp" accept="application/json,.json" style="display:none" onchange="importData(this.files[0])">
-      ${installEvt&&!standalone()?'<button class="btn sec full" style="margin-top:.6rem" onclick="installApp()">📲 Installera på hemskärmen</button>':''}</div>
+      ${installEvt&&!standalone()?`<button class="btn sec full" style="margin-top:.6rem" onclick="installApp()">${icImg('install','ic3 in')} Installera på hemskärmen</button>`:''}</div>
     <div class="list school" style="margin-top:2rem"><details><summary>Mer inställningar</summary><div>
       <div class="set" style="padding-top:0;border-top:none"><button class="switch" role="switch" aria-checked="${!!S.voice}" onclick="S.voice=!S.voice;save();render()"><span><span class="set-t">Läs upp instruktionerna</span><p>Telefonen säger vad du ska göra under passet.</p></span><i></i></button></div>
       <div class="set"><label for="s-st">Programmet startade</label><p>Styr vilken vecka av 8 du är på.</p><input class="inp" id="s-st" type="date" value="${S.start}" onchange="if(this.value){S.start=mondayOf(parseD(this.value));save();render()}"></div>
@@ -4371,7 +4400,7 @@ function setProtein(v){const n=+v;if(!n||n<40||n>300){toast('Ange 40–300 g');r
 /* ═════════ GUIDE ═════════ */
 const GUIDE=[
  {tab:'today',ic:'twin',t:'Nya IronSplit',d:'Figuren på startsidan är du. Den vinkar, äter och jublar med dig, och sover på natten. Tryck på den! All din data finns kvar.'},
- {tab:'today',ic:'✅',t:'Idag',d:'Den stora knappen gör det som gäller nu. Längre ner går dagens stig med vägning, måltider och pass: tryck på ett stopp.',hl:1},
+ {tab:'today',ic:'list',t:'Idag',d:'Den stora knappen gör det som gäller nu. Längre ner går dagens stig med vägning, måltider och pass: tryck på ett stopp.',hl:1},
  {tab:'week',ic:'train',t:'Träna',d:'Tryck Starta passet. Figuren visar vilka muskler passet tränar. Tryck på en dag i veckan för att se eller byta övningar.',hl:1},
  {tab:'food',ic:'snack',t:'Mat',d:'Skanna streckkoden eller sök. Figuren fylls när du äter, och de fyra rutorna är dagens måltider.',hl:1},
  {tab:'prog',ic:'charge',t:'Kropp',d:'Guld visar vilka muskler du tränat de senaste dagarna, grönt hur mycket starkare du blivit. Tryck på vikten för att se kurvan.',hl:1},
@@ -4432,10 +4461,10 @@ function obRender(){
   const st=obSteps()[OB.i],d=OB.d,n=obSteps().length-1;
   let q='',body='',next=true;
   if(st==='hello'){q=OB.first?'Välkommen till IronSplit!':'Dina uppgifter';
-    body=`<p class="lead">${OB.first?'Svara på några korta frågor. Då räknar appen ut hur mycket du ska äta och anpassar planen efter dig. Det tar en minut.':'Ändra det som inte stämmer. Kalorier och protein räknas om när du är klar. Dina loggar påverkas inte.'}</p>
+    body=`${OB.first?`<div class="ob-hero sky-box" ${skyBox()} aria-hidden="true"><img src="assets/twin/twin_m_wave.webp" alt=""><img src="assets/twin/twin_f_wave.webp" alt=""></div>`:''}<p class="lead">${OB.first?'Svara på några korta frågor. Då räknar appen ut hur mycket du ska äta och anpassar planen efter dig. Det tar en minut.':'Ändra det som inte stämmer. Kalorier och protein räknas om när du är klar. Dina loggar påverkas inte.'}</p>
       <label class="ob-lbl" for="ob-name">Vad heter du?</label><input class="inp ob-inp" id="ob-name" value="${(d.name||'').replace(/"/g,'&quot;')}" placeholder="Ditt förnamn" autocomplete="given-name" onkeydown="if(event.key==='Enter')obNext()">
       ${OB.first?`<div class="ob-restore"><p>Har du använt IronSplit förut, till exempel i webbläsaren?</p><button class="btn sec full" onclick="document.getElementById('ob-imp').click()">Läs in säkerhetskopia</button><input type="file" id="ob-imp" accept="application/json,.json" style="display:none" onchange="importData(this.files[0])"></div>`:''}`}
-  if(st==='sex'){q='Är du man eller kvinna?';body=`<p class="lead">Behövs för att räkna ut din förbrukning.</p>`+obChoice('sex',[['m','Man'],['f','Kvinna']]);next=false}
+  if(st==='sex'){q='Är du man eller kvinna?';body=`<p class="lead">Behövs för att räkna ut din förbrukning. Figuren blir din tvilling i appen.</p><div class="ob-opts ob-sex">${[['m','Man'],['f','Kvinna']].map(([v,t])=>`<button class="ob-opt" aria-pressed="${d.sex===v}" onclick="obSet('sex','${v}',true)"><img src="assets/twin/twin_${v}_idle.webp" alt=""><b>${t}</b></button>`).join('')}</div>`;next=false}
   if(st==='age'){q='Hur gammal är du?';body=obStepper('age','år',1,15,95)}
   if(st==='h'){q='Hur lång är du?';body=obStepper('h','cm',1,120,220)}
   if(st==='w'){q='Vad väger du?';body=`<p class="lead">Ungefär räcker. Du kan väga dig i appen sedan.</p>`+obStepper('w','kg',.5,35,250)}
@@ -4446,7 +4475,7 @@ function obRender(){
       <label class="ob-lbl" for="ob-time">Annan tid</label><input class="inp ob-inp" id="ob-time" type="time" value="${d.time}" onchange="OB.d.time=this.value">`}
   if(st==='prog'){q='Hur många dagar vill du träna?';next=false;body=`<p class="lead">Du kan byta program när som helst under Träna.</p>`+obChoice('prog',[['fb3','3 dagar – Helkropp','Bra om du är ny, kommer tillbaka eller har lite tid'],['ul4','4 dagar – Överkropp / Ben','Styrka och muskler, varje muskel två gånger i veckan'],['ppl6','6 dagar – Push / Pull / Ben','För dig som har tränat ett tag']])}
   if(st==='done'){const T=calcTargets(d),pp=PROGRAMS.find(p=>p.id===(d.prog||PROG.id))||PROG;q=(d.name?d.name+', h':'H')+'är är din plan';
-    body=`<div class="ob-res"><div><b>${T.kcal}</b><span>kcal per dag</span></div><div><b>${T.protein} g</b><span>protein per dag</span></div></div>
+    body=`<div class="ob-hero sky-box" ${skyBox()} aria-hidden="true"><img class="win-img" src="assets/twin/twin_${d.sex==='f'?'f':'m'}_victory.webp" alt=""></div><div class="ob-res"><div><b>${T.kcal}</b><span>kcal per dag</span></div><div><b>${T.protein} g</b><span>protein per dag</span></div></div>
       <p class="lead">Utifrån ${d.age} år, ${d.h} cm och ${kgTxt(d.w)} kg. Målet: ${({lose:'gå ner i vikt',recomp:'bli starkare och fastare',gain:'bygga mer muskler',str:'bli så stark som möjligt',end:'få bättre kondition'})[d.goal]}.</p>
       <div class="card ob-card"><p><b>Träning:</b> ${pp.name}, ${pp.days} styrkepass i veckan i maskiner och kabel. Träningstid ${d.time}.</p><p style="margin-top:.4rem">Väg dig några morgnar i veckan. Appen säger till om kalorierna behöver justeras. Du kan ändra allt under Inställningar.</p></div>`}
   const last=st==='done';

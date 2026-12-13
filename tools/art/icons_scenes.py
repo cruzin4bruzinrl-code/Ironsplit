@@ -8,8 +8,9 @@ from scipy import ndimage
 from PIL import Image, ImageFilter
 from cutout import cutout
 
-SHEETS = {'icons_1.jpg': (3, ['breakfast', 'lunch', 'snack', 'dinner', 'weigh', 'train', 'cardio', 'heart', 'charge']),
-          'icons_2.jpg': (2, ['water', 'stretch', 'moon', 'trophy'])}
+SHEETS = {'icons_1.jpg': (3, 3, ['breakfast', 'lunch', 'snack', 'dinner', 'weigh', 'train', 'cardio', 'heart', 'charge']),
+          'icons_2.jpg': (2, 2, ['water', 'stretch', 'moon', 'trophy']),
+          'icons_3.jpg': (4, 3, ['bike', 'cross', 'tread', 'bone', 'warn', 'list', 'install', 'timer', 'easy', 'ok', 'hard', 'cutlery'])}
 O = 'tools/art/original/'
 GLOW = {'charge'}
 
@@ -23,13 +24,13 @@ def solid(cell):
 
 if __name__ == '__main__':
     os.makedirs('assets/icon', exist_ok=True); os.makedirs('assets/scene', exist_ok=True)
-    for f, (n, names) in SHEETS.items():
-        im = Image.open(O + f).convert('RGB'); c = im.width // n
+    for f, (n, rows, names) in SHEETS.items():
+        im = Image.open(O + f).convert('RGB'); c, r = im.width // n, im.height // rows
         for i, name in enumerate(names):
-            x, y = i % n * c, i // n * c
-            ic = cutout(im.crop((x + 6, y + 6, x + c - 6, y + c - 6)))
+            x, y = i % n * c, i // n * r
+            ic = cutout(im.crop((x + 6, y + 6, x + c - 6, y + r - 6)))
             if name in GLOW:  # blixtens bleka sken räknas annars som blixt: behåll bara starka färger
-                ic = solid(im.crop((x + 6, y + 6, x + c - 6, y + c - 6)))
+                ic = solid(im.crop((x + 6, y + 6, x + c - 6, y + r - 6)))
             ic.thumbnail((256, 256), Image.LANCZOS)
             ic.save(f'assets/icon/ic_{name}.webp', quality=88, method=6)
             print(name, ic.size)
