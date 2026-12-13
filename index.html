@@ -1175,6 +1175,13 @@ body.fx-off .home::before{animation:none}
 .sky-day{--sky:linear-gradient(180deg,#9FD8FF,#D6EFFF 55%,#F1FAFF);--hA:#9BE0B0;--hB:#4DBB7E}
 .sky-dusk{--sky:linear-gradient(180deg,#F59B7A,#E9A5C8 50%,#C8B9F2);--hA:#8FC79A;--hB:#5A9E77}
 .sky-night{--sky:linear-gradient(180deg,#1B1F4B,#2B2D6A 55%,#3E3B82);--hA:#2F6B5A;--hB:#1F4F45}
+.tab-say{margin:.1rem 0 .5rem}
+html[data-size=xstor] .body-map,html[data-size=stor] .body-map,html[data-size=xstor] .food-map,html[data-size=stor] .food-map{height:auto}
+html[data-size=xstor] .body-map .twin-fig,html[data-size=stor] .body-map .twin-fig,html[data-size=xstor] .food-map .twin-fig,html[data-size=stor] .food-map .twin-fig{height:16rem}
+.fm-side,.bm-bars{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:1.1rem;padding:.5rem .65rem!important;align-self:center}
+.food-map .fm-cap{align-self:center;background:color-mix(in srgb,var(--surface) 80%,transparent);border-radius:1rem;padding:.05rem .55rem}
+.hero .tr-fig{border-radius:1.2rem;overflow:hidden;background:center 72%/cover no-repeat var(--trsky);padding-bottom:.35rem}
+.hero .tr-fig span{background:color-mix(in srgb,var(--surface) 82%,transparent);border-radius:.8rem;padding:.1rem .4rem;margin:0 .3rem}
 .ic3{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(40,30,20,.18));-webkit-user-drag:none;pointer-events:none}
 .ic3.in{width:1.15em;height:1.15em;vertical-align:-.2em;filter:none}
 .scene .sky-img{position:absolute;inset:0;background:center 72%/cover no-repeat;animation:skyPan 40s ease-in-out infinite alternate}
@@ -3867,14 +3874,14 @@ function sessionMW(s){const w={};allEx(s).forEach(ex=>{const mm=M3D[ex.n];if(!mm
 function viewWeek(){
   const dow=new Date().getDay(),wd=weekDates(),pw=programWeek(),s=sessionFor(dow)||(!cardioFor(dow)&&nextSession()),W=isoWeek();
   const cdx=!s&&cardioFor(dow);
-  TR_FIG=cdx?`<div class="tr-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" data-mw='{"quad":0.7,"ham":0.5,"glute":0.5,"calf":0.8,"soleus":0.6}' aria-hidden="true"></svg><span>Laddar hjärtat och benen</span></div>`:s?`<div class="tr-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" data-mw='${JSON.stringify(sessionMW(s))}' aria-hidden="true"></svg><span>Laddar ${[...new Set(allEx(s).flatMap(ex=>groupsOf(ex.n)))].slice(0,3).join(', ').toLowerCase()}</span></div>`:'';
+  TR_FIG=cdx?`<div class="tr-fig" style="--trsky:url(assets/scene/scene_${skyPhase(new Date().getHours())}.webp)"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" data-mw='{"quad":0.7,"ham":0.5,"glute":0.5,"calf":0.8,"soleus":0.6}' aria-hidden="true"></svg><span>Laddar hjärtat och benen</span></div>`:s?`<div class="tr-fig" style="--trsky:url(assets/scene/scene_${skyPhase(new Date().getHours())}.webp)"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" data-mw='${JSON.stringify(sessionMW(s))}' aria-hidden="true"></svg><span>Laddar ${[...new Set(allEx(s).flatMap(ex=>groupsOf(ex.n)))].slice(0,3).join(', ').toLowerCase()}</span></div>`:'';
   const hero=trainHero();TR_FIG='';
   return `<h1 class="kt">Träna</h1>
     ${hero}
     <section class="wk-card"><div class="wk-h"><h2>Veckan</h2><span>${Math.min(W.done,SESSIONS.length)} av ${SESSIONS.length} pass klara</span></div>
     <div class="wk-strip">${WEEK.map(([lbl,d],i)=>{
       const ss=sessionFor(d),c=cardioFor(d),done=S.done[wd[i]]||S.cardio[wd[i]],nm=ss?ss.title:c?cName(c):'Vila';
-      return `<button class="wd${done?' ok':''}${d===dow?' now':''}${ss||c?'':' rest'}" style="--c:${(ss||c||{}).c||'var(--line2)'}" onclick="openDay(${d})" aria-label="${lbl}: ${escH(nm)}${done?', klart':''}"><i aria-hidden="true">${done?'✓':ss?'●':c?'🚶':''}</i><span>${lbl}</span></button>`;
+      return `<button class="wd${done?' ok':''}${d===dow?' now':''}${ss||c?'':' rest'}" style="--c:${(ss||c||{}).c||'var(--line2)'}" onclick="openDay(${d})" aria-label="${lbl}: ${escH(nm)}${done?', klart':''}"><i aria-hidden="true">${done?'✓':ss?'●':c?icImg('cardio'):''}</i><span>${lbl}</span></button>`;
     }).join('')}</div></section>
     <div class="tr-row"><button class="pc-line" onclick="openProgInfo()" aria-label="Ditt program: ${PROG.name}"><b>${PROG.name}</b><span class="pc-w">Vecka ${pw.w} av ${BLOCK}<span class="pw-bar" aria-hidden="true">${Array.from({length:BLOCK},(_,i)=>`<i class="${i+1<pw.w?'past':i+1===pw.w?'cur':''}"></i>`).join('')}</span></span></button>
     <button class="ask tr-ask" onclick="openSchool()" aria-label="Frågor om träning"><span aria-hidden="true">${IC.chat}</span>Frågor</button></div>`;
@@ -3971,8 +3978,9 @@ function renderEditor(){
 function viewFood(){
   const T=dayTargets(),E=dayEaten(),kl=T.kcal-E.kcal,f=Math.min(1,E.kcal/T.kcal),now=defaultSlot();
   const mac=[['Protein',E.p,T.p,'#D93A2B','bygger musklerna'],['Kolhydrater',E.c,T.c,'#E6A100','energi till passet'],['Fett',E.f,T.f,'#2E7FD9','hormoner och leder']];
-  return `<h1 class="kt">Mat</h1>
-    <section class="ac-card food-map">
+  const say=!E.kcal?'Fota maten så räknar jag åt dig.':kl<0?'Lite över idag. Ingen fara, imorgon är en ny dag.':T.p-E.p>15?`Bra! Sikta på ${Math.round(T.p-E.p)} g protein till idag.`:'Snyggt, proteinet är nästan klart för idag.';
+  return `<h1 class="kt">Mat</h1><p class="ac-say tab-say" role="status">${say}</p>
+    <section class="ac-card food-map sky-${skyPhase(new Date().getHours())}">${skyScene(new Date().getHours())}
       <div class="twin-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" data-fill="${f.toFixed(2)}" aria-hidden="true"></svg><span class="fm-cap">${E.kcal?'Maten fyller på dig':'Ät så fylls jag på'}</span></div>
       <div class="fm-side">
         <div class="fm-left"><small>${kl>=0?'Kvar idag':'Över målet'}</small><b>${kcalTxt(Math.abs(kl))}</b><span>kcal av ${kcalTxt(T.kcal)}</span></div>
@@ -4246,7 +4254,7 @@ function viewProg(){
   const hr=lastHr(),wv=lastW?S.body[lastW].w:null,dw=b.a0&&b.a1?b.a0-b.a1:null,wm=waists.length>=2?S.body[waists[waists.length-1]].waist-S.body[waists[0]].waist:null;
   const sgn=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(1).replace('.',',');
   return `<h1 class="kt">Kropp</h1>
-    <section class="ac-card body-map">
+    <section class="ac-card body-map sky-${skyPhase(new Date().getHours())}">${skyScene(new Date().getHours())}
       <div class="twin-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg></div>
       <button class="bm-bars" onclick="openCharge()" aria-label="Laddning per muskelgrupp, ${CHARGE.pct} procent">
         <div class="bm-h"><span>Laddning</span><b>${icImg('charge','ic3 in')} ${CHARGE.pct} %</b></div>
