@@ -1202,6 +1202,19 @@ body.fx-off .scene *{animation:none!important}
 .ac-prog{padding:.45rem .7rem}
 .ac .tw-key{align-self:center;padding:.1rem .55rem;margin-top:.15rem}
 .ac-card .twin-fig{cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* den tecknade tvillingen: andas lugnt, studsar till när den byter stämning, hoppar när den jublar */
+.twin-img{position:relative;z-index:1;flex:1 1 0;min-height:0;width:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:twinBreath 3.8s ease-in-out infinite;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.twin-img[data-pose=rest]{padding-top:30%}
+.twin-img.pop{animation:twinPop .55s cubic-bezier(.2,1.5,.4,1),twinBreath 3.8s .55s ease-in-out infinite}
+.twin-img.pop[data-pose=victory]{animation:twinPop .5s cubic-bezier(.2,1.5,.4,1),twinHop .6s .5s ease-in-out 5,twinBreath 3.8s 3.5s ease-in-out infinite}
+.twin-img.pop[data-pose=wave]{transform-origin:50% 90%;animation:twinPop .5s cubic-bezier(.2,1.5,.4,1),twinRock .8s .5s ease-in-out 3,twinBreath 3.8s 2.9s ease-in-out infinite}
+@keyframes twinBreath{50%{transform:scale(1.008,1.018)}}
+@keyframes twinPop{0%{transform:scale(1.08,.9)}55%{transform:scale(.96,1.05)}100%{transform:none}}
+@keyframes twinHop{50%{transform:translateY(-7%)}}
+@keyframes twinRock{25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}
+.twin-fig.cheer .twin-img{filter:brightness(1.12) drop-shadow(0 0 14px #FFD873)}
+@media (prefers-reduced-motion:reduce){.twin-img,.twin-img.pop,.twin-img.pop[data-pose]{animation:none}}
+body.fx-off .twin-img{animation:none}
 /* figuren står framför veckoringen, ringen blir en gloria bakom den */
 .ac .twin-fig canvas{position:relative;z-index:1}
 .ac .wk-ring{opacity:.85}
@@ -3714,7 +3727,7 @@ function viewToday(){
       <div class="ac-top"><div class="kick">${dayName()} · ${s?escH(s.title):cd?'Kondition':'Vilodag'}</div><h1 class="ac-hi">${hi}</h1><p class="ac-say" role="status">${twinSay(nx,P)}</p></div>
       <div class="ac-card sky-${skyPhase(hr)}">
         ${skyScene(hr)}
-        <div class="twin-fig" onclick="twinTap()">${weekRing()}<svg class="fig" viewBox="0 0 200 180" data-ex="${twinDo.until>Date.now()?twinDo.ex:'Twin'}" aria-hidden="true"></svg><span class="tw-key"><i class="k1"></i>laddad <i class="k2"></i>starkare <i class="k3"></i>veckor</span></div>
+        <div class="twin-fig" onclick="twinTap()">${weekRing()}${twinImg()}<span class="tw-key"><i class="k3"></i>veckans pass</span></div>
         <div class="ac-side">
           <button class="ac-chip chg" onclick="openCharge()"><b>⚡ ${CHARGE.pct} %</b><span>laddad</span></button>
           <button class="ac-chip ok" onclick="openCharge()"><span>● Redo</span><b>${ready.length===MGROUP.length?'Hela kroppen':ready.length?ready.join(', '):'Vila idag'}</b></button>
@@ -3735,11 +3748,23 @@ function skyScene(hr){
   const x=8+f*84,y=62-Math.sin(f*Math.PI)*48;
   return `<div class="scene" aria-hidden="true"><i class="${n?'moon':'sol'}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%"></i>${n?'<i class="star s1"></i><i class="star s2"></i><i class="star s3"></i><i class="star s4"></i><i class="star s5"></i>':'<i class="cloud c1"></i><i class="cloud c2"></i>'}<i class="hill h1"></i><i class="hill h2"></i></div>`;
 }
-/* tvillingen gör något kort (vinkar, äter, spänner sig) och går sedan tillbaka till att andas */
+/* tvillingen på Idag är tecknade bilder (assets/twin, gjorda i Gemini, se tools/art/cutout.py), en per stämning.
+   Grundläget följer dagen: står och andas, vilar när allt är klart, sover på natten.
+   Korta stunder (vinkar, äter, spänner sig, jublar) visas några sekunder och sedan tillbaka till grundläget. */
+const TWIN_POSE={Wave:'wave',Eat:'eat',Flex:'flex',Victory:'victory'};
+const twinSrc=p=>`assets/twin/twin_${S.profile&&S.profile.sex==='f'?'f':'m'}_${p}.webp`;
+function twinBase(){const h=new Date().getHours();return h>=22||h<5?'sleep':DAY_FILL>=1?'rest':'idle'}
+function twinImg(){
+  const p=twinDo.until>Date.now()?TWIN_POSE[twinDo.ex]:twinBase();
+  // alla stämningar laddas direkt, så att bytet sker utan blink
+  if(twinImg.sex!==twinSrc('')){twinImg.sex=twinSrc('');['idle','wave','eat','flex','victory','rest','sleep'].forEach(x=>{new Image().src=twinSrc(x)})}
+  return `<img class="twin-img" src="${twinSrc(p)}" data-pose="${p}" alt="" draggable="false">`;
+}
+function twinSet(p){const im=document.querySelector('#view .twin-img');if(!im||im.dataset.pose===p)return;im.src=twinSrc(p);im.dataset.pose=p;im.classList.remove('pop');void im.offsetWidth;im.classList.add('pop')}
 function twinDo(ex,ms){
-  const f=document.querySelector('#view .twin-fig svg.fig');if(!f||reduceMotion())return;
-  clearTimeout(twinDo._t);f.dataset.ex=twinDo.ex=ex;twinDo.until=Date.now()+ms;
-  twinDo._t=setTimeout(()=>{const g=document.querySelector('#view .twin-fig svg.fig');if(g)g.dataset.ex='Twin'},ms);
+  if(!document.querySelector('#view .twin-img'))return;
+  clearTimeout(twinDo._t);twinDo.ex=ex;twinDo.until=Date.now()+ms;twinSet(TWIN_POSE[ex]);
+  twinDo._t=setTimeout(()=>twinSet(twinBase()),ms);
 }
 const TAP_SAY=['Känn på de här! 💪','Starkare för varje pass.','Du och jag, vi blir starkare ihop.','Bra att du är här idag!'];
 function twinTap(){
@@ -3749,10 +3774,10 @@ function twinTap(){
   say.textContent=TAP_SAY[twinTap._n];say.classList.remove('pop');void say.offsetWidth;say.classList.add('pop');
   twinTap._t=setTimeout(()=>{if(say.isConnected){say.textContent=say._t0;say._t0=null;say.style.minHeight=''}},3200);
 }
-// första gången Idag visas efter att appen öppnats: tvillingen vinkar hej när 3D-figuren har laddats
+// första gången Idag visas efter att appen öppnats: tvillingen vinkar hej när bilden har laddats
 function twinHello(){
   if(twinHello.done||tab!=='today')return;
-  let k=0;const w=()=>{if(tab!=='today')return;if(document.querySelector('#view .twin-fig canvas')){twinHello.done=1;setTimeout(()=>twinDo('Wave',3400),350)}else if(++k<40)setTimeout(w,250)};w();
+  let k=0;const w=()=>{if(tab!=='today')return;const im=document.querySelector('#view .twin-img');if(im&&im.complete&&im.naturalWidth){twinHello.done=1;setTimeout(()=>twinDo('Wave',3400),350)}else if(++k<40)setTimeout(w,250)};w();
 }
 const stopIcon=x=>({weigh:'⚖️',train:'🏋️',cardio:'🚶'})[x.k]||({frukost:'🥣',lunch:'🥗',middag:'🍽️',mellanmal:'🍎'})[x.slot]||'🍴';
 /* dagens stig: stoppen ligger i ordning längs en slingrande väg, DU står vid det som gäller nu */
