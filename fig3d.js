@@ -509,6 +509,10 @@ const EX = {
   'Twin': {at: 'stand', cam: -20, noFloor: true, A: {fl: true, a: [7, 90, 14, 0]}, B: {sh: 6, a: [10, 90, 18, 0], nf: -4}, pr: () => []},
   // segerpose när passet är klart: armarna upp i ett V
   'Victory': {at: 'stand', cam: -20, noFloor: true, A: {fl: true, a: [118, 80, 22, 0]}, B: {a: [155, 75, 25, 0]}, pr: () => []},
+  // tvillingens små stunder på Idag: vinkar hej, tar en tugga, spänner musklerna när man trycker på den
+  'Wave': {at: 'stand', cam: -20, noFloor: true, A: {fl: true, a: [7, 90, 14, 0], aR: [105, 75, 40, 90], nf: -4}, B: {aR: [105, 75, 85, 90]}, pr: () => []},
+  'Eat': {at: 'stand', cam: -20, noFloor: true, A: {fl: true, a: [7, 90, 14, 0], aR: [35, 15, 95, 0]}, B: {aR: [55, 10, 150, 0], nf: 6}, pr: () => []},
+  'Flex': {at: 'stand', cam: -20, noFloor: true, A: {fl: true, a: [82, 95, 75, 90, 85], sh: 4}, B: {a: [92, 95, 112, 90, 90], sh: 8}, pr: () => []},
   'Dumbbell Shrug': {at: 'stand', cam: 25, A: {fl: true, a: [5, 90, 3, 0]}, B: {sh: 30}, gr: 'LR', pr: () => M.dbs()},
   'Cable Shrug': {at: 'stand', cam: 25, A: {fl: true, a: [5, 90, 3, 0]}, B: {sh: 30}, gr: 'LR',
     // kabeltorn framför, kablarna går från den nedre trissan upp till händerna
@@ -933,7 +937,8 @@ function applyLookTo(m, B, now) {
 const views = new WeakMap();     // svg -> {canvas, ctx, ex, yaw}
 function view(svg, n) {
   let v = views.get(svg);
-  if (v && v.ex === n && v.canvas.isConnected) return v;
+  // samma figur kan byta rörelse (tvillingen vinkar, äter …): behåll duken
+  if (v && v.canvas.isConnected) { v.ex = n; return v; }
   const canvas = document.createElement('canvas');
   canvas.className = 'fig fig3d';
   canvas.setAttribute('aria-hidden', 'true');
