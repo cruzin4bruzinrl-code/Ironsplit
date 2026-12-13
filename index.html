@@ -1202,6 +1202,9 @@ body.fx-off .scene *{animation:none!important}
 .ac-prog{padding:.45rem .7rem}
 .ac .tw-key{align-self:center;padding:.1rem .55rem;margin-top:.15rem}
 .ac-card .twin-fig{cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* figuren står framför veckoringen, ringen blir en gloria bakom den */
+.ac .twin-fig canvas{position:relative;z-index:1}
+.ac .wk-ring{opacity:.85}
 .ac .twin-fig .fig,.ac .twin-fig canvas{filter:drop-shadow(0 6px 6px rgba(20,40,30,.22))}
 /* tvillingen pratar i en serietidningsbubbla */
 .ac-say{position:relative;width:fit-content;max-width:100%;margin:.15rem 0 .35rem;padding:.5rem .85rem;border-radius:1.1rem;background:var(--surface);border:2px solid color-mix(in srgb,var(--m-middag) 30%,var(--line));box-shadow:0 3px 0 color-mix(in srgb,var(--m-middag) 18%,transparent);font-weight:600;color:var(--ink)}
