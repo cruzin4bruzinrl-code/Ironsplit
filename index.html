@@ -246,7 +246,7 @@ details.more[open]>summary::after{content:'Dölj'}
 .tab.hl{outline:3px solid var(--accent);outline-offset:1px}
 
 /* Toast */
-.toast{position:fixed;left:50%;top:calc(.8rem + env(safe-area-inset-top,0px));transform:translate(-50%,-1rem);opacity:0;z-index:130;max-width:calc(100% - 2rem);padding:.8rem 1.2rem;border-radius:1rem;background:var(--ink);color:var(--bg);font-weight:700;font-size:1rem;pointer-events:none;transition:.25s;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(8.6rem + env(safe-area-inset-bottom,0px));width:max-content;transform:translate(-50%,1rem);opacity:0;z-index:130;max-width:calc(100% - 2rem);padding:.8rem 1.2rem;border-radius:1rem;background:var(--ink);color:var(--bg);font-weight:700;font-size:1rem;pointer-events:none;transition:.25s;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* Dialog / ark (även måltidsredigeraren) */
@@ -442,6 +442,7 @@ details.more[open]>summary::after{content:'Dölj'}
 body.fx-off .co-chg .chg-bar s,body.fx-off .co-chg em{animation:none}
 .co-tip b{color:var(--ink);font-variant-numeric:tabular-nums}
 .ring{position:relative;width:min(13.5rem,60vw);aspect-ratio:1;margin:.6rem auto 0}
+.ring{max-width:30vh} /* låg skärm: ringen ska rymmas ovanför knapparna */
 .co-rest:has(.co-chg) .ring{width:min(12.5rem,56vw)}.co-rest:has(.co-chg) .ring-t{font-size:3rem}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring-bg{fill:none;stroke:var(--surface2);stroke-width:14}
@@ -459,7 +460,7 @@ body.fx-off .co-chg .chg-bar s,body.fx-off .co-chg em{animation:none}
 .rest-next h3{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
 .rest-next h3 small{font-weight:800;color:var(--m-lunch);font-size:.9rem}
 .spark{display:block;width:100%;height:3rem;margin:.2rem 0 .4rem;overflow:visible}
-.food-map{grid-template-columns:42% 1fr;grid-template-rows:auto;height:15.3rem;margin-top:.6rem}
+.ac-card.food-map{grid-template-columns:42% minmax(0,1fr);grid-template-rows:auto;height:15.3rem;margin-top:.6rem}
 .food-map .twin-fig{position:relative!important;inset:auto!important;min-height:0;display:flex;flex-direction:column}
 .food-map .twin-fig .fig{flex:1;min-height:0}
 .food-map .twin-fig::after{display:none}
@@ -487,8 +488,8 @@ body.fx-off .co-chg .chg-bar s,body.fx-off .co-chg em{animation:none}
 .ac .twin-fig .fig,.ac .twin-fig canvas{flex:1;min-height:0}
 .tw-key{position:relative;display:flex;justify-content:center;align-items:center;gap:.3rem;font-size:.7rem;font-weight:800;color:var(--muted)}
 .tw-key i{width:.6rem;height:.6rem;border-radius:50%}.tw-key .k2{background:#12B866;margin-left:.3rem}.tw-key .k3{background:#7A3FD1;margin-left:.3rem}
-.bm-r{grid-template-columns:1fr auto!important;row-gap:.1rem!important;font-size:.78rem!important}
-.bm-r .chg-bar{grid-column:1/-1;grid-row:2;height:.45rem}
+.bm-r{grid-template-columns:1fr auto!important;row-gap:.05rem!important;font-size:.76rem!important;line-height:1.15}
+.bm-r .chg-bar{grid-column:1/-1;grid-row:2;height:.38rem}
 .bm-r em{font-style:normal;font-size:.72rem;font-weight:800;color:#0F9A55;text-align:right}
 .pr-b{display:grid;grid-template-columns:5.5rem 1fr;align-items:center;gap:.7rem;margin-top:.6rem;padding:.5rem .9rem .5rem .5rem;border-radius:1.2rem;background:linear-gradient(135deg,#FFF3CC,#FFE0B0);border:1.5px solid #F2C46B;animation:prIn .5s cubic-bezier(.2,1.4,.4,1) both}
 [data-theme=dark] .pr-b{background:linear-gradient(135deg,#3A2A08,#4A2A12);border-color:#7A5A20}
@@ -511,13 +512,13 @@ body.fx-off .co-chg .chg-bar s,body.fx-off .co-chg em{animation:none}
 .win-fig em{top:30%}
 @media (prefers-reduced-motion:reduce){.pr-fig em,.win-fig em{display:none}.pr-b{animation:none}}
 /* Kropp enligt A+C */
-.body-map{grid-template-columns:36% minmax(0,1fr);grid-template-rows:auto;height:13.2rem;margin-top:.6rem}
+.ac-card.body-map{grid-template-columns:44% minmax(0,1fr);grid-template-rows:auto;height:13.2rem;margin-top:.6rem}
 .body-map .twin-fig{position:relative!important;inset:auto!important;min-height:0}
 .body-map .twin-fig::after{display:none}
 .tr-ask.bm-hist{flex-direction:row;justify-content:flex-start;width:100%;margin-top:.6rem;padding:.6rem 1rem;font-size:.95rem}
 
 .bm-bars{width:100%;display:flex;flex-direction:column;justify-content:center;gap:.1rem;background:none;border:0;padding:0;text-align:left;min-width:0}
-.bm-h{display:flex;flex-wrap:wrap;column-gap:.4rem;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.85rem;color:var(--muted)}
+.bm-h{display:flex;flex-wrap:nowrap;white-space:nowrap;column-gap:.4rem;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.85rem;color:var(--muted)}
 .bm-h b{font:900 1.05rem Archivo,sans-serif;color:#B26A00;white-space:nowrap}
 [data-theme=dark] .bm-h b{color:#FFD27A}
 .bm-r{display:grid;grid-template-columns:3.2rem 1fr;align-items:center;gap:.4rem;font-size:.85rem;font-weight:800}
@@ -1173,6 +1174,11 @@ body.fx-off .home::before{animation:none}
 .home.ac+.nx-card{margin-top:.1rem}
 .home.ac.tight .ac-hi{font-size:1.5rem}.home.ac.tight .ac-say{font-size:.92rem}
 .home.ac.tiny .ac-say{display:none}
+@media (max-height:760px){ /* låg skärm: Nästa-kortet säger samma sak, scenen får platsen */
+  .home.ac.tight .ac-say{display:none}
+  .home.ac.tight .ac-chip{padding:.3rem .55rem}.home.ac.tight .ac-chip b{font-size:.88rem}.home.ac.tight .ac-chip.chg b{font-size:1.15rem}
+  .home.ac.tight .ac-side{gap:.25rem}
+}
 /* Idag som scen: himmel efter tid på dygnet, sol eller måne, drivande moln, kullar som tvillingen står på */
 .ac-card{position:relative;overflow:hidden;isolation:isolate}
 .ac-card>*:not(.scene){position:relative;z-index:1}
@@ -1182,6 +1188,27 @@ body.fx-off .home::before{animation:none}
 .sky-dusk{--sky:linear-gradient(180deg,#F59B7A,#E9A5C8 50%,#C8B9F2);--hA:#8FC79A;--hB:#5A9E77}
 .sky-night{--sky:linear-gradient(180deg,#1B1F4B,#2B2D6A 55%,#3E3B82);--hA:#2F6B5A;--hB:#1F4F45}
 .tab-say{margin:.05rem 0 .4rem}
+/* låga telefonskärmar (t.ex. 360×710): tätare marginaler så att flikarna ryms utan skrollning */
+@media (max-height:760px){
+  .hd{padding-top:calc(.35rem + env(safe-area-inset-top,0px));padding-bottom:.35rem}
+  .main{padding-top:.55rem;padding-bottom:calc(5.7rem + env(safe-area-inset-bottom,0px))}
+  .kt{font-size:2.05rem!important}
+  .ac-card.body-map{height:12.2rem}
+  .ac-card.food-map{height:14.2rem}
+  .food-map,.body-map,.tr-ask.bm-hist{margin-top:.45rem}
+  .tab-say{display:none}                         /* Mat: tvillingens tips får vika för måltiderna */
+  .lifts .lift:nth-child(n+4){display:none}      /* Kropp: två lyft, resten under Senaste passen */
+  .stat3>*{padding-top:.45rem!important;padding-bottom:.45rem!important}
+  .hero{padding:.8rem 1rem!important}.hero .hero-t{font-size:1.75rem}.wk-card{padding-top:.55rem!important;padding-bottom:.55rem!important}
+  .hero .hero-s{font-size:.92rem;line-height:1.3}.hero .btn{min-height:3.3rem}
+  .tr-row>*{padding-top:.5rem!important;padding-bottom:.5rem!important}
+  /* passet */
+  .ring{max-width:24vh}.ring-t{font-size:2.9rem}
+  .fig{max-height:30vh}
+  .co-set .fig-w{margin-top:.4rem}
+  .rate{gap:.5rem;margin-top:.7rem}.rate button{min-height:4.3rem;padding:.7rem 1rem}
+  .co-p{font-size:.95rem}
+}
 html[data-size=xstor] .body-map,html[data-size=stor] .body-map,html[data-size=xstor] .food-map,html[data-size=stor] .food-map{height:auto}
 html[data-size=xstor] .body-map .twin-fig,html[data-size=stor] .body-map .twin-fig,html[data-size=xstor] .food-map .twin-fig,html[data-size=stor] .food-map .twin-fig{height:16rem}
 .fm-side,.bm-bars{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:1.1rem;padding:.5rem .65rem!important;align-self:center}
