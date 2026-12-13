@@ -508,7 +508,7 @@ const EX = {
   // tvillingen på startsidan: står avslappnat och andas
   'Twin': {at: 'stand', cam: -20, noFloor: true, A: {fl: true, a: [7, 90, 14, 0]}, B: {sh: 6, a: [10, 90, 18, 0], nf: -4}, pr: () => []},
   // segerpose när passet är klart: armarna upp i ett V
-  'Victory': {at: 'stand', cam: -20, noFloor: true, A: {fl: true, a: [7, 90, 14, 0]}, B: {a: [155, 75, 25, 0]}, pr: () => []},
+  'Victory': {at: 'stand', cam: -20, noFloor: true, A: {fl: true, a: [118, 80, 22, 0]}, B: {a: [155, 75, 25, 0]}, pr: () => []},
   'Dumbbell Shrug': {at: 'stand', cam: 25, A: {fl: true, a: [5, 90, 3, 0]}, B: {sh: 30}, gr: 'LR', pr: () => M.dbs()},
   'Cable Shrug': {at: 'stand', cam: 25, A: {fl: true, a: [5, 90, 3, 0]}, B: {sh: 30}, gr: 'LR',
     // kabeltorn framför, kablarna går från den nedre trissan upp till händerna
