@@ -320,14 +320,25 @@ details.more[open]>summary::after{content:'Dölj'}
 .guide{position:fixed;inset:0;z-index:60;display:none;background:rgba(10,14,20,.45)}
 .guide.show{display:block}
 .g-card{position:absolute;left:1rem;right:1rem;bottom:calc(5.4rem + env(safe-area-inset-bottom,0px));max-width:580px;margin:0 auto;padding:1.3rem 1.2rem 1.1rem;border-radius:1.3rem;background:var(--surface);border:2px solid var(--accent);box-shadow:0 12px 40px rgba(0,0,0,.25)}
-.g-card.top{bottom:auto;top:calc(5rem + env(safe-area-inset-top,0px))}
+.g-card.mid{bottom:auto;top:50%;transform:translateY(-50%);text-align:center}
+.guide.spot{background:transparent}
+.g-spot{position:fixed;display:none;border-radius:1.3rem;box-shadow:0 0 0 3px var(--accent),0 0 0 200vmax rgba(10,14,20,.62);pointer-events:none;transition:left .3s,top .3s,width .3s,height .3s}
+.guide.spot .g-spot{display:block}
+.guide.spot .g-card{bottom:auto}
+.g-card:not(.mid){display:grid;grid-template-columns:3.4rem 1fr;column-gap:.8rem;align-items:start}
+.g-card:not(.mid) .g-foot{grid-column:1/-1}
+.g-face{width:3.4rem;height:3.4rem;border-radius:50%;box-shadow:0 0 0 2px var(--surface),0 2px 6px rgba(40,30,20,.2)}
+.g-card .btn{min-height:3.2rem;padding:.6rem 1rem;font-size:1.05rem;flex:1;white-space:nowrap}
+.g-foot{flex-wrap:wrap;row-gap:.5rem}.g-n{width:100%;text-align:center}.g-btns{flex:1}
+.hd-r{display:flex;gap:.45rem;align-items:center}
+@media (max-width:430px){.brand-t{display:none}.hd-r .hd-btn{padding:.5rem .75rem}} /* smal skärm: plats för Hjälp och Inställningar */
+.hd-help b{display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--accent);color:var(--on);font:900 .95rem/1 Archivo,sans-serif}
 .g-ic{font-size:2rem}.g-ic .ic3{width:3.4rem;height:3.4rem}.g-twin{height:7rem;width:auto}
 .g-t{font-size:1.4rem;font-weight:700;margin-top:.3rem;line-height:1.25}
 .g-d{font-size:1.05rem;color:var(--ink2);margin-top:.4rem}
 .g-foot{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:1.1rem}
 .g-n{font-size:.95rem;font-weight:700;color:var(--muted)}
 .g-btns{display:flex;gap:.5rem}
-.g-skip{position:absolute;top:.6rem;right:.6rem}
 
 /* ═════════ Tränarläget ═════════ */
 .coach-ov{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;background:var(--bg);color:var(--ink);--c:var(--accent)}
@@ -3451,7 +3462,7 @@ const SCHOOL=[
 
 /* ═════════ IRONSPLIT 4 – partiklar, rörlig typografi, isometrisk data ═════════ */
 TRAIN_TIME=S.trainTime||'20:00';
-const UI_V=5;
+const UI_V=6;
 let dlgR=null;
 let tab='today', prevTab='today', animTab=null;
 const hm=x=>{x=Math.max(0,Math.min(23*60+59,Math.round(x)));return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
@@ -3590,12 +3601,11 @@ function scrollCue(){
   addEventListener('load',()=>setTimeout(()=>{CUE_K='';scrollCue()},1500));}
 addEventListener('resize',fitView);
 function renderHeader(){
-  const hl=gStep!==null&&GUIDE[gStep].tab==='settings'?' hl':'';
   document.getElementById('hd').innerHTML=`<div class="hd-in"><div class="brand" aria-label="IronSplit"><img class="brand-face" src="assets/twin/face_${S.profile&&S.profile.sex==='f'?'f':'m'}.webp" alt="" aria-hidden="true"><span class="brand-t">IronSplit</span></div>
-    ${tab==='settings'?`<button class="hd-btn" onclick="go(prevTab)" aria-label="Tillbaka">${IC.back}<span>Tillbaka</span></button>`:`<button class="hd-btn${hl}" onclick="go('settings')" aria-label="Inställningar">${IC.gear}<span>Inställningar</span></button>`}</div>`;
+    ${tab==='settings'?`<button class="hd-btn" onclick="go(prevTab)" aria-label="Tillbaka">${IC.back}<span>Tillbaka</span></button>`:`<div class="hd-r"><button class="hd-btn hd-help" onclick="tabHelp()" aria-label="Hjälp: visa hur sidan fungerar"><b aria-hidden="true">?</b><span>Hjälp</span></button><button class="hd-btn" onclick="go('settings')" aria-label="Inställningar">${IC.gear}<span>Inställningar</span></button></div>`}</div>`;
 }
 function renderTabs(){
-  document.getElementById('tabbar').innerHTML=`<div class="nav-in">${TABS.map(([id,l])=>`<button class="tab${tab===id?' on':''}${gStep!==null&&GUIDE[gStep].tab===id&&GUIDE[gStep].hl?' hl':''}" onclick="go('${id}')" ${tab===id?'aria-current="page"':''}>${IC[id]}<span>${l}</span></button>`).join('')}</div>`;
+  document.getElementById('tabbar').innerHTML=`<div class="nav-in">${TABS.map(([id,l])=>`<button class="tab${tab===id?' on':''}" onclick="go('${id}')" ${tab===id?'aria-current="page"':''}>${IC[id]}<span>${l}</span></button>`).join('')}</div>`;
 }
 
 /* ═════════ RÖRLIG TYPOGRAFI ═════════ */
@@ -4430,26 +4440,49 @@ function setLook(k,v){S[k]=v;save();render()}
 function setTrainTime(v){if(!/^\d\d:\d\d$/.test(v))return;S.trainTime=v;TRAIN_TIME=v;save();toast('Träningstiden är '+v);render()}
 function setProtein(v){const n=+v;if(!n||n<40||n>300){toast('Ange 40–300 g');render();return}S.protein=n;save();render()}
 
-/* ═════════ GUIDE ═════════ */
+/* ═════════ GUIDE: rundtur som pekar på de riktiga knapparna ═════════ */
+// sel = vad som lyses upp (det första som finns); end = sista steget i hela rundturen
 const GUIDE=[
- {tab:'today',ic:'twin',t:'Nya IronSplit',d:'Figuren på startsidan är du. Den vinkar, äter och jublar med dig, och sover på natten. Tryck på den! All din data finns kvar.'},
- {tab:'today',ic:'list',t:'Idag',d:'Den stora knappen gör det som gäller nu. Längre ner går dagens stig med vägning, måltider och pass: tryck på ett stopp.',hl:1},
- {tab:'week',ic:'train',t:'Träna',d:'Tryck Starta passet. Figuren visar vilka muskler passet tränar. Tryck på en dag i veckan för att se eller byta övningar.',hl:1},
- {tab:'food',ic:'snack',t:'Mat',d:'Skanna streckkoden eller sök. Figuren fylls när du äter, och de fyra rutorna är dagens måltider.',hl:1},
- {tab:'prog',ic:'charge',t:'Kropp',d:'Guld visar vilka muskler du tränat de senaste dagarna, grönt hur mycket starkare du blivit. Tryck på vikten för att se kurvan.',hl:1},
- {tab:'today',ic:'trophy',t:'Klart!',d:'Text, färger och effekter ändrar du under Inställningar uppe till höger.'},
+ {tab:'today',t:'Hej! Jag är din tvilling',d:'Jag hjälper dig med träning och mat varje dag. Nu visar jag var allt finns. Tryck på Nästa.'},
+ {tab:'today',sel:['.nx-card .btn','.nx-card'],t:'Den stora knappen',d:'Den gör alltid det som gäller just nu: logga maten, väga dig eller starta passet.'},
+ {tab:'today',sel:['.home .ac-card'],t:'Här är jag',d:'Jag laddas med guld när du tränar. Stapeln längst ner visar hur mycket av dagen som är klart.'},
+ {tab:'today',sel:['.trail'],t:'Dagens stig',d:'Längre ner står allt du ska göra idag, i tur och ordning. Tryck på ett stopp för att göra det.'},
+ {tab:'week',sel:['.hero .btn','.hero'],t:'Träna',d:'Här startar du dagens pass. Jag visar varje övning, räknar vilan och säger till när du är klar.'},
+ {tab:'week',sel:['.wk-card'],t:'Veckan',d:'En bock betyder att passet är klart. Tryck på en dag för att se vilka övningar den har.'},
+ {tab:'food',sel:['.act2'],t:'Logga mat',d:'Skanna streckkoden på förpackningen, eller sök på det du åt.'},
+ {tab:'food',sel:['.meal4'],t:'Dagens måltider',d:'Tryck på en måltid för att se den eller lägga till mat. En grön bock betyder att den är klar.'},
+ {tab:'food',sel:['.food-map'],t:'Jag fylls när du äter',d:'Den stora siffran visar hur mycket mat du har kvar idag.'},
+ {tab:'prog',sel:['.body-map'],t:'Kropp',d:'Guld visar vilka muskler du har tränat de senaste dagarna. Grönt visar hur mycket starkare du har blivit.'},
+ {tab:'prog',sel:['.stat3'],t:'Väg och mät',d:'Tryck här för att väga dig eller mäta pulsen och midjan. Då ser du hur det går över tid.'},
+ {tab:'today',sel:['#hd .hd-help'],t:'Behöver du hjälp igen?',d:'Tryck på Hjälp, så visar jag hur sidan du är på fungerar. Större text finns under Inställningar.',end:1},
 ];
-let gStep=null;
-function openGuide(){gStep=0;showGuide()}
+let gStep=null,GL=GUIDE;
+function openGuide(){GL=GUIDE;gStep=0;showGuide()}
+// Hjälp-knappen: bara stegen för sidan man är på
+function tabHelp(){const l=GUIDE.filter(g=>g.tab===tab&&g.sel&&!g.end);if(!l.length)return openGuide();GL=l;gStep=0;showGuide()}
 function showGuide(){
-  const g=GUIDE[gStep];if(g.tab==='settings'){if(tab!=='settings')prevTab=tab;tab='settings'}else tab=g.tab;render();window.scrollTo(0,0);
-  const last=gStep===GUIDE.length-1,el=document.getElementById('guide');
-  el.innerHTML=`<div class="g-card${g.top?' top':''}" role="dialog" aria-label="Guide"><button class="lnk g-skip" onclick="closeGuide()">Hoppa över</button>
-    <div class="g-ic" aria-hidden="true">${g.ic==='twin'?`<img class="g-twin" src="${twinSrc('wave')}" alt="">`:/^[a-z]+$/.test(g.ic)?icImg(g.ic):g.ic}</div><div class="g-t">${g.t}</div><div class="g-d">${g.d}</div>
-    <div class="g-foot"><span class="g-n">${gStep+1} av ${GUIDE.length}</span><div class="g-btns">${gStep>0?'<button class="btn sec" onclick="gStep--;showGuide()">Tillbaka</button>':''}<button class="btn pri" onclick="${last?'closeGuide()':'gStep++;showGuide()'}">${last?'Börja':'Nästa'}</button></div></div></div>`;
+  const g=GL[gStep];if(tab!==g.tab){tab=g.tab;render()}window.scrollTo(0,0);
+  const last=gStep===GL.length-1,el=document.getElementById('guide'),face=S.profile&&S.profile.sex==='f'?'f':'m';
+  el.innerHTML=`<i class="g-spot" aria-hidden="true"></i><div class="g-card${g.sel?'':' mid'}" role="dialog" aria-label="Hjälp" aria-live="polite">
+    ${g.sel?`<img class="g-face" src="assets/twin/face_${face}.webp" alt="" aria-hidden="true">`:`<img class="g-twin" src="${twinSrc('wave')}" alt="" aria-hidden="true">`}
+    <div class="g-txt"><div class="g-t">${g.t}</div><div class="g-d">${g.d}</div></div>
+    <div class="g-foot"><span class="g-n">${gStep+1} av ${GL.length}</span><div class="g-btns">${gStep>0?'<button class="btn sec" onclick="gStep--;showGuide()">Tillbaka</button>':`<button class="btn sec" onclick="closeGuide()">${GL===GUIDE?'Hoppa över':'Stäng'}</button>`}<button class="btn pri" onclick="${last?'closeGuide()':'gStep++;showGuide()'}">${last?'Klart':'Nästa'}</button></div></div></div>`;
   el.classList.add('show');
+  requestAnimationFrame(()=>requestAnimationFrame(placeGuide));
 }
-function closeGuide(){gStep=null;S.guideSeen=true;S.uiV=UI_V;save();document.getElementById('guide').classList.remove('show');tab='today';render();window.scrollTo(0,0)}
+function placeGuide(){
+  if(gStep===null)return;const g=GL[gStep],el=document.getElementById('guide'),spot=el.querySelector('.g-spot'),card=el.querySelector('.g-card');if(!card)return;
+  const t=(g.sel||[]).map(q=>document.querySelector(q)).find(x=>x&&x.getClientRects().length);
+  el.classList.toggle('spot',!!t);card.style.top=card.style.bottom='';
+  if(!t)return;
+  let r=t.getBoundingClientRect();
+  if(r.top<70||r.bottom>innerHeight-90){window.scrollBy(0,r.top-90);r=t.getBoundingClientRect()}
+  const P=6,top=Math.max(4,r.top-P),bot=Math.min(innerHeight-4,r.bottom+P,top+innerHeight*.42); // höga saker (stigen) visas bara i början
+  Object.assign(spot.style,{left:(r.left-P)+'px',top:top+'px',width:(r.width+2*P)+'px',height:(bot-top)+'px'});
+  if(innerHeight-bot>=top)card.style.top=(bot+12)+'px';else card.style.bottom=(innerHeight-top+12)+'px';
+}
+addEventListener('resize',()=>{if(gStep!==null)placeGuide()});
+function closeGuide(){const all=GL===GUIDE;gStep=null;GL=GUIDE;S.guideSeen=true;S.uiV=UI_V;save();const el=document.getElementById('guide');el.classList.remove('show','spot');el.innerHTML='';if(all){tab='today';render()}window.scrollTo(0,0)}
 
 /* ═════════ ONBOARDING ═════════ */
 let OB=null;
@@ -4527,7 +4560,7 @@ let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventD
 async function installApp(){if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;render()}
 const standalone=()=>matchMedia('(display-mode: standalone)').matches;
 
-if((S.uiV||0)<UI_V&&S.uiV){S.theme='light'}
+if((S.uiV||0)<5&&S.uiV){S.theme='light'}
 if(S.figSlow===undefined&&matchMedia('(prefers-reduced-motion: reduce)').matches)S.figSlow=true;
 save();render();fxInit();figStart();
 if(!S.profile){openOnb(true)}
