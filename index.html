@@ -431,6 +431,26 @@ body.fx-off .co-chg .chg-bar s,body.fx-off .co-chg em{animation:none}
 .rest-next h3{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
 .rest-next h3 small{font-weight:800;color:var(--m-lunch);font-size:.9rem}
 .spark{display:block;width:100%;height:3rem;margin:.2rem 0 .4rem;overflow:visible}
+.food-map{grid-template-columns:42% 1fr;grid-template-rows:auto;height:15.5rem;margin-top:.6rem}
+.food-map .twin-fig{position:relative!important;inset:auto!important;min-height:0;display:flex;flex-direction:column}
+.food-map .twin-fig .fig{flex:1;min-height:0}
+.food-map .twin-fig::after{display:none}
+.fm-cap{text-align:center;font-size:.75rem;font-weight:800;color:var(--muted)}
+.fm-side{display:flex;flex-direction:column;justify-content:center;gap:.5rem;min-width:0}
+.fm-left small{display:block;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.fm-left b{font:900 2rem/1 Archivo,sans-serif;color:var(--m-lunch)}
+.fm-left span{display:block;font-size:.8rem;font-weight:700;color:var(--ink2)}
+.fm-mac div{display:flex;justify-content:space-between;gap:.3rem;white-space:nowrap;font-size:.76rem;font-weight:800;margin-bottom:.15rem}
+.fm-mac b{font-variant-numeric:tabular-nums;color:var(--ink2)}
+.fm-mac .chg-bar{height:.55rem}
+.fm-mac .chg-bar::before{background:var(--c)}
+.meal4{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-top:.7rem}
+.m4{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.6rem .2rem;border-radius:1.1rem;background:color-mix(in srgb,var(--c) 10%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 35%,var(--line));min-width:0}
+.m4 i{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;font-style:normal;font-size:1.2rem;background:var(--surface);border:2px solid color-mix(in srgb,var(--c) 50%,var(--surface))}
+.m4.ok i{background:var(--c);border-color:var(--c);color:#fff;font-weight:900}
+.m4.now{box-shadow:0 0 0 2px var(--c)}
+.m4 b{font-size:.82rem;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.m4 span{font-size:.72rem;font-weight:700;color:var(--muted)}
 /* Kropp enligt A+C */
 .body-map{grid-template-columns:44% 1fr;grid-template-rows:auto;height:15rem;margin-top:.6rem}
 .body-map .twin-fig{position:relative!important;inset:auto!important;min-height:0}
@@ -1750,7 +1770,7 @@ function figTick(now){
     // stora figurer visas i 3D när modellen har laddats; annars (och i listorna) den platta figuren
     const big=!svg.classList.contains('fig-sm');
     const tw=svg.dataset.ex==='Twin',home=tw&&(tab==='today'||tab==='prog');
-    const ok3=big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex],fill:1,mw:svg.dataset.mw?(svg._mw||(svg._mw=JSON.parse(svg.dataset.mw))):home&&CHARGE?CHARGE.ch:null,rainbow:tw&&!home&&!svg.dataset.mw,hot:tw?(S.theme==='dark'?[1,.82,.35]:[.95,.55,0]):null,look:'dots',dark:!!svg.closest('.fig-stage')||S.theme==='dark',calm:reduceMotion()||!!svg.parentNode.classList.contains('paused')});
+    const ok3=big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex],fill:svg.dataset.fill?.25+.75*svg.dataset.fill:1,mw:svg.dataset.mw?(svg._mw||(svg._mw=JSON.parse(svg.dataset.mw))):home&&CHARGE?CHARGE.ch:null,rainbow:tw&&!home&&!svg.dataset.mw,hot:tw?(S.theme==='dark'?[1,.82,.35]:[.95,.55,0]):null,look:'dots',dark:!!svg.closest('.fig-stage')||S.theme==='dark',calm:reduceMotion()||!!svg.parentNode.classList.contains('paused')});
     // tvillingen: vänta på 3D-modellen (upp till 30 s) hellre än att visa en annan, platt figur först
     if(!ok3&&!(tw&&big&&!(window.FIG3D&&FIG3D.failed)&&now<30000))svg.innerHTML=fdraw(D,J,c.t,c.e);
     svg._drawn=1;
@@ -3711,34 +3731,34 @@ function renderEditor(){
 }
 /* ═════════ MAT – dagbok som i Lifesum ═════════ */
 /* vart tar maten vägen: partiklar flyger från tallriken in i kroppen */
-function foodFlow(E){
-  if(!E.kcal)return `<section class="card" style="padding:1rem 1.1rem"><div class="kick">Vart tar maten vägen?</div><div class="flow"><div class="plate"></div><p class="flow-empty">Fota eller sök din mat, så visar jag vad den gör i kroppen.</p><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" aria-hidden="true"></svg></div><button class="btn pri full" style="margin-top:.8rem" onclick="openScan()">${IC.scan}Fota maten</button></section>`;
-  const f=S.profile&&S.profile.sex==='f',P=[['#D93A2B','Protein',E.p,'bygger musklerna',[-8,-30]],['#E6A100','Kolhydrater',E.c,'energi till passet',[0,20]],['#2E7FD9','Fett',E.f,'hormoner och leder',[0,-6]]];
-  let dots='';P.forEach(([c,,g,,[ox,oy]],j)=>{const k=Math.max(1,Math.min(6,Math.round(g/20)));for(let i=0;i<k;i++)dots+=`<i class="fp" style="--c:${c};--d:-${((i*3+j)*.37%3.2).toFixed(2)}s;--tx:${150+ox+(i%3)*12}px;--ty:${-60+oy-(i%2)*24}px"></i>`});
-  return `<section class="card" style="padding:1rem 1.1rem"><div class="kick">Vart tar maten vägen?</div>
-    <div class="flow" aria-hidden="true"><div class="plate"></div><svg class="fig" viewBox="0 0 200 180" data-ex="Twin"></svg>${dots}</div>
-    <div class="flow-lg">${P.map(([c,n,g,w])=>`<div style="--c:${c}"><b><i></i>${Math.round(g)} g</b>${n}: ${w}</div>`).join('')}</div>
-    ${f?'<p class="small" style="margin:.7rem 0 0">Kvinnor behöver extra <b>kalcium</b> för skelettet och <b>järn</b> för blodet: mjölk, yoghurt, ost, bönor, linser och mörkgröna grönsaker.</p>':''}</section>`;
-}
+/* Mat enligt A+C: maten fyller tvillingen, kvar att äta och makron bredvid, dagens fyra måltider som rutor */
 function viewFood(){
-  const T=dayTargets(),E=dayEaten(),kl=T.kcal-E.kcal,pct=Math.min(100,E.kcal/T.kcal*100),tr=!!sessionFor(new Date().getDay());
-  const meals=SLOTS.map(([k,n])=>{const it=slotItems(k),sum=it.reduce((a,x)=>a+(x.kcal||0),0),nd=slotNeed(k);
-    return `<section class="meal-c"><div class="mc-h"><h3>${n}</h3><span>${it.length?`<b>${kcalTxt(sum)}</b> kcal`:`Sikta på ${nd.kcal} kcal`}</span></div>
-      ${it.length?`<ul class="fl">${it.map(x=>`<li><button onclick="openEntry(${x.i})"><span class="fl-n">${escH(x.label||x.n||'Snabbt tillagt')}<small>${x.amt?fmtAmt(x.amt)+' '+x.unit:''}${x.amt&&x.p?' · ':''}${x.p?x.p+' g protein':''}</small></span><b>${x.kcal||0}</b></button></li>`).join('')}</ul>`:''}
-      <button class="add-l" onclick="openAdd('${k}')">${IC.plus}<span>Lägg till i ${n.toLowerCase()}</span></button></section>`}).join('');
+  const T=dayTargets(),E=dayEaten(),kl=T.kcal-E.kcal,f=Math.min(1,E.kcal/T.kcal),now=defaultSlot();
+  const mac=[['Protein',E.p,T.p,'#D93A2B','bygger musklerna'],['Kolhydrater',E.c,T.c,'#E6A100','energi till passet'],['Fett',E.f,T.f,'#2E7FD9','hormoner och leder']];
   return `<h1 class="kt">Mat</h1>
-    ${foodFlow(E)}
-    <section class="card sumc">
-      <div class="kick">${kl>=0?'Kvar att äta idag':'Över dagens mål'}</div>
-      <div class="big"><b data-n="${Math.abs(kl)}">${kcalTxt(Math.abs(kl))}</b><span>kcal</span></div>
-      <div class="bar" role="img" aria-label="Ätit ${Math.round(pct)} procent av målet"><i style="width:${pct}%"></i></div>
-      <div class="small">Ätit ${kcalTxt(E.kcal)} av ${kcalTxt(T.kcal)} kcal</div>
-      ${isoMacros(E,T)}
+    <section class="ac-card food-map">
+      <div class="twin-fig"><svg class="fig" viewBox="0 0 200 180" data-ex="Twin" data-fill="${f.toFixed(2)}" aria-hidden="true"></svg><span class="fm-cap">${E.kcal?'Maten fyller på dig':'Ät så fylls jag på'}</span></div>
+      <div class="fm-side">
+        <div class="fm-left"><small>${kl>=0?'Kvar idag':'Över målet'}</small><b>${kcalTxt(Math.abs(kl))}</b><span>kcal av ${kcalTxt(T.kcal)}</span></div>
+        ${mac.map(([n,v,t,c,w])=>`<div class="fm-mac" style="--c:${c}" title="${n}: ${w}"><div><span>${n}</span><b>${Math.round(v)}/${t} g</b></div><i class="chg-bar" style="--v:${Math.min(1,v/(t||1)).toFixed(2)}"></i></div>`).join('')}
+      </div>
     </section>
     <div class="row act2"><button class="btn pri" onclick="openScan()">${IC.scan}Skanna</button><button class="btn sec" onclick="openAdd()">${IC.search}Sök mat</button></div>
-    ${meals}
-    <h2>Mer</h2>
-    <div class="list school">
+    <div class="meal4">${SLOTS.map(([k,n])=>{const it=slotItems(k),sum=it.reduce((a,x)=>a+(x.kcal||0),0);
+      return `<button class="m4${it.length?' ok':''}${k===now&&!it.length?' now':''}" style="--c:var(--m-${k})" onclick="openMeal('${k}')"><i aria-hidden="true">${it.length?'✓':stopIcon({slot:k})}</i><b>${n}</b><span>${it.length?kcalTxt(sum)+' kcal':'kl '+slotTime(k)}</span></button>`}).join('')}</div>
+    <button class="ask tr-ask bm-hist" onclick="openFoodMore()"><span aria-hidden="true">${IC.chat}</span>Förslag, Gemini och skafferi</button>`;
+}
+function openMeal(k){
+  dlgR=()=>{const el=document.getElementById('dlg');if(!el)return;const n=SLOTN[k],it=slotItems(k),sum=it.reduce((a,x)=>a+(x.kcal||0),0),nd=slotNeed(k);
+    el.innerHTML=`<div class="sh-grip"></div><div class="sh-top"><div><div class="kick">kl ${slotTime(k)}</div><div class="sh-t">${n}</div><div class="sh-sub">${it.length?`${kcalTxt(sum)} kcal`:`Sikta på ungefär ${nd.kcal} kcal och ${nd.p} g protein`}</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
+      ${it.length?`<ul class="fl">${it.map(x=>`<li><button onclick="openEntry(${x.i})"><span class="fl-n">${escH(x.label||x.n||'Snabbt tillagt')}<small>${x.amt?fmtAmt(x.amt)+' '+x.unit:''}${x.amt&&x.p?' · ':''}${x.p?x.p+' g protein':''}</small></span><b>${x.kcal||0}</b></button></li>`).join('')}</ul>`:''}
+      <div class="sh-btns"><button class="pri" onclick="openScan()">${IC.scan} Skanna</button><button onclick="openAdd('${k}')">${IC.plus} Lägg till i ${n.toLowerCase()}</button></div>`};
+  document.getElementById('dlg-bg').classList.add('show');dlgR();
+}
+function openFoodMore(){
+  dlgR=()=>{const el=document.getElementById('dlg');if(!el)return;const T=dayTargets(),tr=!!sessionFor(new Date().getDay()),fem=S.profile&&S.profile.sex==='f';
+    el.innerHTML=`<div class="sh-grip"></div><div class="sh-top"><div><div class="sh-t">Mer om maten</div><div class="sh-sub">Ditt mål: ${kcalTxt(T.kcal)} kcal och ${T.p} g protein per dag</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
+    <div class="list school" style="margin-top:1rem">
       <details><summary>Förslag på dagens måltider</summary><div><p class="small" style="margin-bottom:.6rem">Förslagen är anpassade efter ditt mål på ${kcalTxt(T.kcal)} kcal. Tryck för att lägga till en måltid i dagboken.</p>${scaledPlan().map((ml,i)=>`<div class="sug"><div class="sug-h"><b>${mealName(ml.role,tr)}</b><span>${ml.kcal} kcal · ${ml.p} g protein</span></div><p class="small">${ml.foods.map(f=>`${escH(f.n)} ${fmtAmt(f.amt)} ${f.unit}`).join(', ')}</p><button class="btn sec sm" onclick="addPlan(${i})">${IC.plus}Lägg till i ${SLOTN[roleSlot(ml.role)].toLowerCase()}</button></div>`).join('')}</div></details>
       <details ${aiMsg||aiBusy?'open':''}><summary>Fråga Gemini om maten</summary><div>
         <p style="color:var(--ink2)">Gemini ser vad du ätit och gör om förslagen för resten av dagen.</p>
@@ -3756,7 +3776,8 @@ function viewFood(){
           <li>Drick vatten till maten – saft och läsk ger mycket kalorier utan att mätta.</li>
           <li>Ändra kalorimålet tidigast efter 3–4 veckor.</li></ul></div></details>
     </div>
-    <p class="small center" style="margin-top:1rem">Ditt mål: ${kcalTxt(T.kcal)} kcal och ${T.p} g protein per dag</p>`;
+      ${fem?'<p class="small" style="margin-top:.8rem">Kvinnor behöver extra <b>kalcium</b> för skelettet och <b>järn</b> för blodet: mjölk, yoghurt, ost, bönor, linser och mörkgröna grönsaker.</p>':''}`};
+  document.getElementById('dlg-bg').classList.add('show');dlgR();
 }
 function addPlan(i){
   const ml=scaledPlan()[i],sl=roleSlot(ml.role),tr=!!sessionFor(new Date().getDay());
