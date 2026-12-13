@@ -763,8 +763,8 @@ function poseAt(X3, st, c) {
 /* ── utseende: 'solid' (vanlig figur), 'dots' (punktmoln, som när en 3D-modell laddas) eller 'lines' (leder och ben
    som ljuspunkter, med rörelsespår och knävinkel). Samma rörelser och redskap i alla tre. ── */
 const LOOK = {mode: 'solid', dark: true, calm: false, fill: null};
-const DOT = {body: [.43, .89, 1], hot: [1, .36, .2], prop: [.55, .64, .8]};
-const DOT_L = {body: [.1, .2, .42], hot: [.88, .2, .1], prop: [.62, .66, .74]};
+const DOT = {body: [.43, .89, 1], hot: [1, .36, .2], prop: [.7, .78, .92]};
+const DOT_L = {body: [.1, .2, .42], hot: [.88, .2, .1], prop: [.3, .36, .48]};
 // tvillingen på Idag: färgskiftning från fötterna (turkos) via bålen (lila) till huvudet (rosa)
 const RAIN = {dark: [[.25, .95, .85], [.62, .5, 1], [1, .45, .72]], light: [[0, .55, .58], [.43, .24, .86], [.88, .16, .5]]};
 function rainbow(y, pal, out) {
@@ -857,11 +857,11 @@ function propDots(mesh) {
     const s = mesh.matrixWorld.getMaxScaleOnAxis(), geo = mesh.geometry, p = geo.getAttribute('position'), ix = geo.index ? geo.index.array : null, a = V(), b = V(), c = V();
     let area = 0; const n = ix ? ix.length : p.count;
     for (let i = 0; i < n; i += 3) { a.fromBufferAttribute(p, ix ? ix[i] : i); b.fromBufferAttribute(p, ix ? ix[i + 1] : i + 1); c.fromBufferAttribute(p, ix ? ix[i + 2] : i + 2); area += b.sub(a).cross(c.sub(a)).length() / 2; }
-    const count = Math.max(12, Math.min(2500, Math.round(area * s * s * 2600)));
+    const count = Math.max(12, Math.min(5000, Math.round(area * s * s * 5200)));
     g = pointsGeo(count);
     if (n >= 3) { const smp = new MeshSurfaceSampler(new THREE.Mesh(geo)).build(), t = V();
       for (let i = 0; i < count; i++) { smp.sample(t); g.getAttribute('position').setXYZ(i, t.x, t.y, t.z); } }
-    g.getAttribute('size').array.fill(.0045 / s);
+    g.getAttribute('size').array.fill(.0055 / s);
     propGeo.set(mesh.geometry, g);
   }
   const pts = new THREE.Points(g, mkDotMat(.55)); pts.frustumCulled = false; pts.userData.isDots = true;
@@ -874,7 +874,7 @@ function propLook(group) {
   group.traverse(o => { if (o.isMesh && !o.userData.isDots) meshes.push(o); });
   for (const o of meshes) {
     if (LOOK.mode === 'solid') { if (o.userData.dots) { o.userData.dots.visible = false; o.material = o.userData.mat0; } continue; }
-    const p = propDots(o); p.visible = true; o.material = HIDE; p.material.uniforms.uA.value = LOOK.dark ? .4 : .55;
+    const p = propDots(o); p.visible = true; o.material = HIDE; p.material.uniforms.uA.value = LOOK.dark ? .7 : .85;
     const col = p.geometry.getAttribute('color'); if (col.getX(0) !== pal.prop[0]) { for (let i = 0; i < col.count; i++) col.setXYZ(i, ...pal.prop); col.needsUpdate = true; }
   }
 }
