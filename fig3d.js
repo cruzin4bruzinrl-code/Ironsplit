@@ -31,18 +31,7 @@ function gradient() {
 function toon(m) {
   const t = new THREE.MeshToonMaterial({color: m.color, map: m.map, gradientMap: toonGrad, side: m.side});
   if (m.map && (m.transparent || m.alphaTest)) t.alphaTest = .5;
-  t.name = m.name || '';
-  twinLook(t);
   return t;
-}
-/* samma utseende som den tecknade tvillingen i appen: klarblått linne, mörkblå shorts, vita skor, mörkbrunt hår */
-const TWIN_HEAD = 1.38;
-function twinLook(t) {
-  const n = t.name;
-  if (n === 'ir_tank') t.color.setHex(0x3a9bdc);
-  else if (n === 'ir_shorts') t.color.setHex(0x2a3552);
-  else if (/shoes/.test(n)) { t.map = null; t.color.setHex(0xf4f0ea); }
-  else if (/short02|ponytail/.test(n)) t.color.setHex(0xc4a08a);
 }
 function muscleShader(mat, geo) {
   if (!geo.getAttribute('_muscle')) return;
@@ -108,7 +97,6 @@ function load(key) {
       }
     });
     for (const o of extra) o.parent.add(outline(o));
-    if (bones.Head) bones.Head.scale.setScalar(TWIN_HEAD); // tecknade proportioner: större huvud
     root.updateMatrixWorld(true);
     const rest = {};
     for (const [n, b] of Object.entries(bones))
@@ -127,7 +115,9 @@ function load(key) {
         la: P(s + 'Arm').distanceTo(P(s + 'ForeArm')), lf: P(s + 'ForeArm').distanceTo(P(s + 'Hand')),
         lt: P(s + 'UpLeg').distanceTo(P(s + 'Leg')), ls: P(s + 'Leg').distanceTo(P(s + 'Foot'))};
     }
-    const m = {root, bones, rest, ref, ankle: P('RightFoot').y, toe: P('RightToeBase').y};
+    // huvudets topp sett från huvudleden i vila (tvillingens huvud är stort, utsnittet ska rymma det)
+    const headUp = V(0, new THREE.Box3().setFromObject(root).max.y - P('Head').y, 0);
+    const m = {root, bones, rest, ref, headUp, ankle: P('RightFoot').y, toe: P('RightToeBase').y};
     models[key] = m;
     return m;
   });
@@ -463,11 +453,19 @@ const back = (c, top = 'Neck', w = .36) => K.pad(c.t('Hips', 0, .02, -.14).setX(
 const mid = (L, a, b, k = .5) => L.p(a).lerp(L.p(b), k);
 // flat bänk framför ett halvrack (huvudet mot racket)
 const rackBench = c => K.gym('weightroom1', c.A('Hips'), .02, .5);
+// pressmaskin: vikttorn bakom, två hävarmar från vridpunkter som sitter i en ram (tvärbalk, balk till tornet, stolpar till golvet)
+function pressArms(c, behind) {
+  const st = c.t('Hips', 0, 0, behind), piv = ['Left', 'Right'].map(s => arcPiv(c.A(s + 'Hand'), c.B(s + 'Hand'), .75));
+  const out = piv.map(p => p.clone().setX(p.x + Math.sign(p.x || 1) * .07)), mid = avg2(piv[0], piv[1]);
+  const beam = mid.y > c.A('Head').y ? [K.rail(mid, V(st.x, mid.y, st.z), .03)] : []; // balken till tornet bara när den går över huvudet
+  return [K.stack(st), K.rail(out[0], out[1], .028), ...beam, ...out.map(p => K.post(p, p.y, .028)),
+    ...M.handles(), ...['Left', 'Right'].flatMap((s, i) => M.lever(piv[i], L => L.g(s).p, .03))];
+}
 const EX = {
   'Machine Chest Press': {at: 'seat', A: {...SIT, a: [70, 105, 100, 0, 20]}, B: {a: [88, 18, 5, 0]}, gr: 'LR',
-    pr: c => [seat(c), back(c), K.stack(c.t('Hips', 0, 0, -.65)), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(arcPiv(c.A(s + 'Hand'), c.B(s + 'Hand'), .75), L => L.g(s).p, .026))]},
+    pr: c => [seat(c), back(c), ...pressArms(c, -.65)]},
   'Incline Chest Press Machine': {at: 'seat', A: {p: -30, l: [60, 8, 90], fl: true, a: [68, 100, 100, 0, 20]}, B: {a: [92, 18, 5, 0]}, gr: 'LR',
-    pr: c => [seat(c), back(c, 'Head'), K.stack(c.t('Hips', 0, 0, -.7)), ...M.handles(), ...['Left', 'Right'].flatMap(s => M.lever(arcPiv(c.A(s + 'Hand'), c.B(s + 'Hand'), .75), L => L.g(s).p, .026))]},
+    pr: c => [seat(c), back(c, 'Head'), ...pressArms(c, -.7)]},
   'Pec Deck': {at: 'seat', cam: 25, A: {...SIT, a: [86, 100, 88, 0, 88]}, B: {a: [86, 22, 88, 0, 5]}, gr: 'LR',
     pr: c => pecDeck(c)},
   'Cable Crossover': {at: 'stand', cam: 25, A: {p: 12, lR: [20, 8, 14], lL: [14, 172, 6], fl: true, a: [100, 95, 25, -40]}, B: {a: [48, 20, 18, -10]}, gr: 'LR',
@@ -771,6 +769,8 @@ function build(m, n) {
   for (const P of [st.PA, st.PB]) {
     const L = frameFor(m, X3, st, P); ups.forEach(f => f(L));
     for (const b of Object.values(m.bones)) box3.expandByPoint(b.getWorldPosition(V()));
+    const hq = m.bones.Head.getWorldQuaternion(new THREE.Quaternion()).multiply(m.rest.Head.wq.clone().invert());
+    box3.expandByPoint(m.bones.Head.getWorldPosition(V()).add(m.headUp.clone().applyQuaternion(hq)));
     g.updateMatrixWorld(true); box3.expandByObject(g);
   }
   box3.expandByScalar(.12); box3.min.y = Math.min(box3.min.y, 0);

@@ -18,7 +18,6 @@ argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = os.path.abspath(argv[0] if argv else 'figur_ut')
 PACK = next((a for a in argv if a.endswith('.zip')), None)
 RENDER = 'render' in argv
-os.makedirs(OUT, exist_ok=True)
 
 DATA = LocationService.get_user_data()
 if PACK and not os.path.exists(os.path.join(DATA, 'clothes', 'shoes06')):
@@ -489,12 +488,14 @@ def render(path, tag):
     bpy.ops.render.render(write_still=True)
 
 
-for key in FIG:
-    b = build(key)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, key + '_mh.blend'))
-    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, key + '.glb'), export_format='GLB', export_skins=True,
-                              export_animations=False, export_morph=False, export_attributes=True)
-    bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, key + '.fbx'), add_leaf_bones=False, path_mode='COPY', embed_textures=True)
-    if RENDER:
-        render(OUT, key)
-print('KLART')
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True)
+    for key in FIG:
+        b = build(key)
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, key + '_mh.blend'))
+        bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, key + '.glb'), export_format='GLB', export_skins=True,
+                                  export_animations=False, export_morph=False, export_attributes=True)
+        bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, key + '.fbx'), add_leaf_bones=False, path_mode='COPY', embed_textures=True)
+        if RENDER:
+            render(OUT, key)
+    print('KLART')

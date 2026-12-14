@@ -6,8 +6,10 @@
 </head><body><div id="g"></div>
 <script type="module">
 import '/fig3d.js';
-const q = new URLSearchParams(location.search), sex = q.get('sex') || 'm', ts = (q.get('t') || '0,1').split(',').map(Number);
-const exs = (q.get('ex') || 'Leg Press').split('|'), cam = q.get('cam') == null ? undefined : +q.get('cam');
+const q = new URLSearchParams(location.search);
+if (q.get('small')) document.head.insertAdjacentHTML('beforeend', '<style>.c{width:196px;height:166px}b{font-size:9px}</style>');
+const sex = q.get('sex') || 'm', ts = (q.get('t') || '0,1').split(',').map(Number);
+const exs = q.get('ex') === 'all' ? Object.keys(FIG3D.EX) : (q.get('ex') || 'Leg Press').split('|'), cam = q.get('cam') == null ? undefined : +q.get('cam');
 const cells = [];
 for (const ex of exs) for (const t of ts) {
   const d = document.createElement('div'); d.className = 'c'; const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.dataset.ex = ex;
