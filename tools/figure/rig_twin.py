@@ -267,9 +267,7 @@ bpy.data.objects.remove(px)
 tw.parent = rig
 am = tw.modifiers.new('Armature', 'ARMATURE')
 am.object = rig
-bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4)
-bpy.ops.object.vertex_group_normalize_all(lock_active=False)
-print('VIKTER tvilling', sum(1 for v in tw.data.vertices if not v.groups), 'hörn utan vikt av', len(tw.data.vertices))
+
 
 # ---------- ljus: bild-till-3D bakar in skuggan, så baksidan blir mörk. Ljusa upp efter ytans riktning bakåt,
 # så mycket att linnet (blått) får samma ljushet bak som fram. ----------
@@ -341,6 +339,321 @@ def delight(obj):
 
 
 delight(tw)
+
+# ---------- kroppsdelar: varje hörn hör till en del (huvud, bål, arm, ben) och följer bara den delens ben ----------
+# Bild-till-3D smälter ihop det som rör vid varandra (händerna mot låren, armarna mot bålen, låren mot varandra).
+# Delen avgörs av avståndet till närmaste ben i förhållande till delens tjocklek, så handflatan skiljs från låret.
+def hairy(obj):
+    """Hörn vars texturfärg är hår (mörk, ofärgad, inte blå)."""
+    mat = obj.data.materials[0]
+    img = next(n.image for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image)
+    W_, H_ = img.size
+    px_ = np.empty(W_ * H_ * 4, np.float32)
+    img.pixels.foreach_get(px_)
+    px_ = px_.reshape(H_, W_, 4)
+    uv = obj.data.uv_layers.active.data
+    col = np.zeros((len(obj.data.vertices), 3), np.float32)
+    for poly in obj.data.polygons:
+        for li in poly.loop_indices:
+            u_, v_ = uv[li].uv
+            col[obj.data.loops[li].vertex_index] = px_[min(H_ - 1, int(v_ * H_)), min(W_ - 1, int(u_ * W_)), :3]
+    lum = col.mean(1)
+    return (lum < .3) & (col.max(1) - col.min(1) < .2) & ~(col[:, 2] > col[:, 0] * 1.2)
+
+
+
+HAND = lambda S: {S + 'Hand'}
+ARMB = lambda S: {S + 'Arm', S + 'ForeArm', S + 'Hand', S + 'Shoulder'}
+LEGB = lambda S: {S + 'UpLeg', S + 'Leg', S + 'Foot', S + 'ToeBase'}
+SPINE = {'Hips', 'Spine', 'Spine1', 'Spine2'}
+half_lo = max(abs(torso(armpit - .03)[0]), abs(torso(armpit - .03)[1]))
+
+
+def chain_d(p, pts, r0, r1):
+    """Minsta avstånd till kedjan pts, delat med tjockleken (r0 vid början, r1 vid slutet)."""
+    tot = sum((b - a).length for a, b in zip(pts, pts[1:]))
+    best, run = 1e9, 0.0
+    for a, b in zip(pts, pts[1:]):
+        ab = b - a
+        t = max(0, min(1, (p - a).dot(ab) / max(ab.length_squared, 1e-9)))
+        r = r0 + (r1 - r0) * (run + t * ab.length) / tot
+        best = min(best, (a + ab * t - p).length / r)
+        run += ab.length
+    return best
+
+
+def part_of(co, hr):
+    x, y, z = co
+    S = 'Left' if x > 0 else 'Right'
+    if (hr and z > armpit - .05) or z > neck + .03:
+        return 'head'
+    if z >= armpit - .01:
+        return 'upper'
+    j = J[S]
+    cand = {}
+    if z > fingertip - .08:  # fingrarna mot låret syns inte i snitten; de går längre ner än den mätta fingertoppen
+        cand['arm' + S] = chain_d(co, [j['Arm'], j['ForeArm'], j['Hand'], j['tip'], j['tip'] + (j['tip'] - j['Hand']).normalized() * .06], .055, .05)
+    if z < crotch + .06:
+        cand['leg' + S] = chain_d(co, [j['UpLeg'], j['Leg'], j['Foot']], .095, .055)
+    if z > crotch - .04:
+        d = torso(z)
+        cand['torso'] = math.hypot(x / max((d[1] - d[0]) / 2, .05), (y - (d[2] + d[3]) / 2) / max((d[3] - d[2]) / 2, .05))
+    if 'torso' in cand and abs(x) > half_lo + .04 and cand.get('arm' + S, 9) < 1.6:  # handflatan mot höften
+        return 'arm' + S
+    if cand.get('arm' + S, 9) < .8:  # nära handens/underarmens mittlinje: alltid arm
+        return 'arm' + S
+    if 'arm' + S in cand and z < j['Hand'].z + .03:
+        # handen mot låret/höften: lårets insida rör aldrig handen och visar hur brett låret är;
+        # det som sticker ut längre åt sidan än lårets spegelbild är hand
+        ax = leg_x(z, S) if z < crotch else 0.0
+        run = next((d for d in at(z) if d[0] <= ax <= d[1]), None)
+        if run is not None:
+            inner = min(run[0], run[1], key=lambda e: abs(e)) if z < crotch else -run[0] if S == 'Left' else run[1]
+            half = abs(ax - inner)
+            if abs(x) > abs(ax) + half * 1.05:
+                return 'arm' + S
+    return min(cand, key=cand.get)
+
+
+def leg_x(z, S):
+    """Benets mittlinje i sidled på höjden z (mellan höft och knä)."""
+    a, b = J[S]['UpLeg'], J[S]['Leg']
+    t = max(0, min(1, (a.z - z) / max(a.z - b.z, 1e-6)))
+    return a.x + (b.x - a.x) * t
+
+
+def labels():
+    hr = hairy(tw)
+    return hr, [part_of(v.co, hr[i]) for i, v in enumerate(tw.data.vertices)]
+
+
+hair, part = labels()
+# skär bort ytor som binder ihop delar som ska kunna röra sig var för sig, och slut hålen
+elbow = min(J['Left']['ForeArm'].z, J['Right']['ForeArm'].z)
+low = lambda v: v.co.z < elbow
+bad_pair = lambda a_, b_: {a_[:3], b_[:3]} in ({'arm', 'leg'}, {'arm', 'tor'})  # handen/underarmen mot höft eller lår
+orig = tw.copy()  # för att föra tillbaka bildverktygets ytnormaler efter snittet
+orig.data = tw.data.copy()
+bpy.context.collection.objects.link(orig)
+bm = bmesh.new()
+bm.from_mesh(tw.data)
+bm.verts.ensure_lookup_table()
+cut = [f for f in bm.faces if all(low(v) for v in f.verts)
+       and any(bad_pair(part[a_.index], part[b_.index]) for a_ in f.verts for b_ in f.verts)]
+cutl = bm.verts.layers.int.new('cut')
+PARTS = sorted(set(part))
+partl = bm.verts.layers.int.new('part')
+for v in bm.verts:
+    v[partl] = PARTS.index(part[v.index])
+for f in cut:
+    for v in f.verts:
+        v[cutl] = 1
+bmesh.ops.delete(bm, geom=cut, context='FACES')
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+uvl = bm.loops.layers.uv.active
+bnd = [e for e in bm.edges if e.is_boundary and all(v[cutl] for v in e.verts)]  # bara snittets egna hål
+# hålen = sammanhängande kantringar; varje ring fylls med trianglar mot ringens mittpunkt
+comp, seen = [], set()
+for e in bnd:
+    if e in seen:
+        continue
+    stack, ring = [e], []
+    seen.add(e)
+    while stack:
+        x = stack.pop()
+        ring.append(x)
+        for v in x.verts:
+            for y in v.link_edges:
+                if y not in seen and y.is_boundary and all(w[cutl] for w in y.verts):
+                    seen.add(y)
+                    stack.append(y)
+    comp.append(ring)
+filled = []
+cpart = {}
+for ring in comp:
+    # en solfjäder per kroppsdel, så att lagningen aldrig binder ihop två delar
+    byp = {}
+    for e in ring:
+        if e.verts[0][partl] == e.verts[1][partl]:
+            byp.setdefault(e.verts[0][partl], []).append(e)
+    for pi_, es in byp.items():
+      vs = {v for e in es for v in e.verts}
+      if len(vs) < 3:
+          continue
+      c = bm.verts.new(sum((v.co for v in vs), Vector()) / len(vs))
+      cpart[c] = PARTS[pi_]
+      for e in es:
+          lp = e.link_loops[0]  # befintliga ytans varv; den nya triangeln går åt andra hållet
+          a_, b_ = lp.vert, lp.link_loop_next.vert
+          try:
+              f = bm.faces.new((b_, a_, c))
+          except ValueError:
+              continue
+          for l2 in f.loops:  # en enda punkt i texturen: grannytans färg vid a_
+              l2[uvl].uv = lp[uvl].uv
+          filled.append(f)
+bm.verts.index_update()
+centers = {c.index: p_ for c, p_ in cpart.items()}  # mittpunkt -> dess kroppsdel
+bm.to_mesh(tw.data)
+bm.free()
+tw.data.update()
+nt = tw.modifiers.new('nt', 'DATA_TRANSFER')
+nt.object = orig
+nt.use_loop_data = True
+nt.data_types_loops = {'CUSTOM_NORMAL'}
+nt.loop_mapping = 'POLYINTERP_NEAREST'
+bpy.context.view_layer.objects.active = tw
+for o in bpy.context.selected_objects:
+    o.select_set(False)
+tw.select_set(True)
+bpy.ops.object.modifier_move_to_index(modifier='nt', index=0)
+bpy.ops.object.modifier_apply(modifier='nt')
+bpy.data.objects.remove(orig)
+tw.data.update()
+print('SKURNA ytor', len(cut), 'lagade hål', len(comp), 'trianglar', len(filled))
+hair, part = labels()
+for c_, p_ in centers.items():
+    part[c_] = p_
+# små lösa bitar efter snittet (fingertoppar som låg mot höften) följer handen om de ligger nära den
+par = list(range(len(tw.data.vertices)))
+
+
+def root(i):
+    while par[i] != i:
+        par[i] = par[par[i]]
+        i = par[i]
+    return i
+
+
+for poly in tw.data.polygons:
+    vs_ = list(poly.vertices)
+    for w in vs_[1:]:
+        par[root(w)] = root(vs_[0])
+groups = {}
+for i in range(len(par)):
+    groups.setdefault(root(i), []).append(i)
+from mathutils.kdtree import KDTree
+small = [g for g in groups.values() if len(g) < 150]
+smallset = {i for g in small for i in g}
+kd = KDTree(len(par) - len(smallset))
+for i, v in enumerate(tw.data.vertices):
+    if i not in smallset:
+        kd.insert(v.co, i)
+kd.balance()
+moved = 0
+for g in small:  # hela biten följer den del vars yta ligger närmast (fingertopp -> hand, skräp inne i höften -> höften)
+    votes = {}
+    for i in g:
+        _, k_, _ = kd.find(tw.data.vertices[i].co)
+        votes[part[k_]] = votes.get(part[k_], 0) + 1
+    best = max(votes, key=votes.get)
+    cen = sum((tw.data.vertices[i].co for i in g), Vector()) / len(g)
+    if not best.startswith('arm') and fingertip - .1 < cen.z < elbow and abs(cen.x) > half_lo:
+        # skräpbit mellan hand och höft som inte hör till handen: krymps till en punkt (osynlig)
+        for i in g:
+            tw.data.vertices[i].co = cen
+        hidden_bits = globals().get('hidden_bits', 0) + 1
+    for i in g:
+        if part[i] != best:
+            part[i] = best
+            moved += 1
+print('LÖSA bitar', sum(1 for g in groups.values() if len(g) < 150), 'flyttade hörn', moved, 'dolda', globals().get('hidden_bits', 0))
+# ---------- handens färg som bildverktyget målat på höften/låret: ytorna får färgen från närmaste tygyta ----------
+mat_ = tw.data.materials[0]
+img_ = next(n.image for n in mat_.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image)
+IW, IH = img_.size
+pix_ = np.empty(IW * IH * 4, np.float32)
+img_.pixels.foreach_get(pix_)
+pix_ = pix_.reshape(IH, IW, 4)
+uvd = tw.data.uv_layers.active.data
+
+
+def face_col(poly):
+    u_ = sum(uvd[li].uv[0] for li in poly.loop_indices) / poly.loop_total
+    v_ = sum(uvd[li].uv[1] for li in poly.loop_indices) / poly.loop_total
+    return pix_[min(IH - 1, max(0, int(v_ * IH))), min(IW - 1, max(0, int(u_ * IW))), :3]
+
+
+skinlike = lambda c: c[0] > c[1] > c[2] and c[0] - c[2] > .12 and c.mean() > .3
+zone = lambda co: fingertip - .1 < co.z < elbow and abs(co.x) > half_lo - .03
+good, bad = [], []
+for poly in tw.data.polygons:
+    if any(part[vi][:3] not in ('leg', 'tor') for vi in poly.vertices):
+        continue
+    c = poly.center
+    if fingertip - .15 < c.z < elbow + .05:
+        (bad if zone(c) and skinlike(face_col(poly)) else good).append(poly)
+kd2 = KDTree(len(good))
+for k_, poly in enumerate(good):
+    kd2.insert(poly.center, k_)
+kd2.balance()
+for poly in bad:
+    _, k_, _ = kd2.find(poly.center)
+    ref = good[k_]
+    for li in poly.loop_indices:
+        uvd[li].uv = uvd[ref.loop_indices[0]].uv
+print('HANDFÄRG på höften omfärgad', len(bad), 'ytor')
+ALLB = {b.name for b in rig.data.bones if b.use_deform}
+ARMS = {b for b in ALLB if any(k in b for k in ('LeftArm', 'RightArm', 'ForeArm', 'Hand'))}  # med fingrarna
+allowed = []
+for i, v in enumerate(tw.data.vertices):
+    pt = part[i]
+    if v.co.z >= elbow or pt[:3] not in ('arm', 'leg', 'tor'):
+        allowed.append(ALLB)
+    elif pt.startswith('arm'):
+        allowed.append({b for b in ARMS if pt[3:] in b})
+    else:
+        allowed.append(ALLB - ARMS)
+print('DELAR', {k: part.count(k) for k in sorted(set(part))})
+if os.environ.get('RIGDBG'):
+    for S in ('Left', 'Right'):
+        j = J[S]
+        print('DBG', S, 'arm', tuple(round(c, 3) for c in j['Arm']), 'fore', tuple(round(c, 3) for c in j['ForeArm']), 'hand', tuple(round(c, 3) for c in j['Hand']), 'tip', tuple(round(c, 3) for c in j['tip']), 'fingertip', round(fingertip, 3), 'crotch', round(crotch, 3), 'half_lo', round(half_lo, 3))
+    import collections
+    sus = [(i, v.co) for i, v in enumerate(tw.data.vertices) if part[i] in ('torso', 'legLeft', 'legRight') and abs(v.co.x) > half_lo and fingertip - .06 < v.co.z < J['Left']['Hand'].z + .03]
+    h = collections.Counter((part[i], round(co.z, 2), round(abs(co.x), 2)) for i, co in sus)
+    print('DBG misstänkta', len(sus), sorted(h.items())[:60])
+
+# ---------- bara kroppsdelens egna ben får dra i hörnet; hörn som blev utan vikt tas av närmaste tillåtna ben ----------
+bonepos = {b.name: (b.head_local.copy(), b.tail_local.copy()) for b in rig.data.bones}
+for nm in sorted({b for a_ in allowed for b in a_}) :
+    if nm not in tw.vertex_groups:
+        tw.vertex_groups.new(name=nm)
+gname = {g.index: g.name for g in tw.vertex_groups}
+gidx = {v_: k_ for k_, v_ in gname.items()}
+
+
+def seg_d(p, a, b):
+    ab = b - a
+    t = max(0, min(1, (p - a).dot(ab) / max(ab.length_squared, 1e-9)))
+    return (a + ab * t - p).length
+
+
+def restrict():
+    n_ = 0
+    for i, v in enumerate(tw.data.vertices):
+        ok_ = allowed[i]
+        keep = [g for g in v.groups if gname[g.group] in ok_ and g.weight > 1e-3]
+        for g in [g for g in v.groups if gname[g.group] not in ok_]:
+            tw.vertex_groups[g.group].remove([i])
+        if not keep:
+            b = min(ok_, key=lambda nm: seg_d(v.co, *bonepos[nm]))
+            tw.vertex_groups[gidx[b]].add([i], 1.0, 'REPLACE')
+            n_ += 1
+    return n_
+
+
+fixed = restrict()
+bpy.context.view_layer.objects.active = tw
+bpy.ops.object.mode_set(mode='WEIGHT_PAINT')
+bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=.5, repeat=3, expand=0)
+bpy.ops.object.mode_set(mode='OBJECT')
+fixed += restrict()
+print('OMVÄGDA', fixed)
+bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4)
+bpy.ops.object.vertex_group_normalize_all(lock_active=False)
+print('VIKTER tvilling', sum(1 for v in tw.data.vertices if not v.groups), 'hörn utan vikt av', len(tw.data.vertices))
+
 
 # ---------- proportioner: tecknade armar är för korta för att nå över det stora huvudet ----------
 ARM_K, HEAD_K = 1.22, 0.9

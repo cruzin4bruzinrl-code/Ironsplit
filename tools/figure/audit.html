@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- Riggtest: kör alla övningar genom hela rörelsen och mäter hur mycket huden sträcks eller trycks ihop.
+     ?sex=m|f  Resultatet hamnar i window.result (sorterat, värst först) och i en tabell. -->
+<html lang="sv"><head><meta charset="utf-8"><base href="/"><title>Riggtest</title>
+<style>body{font:12px sans-serif;margin:8px}td{padding:1px 6px}svg{width:200px;height:200px;position:absolute;left:-999px}canvas{width:640px;height:640px;display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="out">kör…</div>
+<script type="module">
+import * as THREE from 'three';
+import '/fig3d.js';
+const q = new URLSearchParams(location.search), sex = q.get('sex') || 'm', key = sex === 'f' ? 'kvinna' : 'man';
+const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); document.body.append(svg);
+const TS = [0, .25, .5, .75, 1];
+const exs = q.get('ex') ? q.get('ex').split('|') : Object.keys(FIG3D.EX);
+svg.dataset.ex = exs[0];
+for (let i = 0; i < 80 && !FIG3D.draw(svg, {}, {t: 0, e: 0}, null, {sex}); i++) await new Promise(r => setTimeout(r, 150));
+const m = FIG3D.models[key];
+let mesh; m.root.traverse(o => { if (o.isSkinnedMesh && o.material.type !== 'MeshBasicMaterial' && !mesh) mesh = o; });
+const g = mesh.geometry, pos = g.getAttribute('position'), idx = g.index.array, n = pos.count;
+// kanter och vilans längder
+const E = new Map();
+for (let i = 0; i < idx.length; i += 3) for (const [a, b] of [[idx[i], idx[i + 1]], [idx[i + 1], idx[i + 2]], [idx[i + 2], idx[i]]]) {
+  const k = a < b ? a * n + b : b * n + a; if (!E.has(k)) E.set(k, [Math.min(a, b), Math.max(a, b)]);
+}
+const edges = [...E.values()], v = new THREE.Vector3(), P0 = new Float32Array(n * 3), P = new Float32Array(n * 3);
+for (let i = 0; i < n; i++) { v.fromBufferAttribute(pos, i); P0.set([v.x, v.y, v.z], i * 3); }
+const L0 = edges.map(([a, b]) => Math.hypot(P0[a * 3] - P0[b * 3], P0[a * 3 + 1] - P0[b * 3 + 1], P0[a * 3 + 2] - P0[b * 3 + 2]));
+// största benvikt per hörn: vilket ben glitchen sitter på
+const si = g.getAttribute('skinIndex'), sw = g.getAttribute('skinWeight');
+const boneOf = i => { let best = 0, bw = -1; for (let j = 0; j < 4; j++) { const w = sw.getComponent(i, j); if (w > bw) { bw = w; best = si.getComponent(i, j); } } return mesh.skeleton.bones[best].name.replace('mixamorig', ''); };
+if (q.get('show')) {  // ?show=<övning>&t=0.5&cam=-60: röda punkter där huden sträcks mer än 2x
+  svg.style.cssText = 'position:static;width:700px;height:700px'; svg.dataset.ex = q.get('show');
+  const t = +(q.get('t') || 0), o = {sex, cam: q.get('cam') == null ? undefined : +q.get('cam')};
+  FIG3D.draw(svg, {}, {t, e: t}, null, o); mesh.skeleton.update(); mesh.updateMatrixWorld();
+  for (let i = 0; i < n; i++) { mesh.getVertexPosition(i, v); P.set([v.x, v.y, v.z], i * 3); }
+  const r = edges.map(([a, b], k) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]) / (L0[k] || 1e-9));
+  const med = [...r].sort((a, b) => a - b)[r.length >> 1], pts = [];
+  r.forEach((x, k) => { if (Math.max(x / med, med / x) > 2) for (const i of edges[k]) pts.push(new THREE.Vector3(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]).applyMatrix4(mesh.matrixWorld)); });
+  const pg = new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts), new THREE.PointsMaterial({color: 0xff0000, size: 3, sizeAttenuation: false, depthTest: false}));
+  pg.renderOrder = 999; FIG3D.scene().add(pg);
+  if (q.get('noline')) m.root.traverse(o => { if (o.isSkinnedMesh && o.material.type === 'MeshBasicMaterial') o.visible = false; });
+  if (q.get('nodots')) pg.visible = false;
+  FIG3D.draw(svg, {}, {t, e: t}, null, o);
+  document.getElementById('out').textContent = q.get('show') + ' t=' + t + ': ' + pts.length / 2 + ' sträckta kanter';
+  window.done = true;
+}
+if (!q.get('show')) {
+const res = [];
+for (const ex of exs) {
+  svg.dataset.ex = ex;
+  let worst = {s: 1, ex};
+  for (const t of TS) {
+    FIG3D.draw(svg, {}, {t, e: t}, null, {sex});
+    mesh.skeleton.update();
+    // vilans längder mäts i bindningsläget, de böjda i bildens läge; skalan tas bort med medianen
+    for (let i = 0; i < n; i++) { mesh.getVertexPosition(i, v); P.set([v.x, v.y, v.z], i * 3); }
+    const r = edges.map(([a, b], k) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]) / (L0[k] || 1e-9));
+    const med = [...r].sort((a, b) => a - b)[r.length >> 1];
+    let bad = 0;
+    r.forEach((x, k) => {
+      const s = Math.max(x / med, med / x);
+      if (s > 2) bad++;
+      if (s > worst.s) worst = {s, ex, t, bone: boneOf(edges[k][0]) + '/' + boneOf(edges[k][1]), a: edges[k][0]};
+    });
+    worst.bad = Math.max(worst.bad || 0, bad);
+  }
+  res.push(worst);
+}
+res.sort((a, b) => b.bad - a.bad || b.s - a.s);
+window.result = res;
+document.getElementById('out').innerHTML = '<table><tr><th>övning</th><th>kanter &gt;2x</th><th>värst</th><th>t</th><th>ben</th></tr>' +
+  res.map(r => `<tr><td>${r.ex}</td><td>${r.bad}</td><td>${r.s.toFixed(1)}</td><td>${r.t}</td><td>${r.bone}</td></tr>`).join('') + '</table>';
+window.done = true;
+}
+</script></body></html>
