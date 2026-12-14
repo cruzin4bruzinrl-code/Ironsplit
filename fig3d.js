@@ -31,7 +31,18 @@ function gradient() {
 function toon(m) {
   const t = new THREE.MeshToonMaterial({color: m.color, map: m.map, gradientMap: toonGrad, side: m.side});
   if (m.map && (m.transparent || m.alphaTest)) t.alphaTest = .5;
+  t.name = m.name || '';
+  twinLook(t);
   return t;
+}
+/* samma utseende som den tecknade tvillingen i appen: klarblått linne, mörkblå shorts, vita skor, mörkbrunt hår */
+const TWIN_HEAD = 1.38;
+function twinLook(t) {
+  const n = t.name;
+  if (n === 'ir_tank') t.color.setHex(0x3a9bdc);
+  else if (n === 'ir_shorts') t.color.setHex(0x2a3552);
+  else if (/shoes/.test(n)) { t.map = null; t.color.setHex(0xf4f0ea); }
+  else if (/short02|ponytail/.test(n)) t.color.setHex(0xc4a08a);
 }
 function muscleShader(mat, geo) {
   if (!geo.getAttribute('_muscle')) return;
@@ -97,6 +108,7 @@ function load(key) {
       }
     });
     for (const o of extra) o.parent.add(outline(o));
+    if (bones.Head) bones.Head.scale.setScalar(TWIN_HEAD); // tecknade proportioner: större huvud
     root.updateMatrixWorld(true);
     const rest = {};
     for (const [n, b] of Object.entries(bones))
