@@ -393,7 +393,7 @@ details.more[open]>summary::after{content:'Dölj'}
 .co-set .fig-w{margin-top:.6rem}
 .co-set .fig-cap,.co-set .fig-tempo{display:none}
 .co-set .fig{max-height:25vh}
-.co-set .fig-say{padding:.9rem 0 .4rem}.co-set .fig-say b{font-size:1.15rem}.co-set .fig-say small{font-size:.8rem}
+.co-set .fig-say{padding:.3rem 0 .4rem}.co-set .fig-say b{font-size:1.15rem}.co-set .fig-say small{font-size:.8rem}
 .fig-ring{position:absolute;left:50%;top:46%;height:88%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(-90deg);pointer-events:none}
 .fig-ring circle{fill:none;stroke:rgba(255,255,255,.08);stroke-width:2.2}
 .fig-ring .fg{stroke:#B6A6FF;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 3px rgba(182,166,255,.6))}
@@ -937,15 +937,14 @@ html[data-size=xstor] .big b{font-size:2.6rem}
 .fig-stage{position:relative;cursor:pointer;background:radial-gradient(70% 55% at 50% 38%,rgba(255,255,255,.75),transparent 70%),linear-gradient(180deg,#CFEBFF 0%,#E6F4FF 58%,#F1DDBF 58.5%,#E6CBA3 100%);overflow:hidden}
 [data-theme=dark] .fig-stage{background:radial-gradient(90% 80% at 50% 40%,#1B2440,#0C1020)}
 /* ljus studio: texten blir en ljus etikett i stället för ett mörkt band */
-html:not([data-theme=dark]) .fig-say{left:50%;right:auto;bottom:.5rem;transform:translateX(-50%);width:max-content;max-width:92%;padding:.3rem 1rem .35rem!important;border-radius:1rem;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--ink);text-shadow:none;box-shadow:0 3px 10px rgba(40,30,20,.12)}
+html:not([data-theme=dark]) .fig-say{background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--ink);text-shadow:none}
 html:not([data-theme=dark]) .fig-say small{color:var(--ink2)}
-html:not([data-theme=dark]) .fig-say.swap{transform:translate(-50%,8px)}
 .fig-halo{position:absolute;left:50%;top:44%;width:80%;aspect-ratio:1;margin:-40% 0 0 -40%;border-radius:50%;background:radial-gradient(closest-side,rgba(110,170,255,.28),rgba(162,116,255,.12) 60%,transparent);pointer-events:none;transition:transform .2s linear}
 .fig-stage .fig{position:relative}
-.fig-say{position:absolute;left:0;right:0;bottom:0;padding:1.6rem 0 .7rem;background:linear-gradient(transparent,rgba(12,16,32,.85) 60%);display:grid;justify-items:center;color:#F2F5FF;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6);transition:opacity .2s ease,transform .35s cubic-bezier(.2,.8,.2,1)}
+.fig-say{position:relative;padding:.35rem .6rem .5rem;background:rgba(12,16,32,.55);display:grid;text-align:center;justify-items:center;color:#F2F5FF;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6);transition:opacity .2s ease,transform .35s cubic-bezier(.2,.8,.2,1)}
 .fig-say.swap{opacity:0;transform:translateY(8px)}
-.fig-say b{font-size:1.7rem;font-weight:900;letter-spacing:-.01em;line-height:1.1}
-.fig-say small{font-size:1rem;color:#AEB8D6;min-height:1.2em}
+.fig-say b{font-size:1.25rem;font-weight:900;letter-spacing:-.01em;line-height:1.15}
+.fig-say small{font-size:.95rem;color:#AEB8D6;min-height:1.2em}
 .fig-stage .fig-pz{background:var(--surface);color:var(--ink);border-color:var(--line)}
 .fig{display:block;width:100%;height:auto;aspect-ratio:200/180;max-height:36vh;margin:0 auto}
 .fig path,.fig circle{stroke-linecap:round;stroke-linejoin:round}
@@ -1366,7 +1365,7 @@ body.fx-off .stop.now i{animation:none}
 const C_UP='var(--up)', C_LEG='var(--leg)', C_FULL='var(--full)', C_CARDIO='var(--cardio)', C_FOOD='var(--food)';
 const E=(n,sv,s,r,rest,note)=>({n,sv,s,r,rest,note});
 /* Muskelgrupper */
-const MG=[['brost','Bröst'],['rygg','Rygg'],['axlar','Axlar'],['traps','Trapezius'],['biceps','Biceps'],['triceps','Triceps'],['underarm','Underarmar'],['mage','Mage'],['framlar','Framsida lår'],['baklar','Baksida lår'],['sate','Säte'],['vader','Vader'],['landrygg','Ländrygg'],['funk','Funktionell styrka']];
+const MG=[['brost','Bröst'],['rygg','Rygg'],['axlar','Axlar'],['traps','Trapezius'],['biceps','Biceps'],['triceps','Triceps'],['underarm','Underarmar'],['mage','Mage'],['framlar','Framsida lår'],['baklar','Baksida lår'],['sate','Säte'],['vader','Vader'],['landrygg','Ländrygg'],['hoft','Insida lår och höft'],['funk','Funktionell styrka']];
 const MGN=Object.fromEntries(MG);
 /* Övningsbibliotek – nyckeln (engelska namnet) är samma som i loggen, så historiken följer med */
 const LX=(n,sv,m,s,r,rest,eq,u)=>({n,sv,m,s,r,rest,eq,u});
@@ -1430,6 +1429,7 @@ const CARD={
   int:{name:'Intervaller',min:28,how:['5 min lugn uppvärmning','6 × 1 min hårt / 2 min lätt','5 min nedvarvning'],what:'Cykel, roddmaskin eller crosstrainer',why:'Höjer konditionen snabbast.'},
   z2:{name:'Lugn kondition',min:35,how:['30–40 min i jämnt tempo','Du ska kunna prata i hela meningar'],what:'Gång i lutning på löpband, cykel eller crosstrainer',why:'Bygger uthållighet och bränner fett utan att störa styrkepassen.'},
   stairs:{name:'Trappor eller lutning',min:25,how:['5 min lugn uppvärmning','15 min trappmaskin eller gång i 10–15 % lutning','5 min nedvarvning'],what:'Trappmaskin, löpband i lutning eller trappor ute',why:'Bygger benuthållighet och kondition – precis det man behöver när man bär och går i trappor.'},
+  rounds:{name:'Ronder',min:35,how:['5 min hopprep i lugnt tempo','6 ronder × 3 min: skuggboxning, sprawls och björngång, 1 min vila','5 min nedvarvning och stretch'],what:'Hopprep, golv eller boxningssäck',why:'Kondition i samma rytm som en match – hårda ronder med kort vila.'},
   walk:{name:'Lugn kondition',min:35,how:['30–45 min i jämnt tempo','Gärna en lång promenad ute'],what:'Promenad, cykel eller crosstrainer',why:'Aktiv återhämtning – ökar blodflödet till trötta muskler.'},
 };
 const UP_A=[X('Machine Chest Press',3,'6–10',150),X('Lat Pulldown',3,'6–10',150),X('Seated Cable Row',3,'8–12',120),X('Machine Shoulder Press',3,'6–10',150),X('Cable Lateral Raise',3,'12–20',75),X('Dumbbell Biceps Curl',3,'8–12',75,'Lätta hantlar – säker övning med bra rörelse.'),X('Cable Triceps Pushdown',3,'8–12',75),X('Cable Crunch',3,'10–15',60)];
@@ -1483,6 +1483,42 @@ const PROGRAMS=[
      {id:'p6legsB',dow:6,kind:'leg',title:'Ben B',muscles:'Lår, säte, vader och mage',idea:'Fler repetitioner och ländrygg.',ex:LEGS_B}],
   c:[{id:'p6z',dow:0,k:'walk'}]},
 ];
+/* Fler program. Övningarna i dem finns i det stora förrådet längre ner, därför fylls de i när förrådet är laddat (moreProgs). */
+function moreProgs(){
+  PROGRAMS.push(
+ {id:'bb5',name:'Bodybuilding-split',days:5,level:'Avancerad',time:'60–75 min',
+  who:'Du som har tränat minst ett år och vill bygga maximalt med muskler, som tävlingsbyggare gör.',
+  why:'En muskelgrupp per dag med många vinklar: tunga basövningar först, sedan maskiner och kablar till full pump. Varje muskel vilar en hel vecka.',
+  s:[{id:'bbChest',dow:1,kind:'up',title:'Bröst',muscles:'Bröst och främre axlar',idea:'Tung press, sedan flyes från tre vinklar.',ex:[X('Incline Barbell Bench Press',4,'6–8',150),X('Dumbbell Bench Press',3,'8–10',120),X('Smith Machine Incline Press',3,'10–12',90),X('Low-to-High Cable Fly',3,'12–15',60),X('Pec Deck',3,'12–15',60),X('Chest Dip',2,'8–12',90)]},
+     {id:'bbBack',dow:2,kind:'up',title:'Rygg',muscles:'Lats, mittrygg och bakre axlar',idea:'Bredd med drag uppifrån, tjocklek med rodd.',ex:[X('Deadlift',3,'4–6',180),X('Weighted Pull-Up',3,'6–8',150),X('Chest-Supported Dumbbell Row',3,'8–12',90),X('Single-Arm Lat Pulldown',3,'10–12',75),X('Seated Cable Row',3,'10–12',90),X('Cable Pullover',3,'12–15',60)]},
+     {id:'bbLegs',dow:3,kind:'leg',title:'Ben',muscles:'Lår, säte och vader',idea:'Djupa knäböj, sedan maskiner för framsida och baksida.',ex:[X('Barbell Squat',4,'6–8',180),X('Barbell Romanian Deadlift',3,'8–10',150),X('Pendulum Squat',3,'10–12',120),X('Seated Leg Curl',3,'10–12',75),X('Leg Extension',3,'12–15',60),X('Walking Lunge',2,'10–12',90),X('Standing Calf Raise Machine',4,'8–12',60)]},
+     {id:'bbShoulders',dow:5,kind:'up',title:'Axlar',muscles:'Främre, sido- och bakre axlar, trapezius',idea:'Press, sedan mycket sidolyft – det är sidoaxlarna som ger bredd.',ex:[X('Dumbbell Shoulder Press',4,'8–10',120),X('Cable Lateral Raise',4,'12–15',60),X('Lean-Away Lateral Raise',3,'12–15',60),X('Reverse Pec Deck',3,'15–20',60),X('Cable Y-Raise',2,'12–15',60),X('Dumbbell Shrug',4,'10–12',75)]},
+     {id:'bbArms',dow:6,kind:'up',title:'Armar',muscles:'Biceps, triceps och underarmar',idea:'Biceps och triceps varvas: pumpen blir enorm.',ex:[X('Close-Grip Bench Press',3,'6–8',150),X('Barbell Curl',3,'8–10',90),X('Overhead Cable Triceps Extension',3,'10–12',60),X('Incline Dumbbell Curl',3,'10–12',60),X('Rope Triceps Pushdown',3,'12–15',60),X('Bayesian Cable Curl',3,'12–15',60),X('Cross-Body Hammer Curl',2,'10–12',60),X('Reverse Curl',2,'12–15',60)]}],
+  c:[{id:'bbz1',dow:4,k:'walk'},{id:'bbz2',dow:0,k:'z2'}]},
+ {id:'cali4',name:'Kalistenik',days:4,level:'Medel',time:'50–60 min',
+  who:'Du som vill bli stark i din egen kropp: chins, dips, handstående och enbensknäböj. Bara en stång, barr och golv behövs.',
+  why:'Samma grund som street workout- och gymnastikidrottare tränar: tunga progressioner i få repetitioner, raka linjer och spänd bål. Byt till en lättare variant när du inte klarar repetitionerna.',
+  s:[{id:'caPush',dow:1,kind:'up',title:'Press',muscles:'Bröst, axlar och triceps',idea:'Dips och armhävningar mot handstående.',warm:'cali',ex:[X('Parallel Bar Dip',4,'6–10',120),X('Pike Push-Up',3,'6–10',90),X('Archer Push-Up',3,'5–8',90),X('Diamond Push-Up',3,'8–12',75),X('Wall Handstand Hold',3,'20–40',75),X('Hollow Body Hold',3,'20–40',60)]},
+     {id:'caPull',dow:2,kind:'up',title:'Drag',muscles:'Rygg, biceps och grepp',idea:'Chins i alla grepp och omvänd rodd.',warm:'cali',ex:[X('Pull-Up',4,'5–8',150),X('Inverted Row',3,'8–12',90),X('Chin-Up',3,'6–10',120),X('Scapular Pull-Up',3,'8–12',60),X('Hanging Leg Raise',3,'8–12',75),X('Dead Hang',2,'30–60',60)]},
+     {id:'caLegs',dow:4,kind:'leg',title:'Ben',muscles:'Lår, säte, baksida och vader',idea:'Ett ben i taget – lika tungt som skivstång.',warm:'cali',ex:[X('Bulgarian Split Squat',4,'8–12',90),X('Pistol Squat',3,'3–6',120),X('Nordic Hamstring Curl',3,'3–6',120),X('Single-Leg Glute Bridge',3,'10–15',60),X('Cossack Squat',2,'6–10',60),X('Single-Leg Calf Raise',3,'12–20',45)]},
+     {id:'caSkill',dow:6,kind:'full',title:'Teknik och helkropp',muscles:'Hela kroppen',idea:'Statiska håll och svåra varianter när du är pigg.',warm:'cali',ex:[X('L-Sit',4,'10–20',90),X('Chin-Up Hold',3,'10–20',90),X('Push-Up',3,'10–20',75),X('Shrimp Squat',3,'4–8',90),X('Toes-to-Bar',3,'5–8',90),X('Side Plank',2,'20–40',45)]}],
+  c:[{id:'caz1',dow:3,k:'walk'},{id:'caz2',dow:0,k:'z2'}]},
+ {id:'mma3',name:'Fighter (MMA)',days:3,level:'Medel',time:'60 min',
+  who:'Du som tränar kampsport – MMA, brottning, BJJ, boxning eller thai – och vill bli starkare och explosivare utan att bli seg.',
+  why:'Så som kampsportens styrketränare lägger upp det: tunga basövningar för kraft, kast och hopp för explosivitet, grepp och nacke som tål fasthåll och slag, och rondbaserad kondition. Ländryggen, knäna och ljumskarna skyddas.',
+  s:[{id:'mmaStr',dow:1,kind:'full',title:'Kraft',muscles:'Ben, rygg, grepp och nacke',idea:'Tunga lyft med få repetitioner – du ska bli stark, inte trött.',warm:'fight',ex:[X('Trap Bar Deadlift',4,'3–5',180),X('Weighted Pull-Up',3,'4–6',150),X('Landmine Press',3,'6–8',120),X('Bulgarian Split Squat',3,'6–8',90),X('Pallof Press',3,'10–12',60),X('Neck Isometrics',2,'15–20',45)]},
+     {id:'mmaPow',dow:3,kind:'full',title:'Explosivitet',muscles:'Höft, bål och axlar',idea:'Hopp, kast och sving i full fart – vila så att varje repetition blir snabb.',warm:'fight',ex:[X('Box Jump',4,'4–5',90),X('Rotational Medicine Ball Throw',3,'6–8',75),X('Medicine Ball Slam',3,'8–10',60),X('Kettlebell Swing',3,'10–12',75),X('Turkish Get-Up',3,'2–3',75),X('Copenhagen Plank',2,'15–30',45)]},
+     {id:'mmaEnd',dow:5,kind:'full',title:'Grepp och uthållighet',muscles:'Grepp, ben och kondition',idea:'Bär, dra och kryp – som en hård rond.',warm:'fight',ex:[X('Sled Push',4,'15–20',90),X('Towel Pull-Up Hang',3,'15–30',90),X('Inverted Row',3,'10–15',75),X("Farmer's Walk",3,'30–40',90),X('Bear Crawl',3,'10–20',60),X('Sprawl',3,'8–10',60),X('Ab Wheel Rollout',3,'8–10',60)]}],
+  c:[{id:'mmz1',dow:2,k:'rounds'},{id:'mmz2',dow:4,k:'z2'},{id:'mmz3',dow:6,k:'int'}]},
+ {id:'home3',name:'Utan gym',days:3,level:'Alla nivåer',time:'35–45 min',
+  who:'Du som tränar hemma, på resa eller i parken – eller när gymmet är fullt.',
+  why:'Bara kroppsvikt, en bänk eller stol och något att hänga i. Gör en svårare variant när du klarar alla repetitioner.',
+  s:[{id:'hoA',dow:1,kind:'full',title:'Hemma A',muscles:'Ben, bröst, rygg och mage',idea:'Grundrörelserna: böj, tryck, dra och planka.',ex:[X('Bodyweight Squat',3,'15–25',60),X('Push-Up',3,'8–15',75),X('Inverted Row',3,'8–12',75),X('Reverse Lunge',3,'10–12',60),X('Glute Bridge',3,'15–20',45),X('Plank',3,'30–60',45)]},
+     {id:'hoB',dow:3,kind:'full',title:'Hemma B',muscles:'Ben, axlar, triceps och bål',idea:'Ett ben i taget och press uppåt.',ex:[X('Bulgarian Split Squat',3,'8–12',75),X('Pike Push-Up',3,'6–10',75),X('Bench Dip',3,'10–15',60),X('Single-Leg Glute Bridge',3,'10–12',45),X('Dead Bug',3,'8–12',45),X('Side Plank',2,'20–40',45)]},
+     {id:'hoC',dow:5,kind:'full',title:'Hemma C',muscles:'Hela kroppen och kondition',idea:'Högre tempo – du blir andfådd.',ex:[X('Jump Squat',3,'8–10',75),X('Wide Push-Up',3,'10–15',60),X('Burpee',3,'8–12',60),X('Step-Down',3,'8–12',45),X('Mountain Climbers',3,'20–40',45),X('Superman',3,'10–15',45)]}],
+  c:[{id:'hoz1',dow:2,k:'walk'},{id:'hoz2',dow:6,k:'z2'}]},
+  );
+}
 let SESSIONS=[],CARDIO=[],PROG=PROGRAMS[1];
 function sessionList(id){return (S.prog&&S.prog.mod&&S.prog.mod[id])||null}
 // målet styr dosen: styrka = tunga basövningar med få reps (6–8 från 60 år), uthållighet = många reps och kort vila
@@ -1497,7 +1533,7 @@ function buildSession(t,p){
   list.forEach(e=>{const L=EXI[e.n];if(!L)return;const ex={n:e.n,sv:L.sv,s:e.s,r:e.r,rest:e.rest,note:e.note,...goalDose(e,L,!!sessionList(t.id))},g=MGN[L.m],last=groups[groups.length-1];
     if(last&&last.t===g)last.ex.push(ex);else groups.push({t:g,ex:[ex]})});
   const[day,short]=DAYN[t.dow];
-  return{id:t.id,dow:t.dow,day,short,kind:t.kind,c:t.kind==='leg'?C_LEG:t.kind==='full'?C_FULL:C_UP,title:t.title,name:t.title,muscles:t.muscles,idea:t.idea,groups,prog:p.id,custom:!!sessionList(t.id)};
+  return{id:t.id,dow:t.dow,day,short,kind:t.kind,c:t.kind==='leg'?C_LEG:t.kind==='full'?C_FULL:C_UP,title:t.title,name:t.title,muscles:t.muscles,idea:t.idea,warm:t.warm,groups,prog:p.id,custom:!!sessionList(t.id)};
 }
 function cardioObj(c){return{...CARD[c.k],id:c.id,dow:c.dow,day:DAYN[c.dow][0],short:DAYN[c.dow][1],c:C_CARDIO}}
 function applyProgram(){
@@ -1651,6 +1687,179 @@ const ALSO={'Goblet Squat':['framlar','sate'],'Dumbbell Step-Up':['framlar','sat
  'Pull-Up':['biceps'],'Assisted Pull-Up':['biceps'],'Face Pull':['traps'],'Bent-Over Reverse Fly':['traps'],'Reverse Pec Deck':['traps'],
  'Dead Hang':['underarm','rygg'],"Farmer's Walk":['underarm','traps'],'Suitcase Carry':['mage','underarm'],'Hammer Curl':['underarm'],
  '45° Back Extension':['sate','baklar'],'Superman':['sate'],'Plank':['funk'],'Hanging Knee Raise':['funk']};
+
+/* ═════════ STORT ÖVNINGSFÖRRÅD – bodybuilding, styrkelyft, kalistenik och kampsport (MMA) ═════════
+   En rad per övning: [engelskt namn (nyckel i loggen), svenskt namn, muskelgrupp, utrustning, set, reps, vila (s), enhet ('s' sekunder, 'm' meter eller ''),
+   3D-figur att låna (bara när rörelsen är densamma, annars ''), fler muskelgrupper den tränar (kommaseparerade), förbered, så gör du (| mellan stegen), undvik, tränar]. */
+const ANIM={};
+const XL=[
+ // ── bröst ──
+ ['Incline Barbell Bench Press','Lutande bänkpress med skivstång','brost','Skivstång',3,'6–10',150,'','','axlar,triceps','Bänken på 30°. Greppa stången lite bredare än axlarna, fötterna i golvet.','Skulderbladen bak och ner.|Sänk stången till övre bröstet.|Pressa upp till nästan raka armar.','För brant bänk – då tar axlarna över.','Övre bröst, främre axlar, triceps'],
+ ['Decline Bench Press','Nedåtlutande bänkpress','brost','Skivstång',3,'6–10',150,'','','triceps','Bänken lätt nedåtlutad, fötterna låsta under dynorna. Ta hjälp att lyfta av stången.','Sänk stången till nedre bröstet.|Pressa rakt upp.|Håll skulderbladen ihop hela tiden.','Studsar stången mot bröstet.','Nedre bröst, triceps'],
+ ['Close-Grip Bench Press','Bänkpress med smalt grepp','triceps','Skivstång',3,'6–10',150,'','Barbell Bench Press','brost','Ligg som i vanlig bänkpress men greppa stången axelbrett.','Armbågarna nära kroppen.|Sänk till nedre bröstet.|Pressa upp med triceps.','För smalt grepp så att handlederna gör ont.','Triceps, bröst'],
+ ['Smith Machine Incline Press','Lutande press i smithmaskin','brost','Maskin',3,'8–12',120,'','','axlar','Bänken på 30° under stången så att den landar på övre bröstet.','Vrid loss stången.|Sänk kontrollerat till övre bröstet.|Pressa upp och lås fast stången efter sista repetitionen.','Bänken står fel så att stången landar på halsen.','Övre bröst, främre axlar'],
+ ['Smith Machine Bench Press','Bänkpress i smithmaskin','brost','Maskin',3,'8–12',120,'','','triceps','Plan bänk under stången så att den landar mitt på bröstet.','Vrid loss stången.|Sänk till mitten av bröstet.|Pressa upp till nästan raka armar.','Låser armbågarna hårt i toppen.','Bröst, triceps'],
+ ['Dumbbell Floor Press','Golvpress med hantlar','brost','Hantlar',3,'8–12',90,'','','triceps','Ligg på golvet med böjda knän, en hantel i varje hand.','Sänk tills överarmarna nuddar golvet.|Pausa en sekund.|Pressa upp.','Släpper armbågarna i golvet med fart.','Bröst, triceps – skonsamt för axlarna'],
+ ['Low-to-High Cable Fly','Kabelflyes nedifrån och upp','brost','Kabel',3,'12–15',60,'','Cable Crossover','axlar','Trissorna längst ner. Ett handtag i varje hand, ett steg fram.','Lätt böjda armbågar.|För ihop händerna snett uppåt framför ansiktet.|Sänk långsamt.','Drar med armarna i stället för att krama.','Övre bröst'],
+ ['High-to-Low Cable Fly','Kabelflyes uppifrån och ner','brost','Kabel',3,'12–15',60,'','Cable Crossover','','Trissorna högt. Ett steg fram, lätt framåtlutad.','För ihop händerna mot naveln i en båge.|Kläm ihop bröstet 1 sek.|Öppna långsamt.','Böjer och sträcker armbågarna.','Nedre och mellersta bröst'],
+ ['Chest Dip','Dips för bröst','brost','Kroppsvikt',3,'6–12',120,'','','triceps,axlar','Greppa dipsstängerna, armarna raka, luta dig lätt framåt.','Sänk tills överarmarna är vågräta.|Luta överkroppen framåt hela vägen.|Pressa upp.','Går för djupt så att axlarna gör ont.','Nedre bröst, triceps, främre axlar'],
+ ['Wide Push-Up','Armhävningar med brett grepp','brost','Kroppsvikt',3,'10–20',75,'','Push-Up','','Händerna en handsbredd utanför axlarna.','Spänn magen.|Sänk bröstet mot golvet.|Pressa upp.','Svankar.','Bröst'],
+ ['Decline Push-Up','Armhävningar med fötterna högt','brost','Kroppsvikt',3,'8–15',75,'','','axlar,triceps','Fötterna på en bänk, händerna i golvet.','Kroppen rak.|Sänk huvudet mot golvet framför händerna.|Pressa upp.','Höften sjunker.','Övre bröst, axlar, triceps'],
+ ['Incline Push-Up','Armhävningar mot bänk','brost','Kroppsvikt',3,'10–20',60,'','','triceps','Händerna på en bänk eller stång. Ju högre, desto lättare.','Kroppen rak.|Sänk bröstet mot kanten.|Pressa upp.','Hänger med höften.','Bröst, triceps – bra steg mot vanliga armhävningar'],
+ ['Archer Push-Up','Bågskytte-armhävningar','brost','Kroppsvikt',3,'5–8',90,'','','triceps','Händerna mycket brett. Steg mot armhävningar på en arm.','Sänk dig mot ena handen.|Den andra armen hålls rak.|Pressa upp och byt sida.','Vrider höften.','Bröst, triceps – en sida i taget'],
+ ['Svend Press','Svendpress med viktskiva','brost','Viktskiva',3,'12–15',60,'','','','Stå och kläm en viktskiva mellan handflatorna mot bröstet.','Kläm hårt.|Pressa skivan rakt fram.|Dra tillbaka utan att släppa trycket.','Släpper trycket mellan händerna.','Inre bröst'],
+ ['Machine Fly','Flyes i maskin','brost','Maskin',3,'12–15',60,'','Pec Deck','','Sätet så att handtagen är i bröstnivå.','Lätt böjda armbågar.|För ihop handtagen framför bröstet.|Öppna långsamt till stretch.','Rycker.','Bröst'],
+ // ── rygg ──
+ ['Chin-Up','Chins med underhandsgrepp','rygg','Kroppsvikt',3,'5–10',150,'','Pull-Up','biceps','Häng i stången med handflatorna mot dig, axelbrett.','Dra skulderbladen ner.|Dra hakan över stången.|Sänk till raka armar.','Gungar med benen.','Lats, biceps'],
+ ['Neutral-Grip Pull-Up','Chins med neutralt grepp','rygg','Kroppsvikt',3,'5–10',150,'','Pull-Up','biceps','Greppa de parallella handtagen, handflatorna mot varandra.','Dra skulderbladen ner.|Dra bröstet mot handtagen.|Sänk långsamt.','Halva repetitioner.','Lats, armar – snällt mot axlarna'],
+ ['Weighted Pull-Up','Chins med extra vikt','rygg','Kroppsvikt',3,'4–6',180,'','Pull-Up','biceps','Hantel mellan fötterna eller viktbälte. Bara när 10 vanliga chins går lätt.','Dra skulderbladen ner.|Dra hakan över stången.|Sänk helt.','För mycket vikt så att rörelsen blir kort.','Lats, biceps, grepp'],
+ ['Scapular Pull-Up','Skulderbladschins','rygg','Kroppsvikt',3,'8–12',60,'','Dead Hang','','Häng i stången med raka armar.','Dra ner skulderbladen utan att böja armarna.|Håll 1 sek.|Släpp upp kontrollerat.','Böjer armarna.','Nedre trapezius, lats – grunden i alla chins'],
+ ['Inverted Row','Omvänd rodd (australiensisk chins)','rygg','Kroppsvikt',3,'8–15',90,'','','biceps','Stången i höfthöjd i ett rack eller smithmaskin. Häng under den med raka ben.','Kroppen rak som en planka.|Dra bröstet till stången.|Sänk långsamt.','Höften hänger.','Övre rygg, bakre axlar, biceps'],
+ ['Muscle-Up','Muscle-up','rygg','Kroppsvikt',3,'2–5',180,'','','triceps,brost','Avancerat. Kräver 10 strikta chins och 10 dips. Falskt grepp på stången.','Explosiv chins mot naveln.|Vik fram över stången.|Pressa upp till raka armar.','Kipar och sliter i axlarna.','Rygg, bröst, triceps'],
+ ['T-Bar Row','T-stångsrodd','rygg','Skivstång',3,'8–12',120,'','','biceps','Gränsla stången, V-handtaget under viktskivorna, rak rygg 45° framåt.','Spänn magen.|Dra handtaget mot magen.|Sänk kontrollerat.','Rundar ryggen.','Mittrygg, lats'],
+ ['Chest-Supported Dumbbell Row','Rodd med bröststöd','rygg','Hantlar',3,'8–12',90,'','','','Ligg på mage på en lutande bänk (30–45°) med en hantel i varje hand.','Dra armbågarna bakåt-uppåt.|Kläm skulderbladen.|Sänk till raka armar.','Lyfter bröstet från dynan.','Mittrygg, bakre axlar – ingen belastning på ländryggen'],
+ ['Pendlay Row','Pendlayrodd','rygg','Skivstång',3,'5–8',150,'','Barbell Row','','Stången på golvet. Överkroppen nästan vågrät, rak rygg.','Dra stången explosivt till nedre bröstet.|Sänk den tillbaka till golvet.|Nollställ varje repetition.','Rätar upp överkroppen.','Övre rygg, lats'],
+ ['Kroc Row','Tung enarmsrodd','rygg','Hantel',2,'12–20',120,'','One-Arm Dumbbell Row','underarm','Ena handen på en bänk eller ställning, tung hantel i andra.','Dra hanteln mot höften.|Lite fart är okej mot slutet.|Sänk hela vägen.','Vrider hela överkroppen.','Lats, grepp'],
+ ['Meadows Row','Meadowsrodd','rygg','Skivstång',3,'8–12',90,'','','','Stången i ett hörn eller landmine. Stå på sidan av stångänden, greppa precis bakom skivan.','Dra armbågen högt bakåt.|Kläm skulderbladet.|Sänk till full stretch.','Rundar ryggen.','Övre rygg, lats'],
+ ['Single-Arm Cable Row','Enarmsrodd i kabel','rygg','Kabel',3,'10–12',75,'','','','Trissan i brösthöjd. Ett handtag, stå eller sitt.','Dra armbågen bakåt längs sidan.|Vrid lätt i bröstet.|Sträck fram till stretch.','Drar med axeln upp mot örat.','Lats, mittrygg'],
+ ['Single-Arm Lat Pulldown','Enarms latsdrag','rygg','Kabel',3,'10–12',75,'','','','Handtag i övre trissan, knä i golvet eller sittande.','Dra armbågen ner mot höften.|Håll 1 sek.|Släpp upp till full sträckning.','Lutar sig för mycket.','Lats'],
+ ['Underhand Lat Pulldown','Latsdrag med underhandsgrepp','rygg','Maskin',3,'8–12',120,'','Close-Grip Lat Pulldown','biceps','Greppa stången axelbrett med handflatorna mot dig.','Bröstet upp.|Dra stången till övre bröstet.|Släpp upp långsamt.','Drar med ryggen bakåt.','Lats, biceps'],
+ ['Dumbbell Pullover','Pullover med hantel','rygg','Hantel',3,'10–12',75,'','','brost','Ligg tvärs över en bänk eller längs den. Håll hanteln med båda händerna över bröstet.','Sänk hanteln bakom huvudet i en båge.|Lätt böjda armbågar.|Dra tillbaka över bröstet.','Böjer armarna för mycket.','Lats, bröst'],
+ ['Cable Pullover','Pullover i kabel med rep','rygg','Kabel',3,'12–15',60,'','Straight-Arm Pulldown','','Rep i övre trissan. Luta dig fram, armarna raka.','Dra repet i en båge ner mot låren.|Kläm lats 1 sek.|Släpp upp långsamt.','Böjer armbågarna.','Lats'],
+ ['Deadlift','Marklyft','landrygg','Skivstång',3,'3–6',180,'','','baklar,sate,rygg','Stången över mitten av foten, höftbrett. Greppa precis utanför benen.','Spänn magen och rak rygg.|Pressa golvet bort och res dig med stången nära benen.|Sänk med höften bakåt.','Rundar ryggen eller rycker stången.','Hela baksidan, rygg, grepp'],
+ ['Trap Bar Deadlift','Marklyft med trap bar','framlar','Trap bar',3,'4–8',180,'','','sate,baklar,landrygg','Stå mitt i stången, greppa handtagen.','Bröstet upp, rak rygg.|Pressa upp med benen.|Sänk kontrollerat.','Höften åker upp först.','Lår, säte, rygg – mer skonsam än vanlig marklyft'],
+ ['Rack Pull','Marklyft från ställning','landrygg','Skivstång',3,'4–6',180,'','','traps,rygg','Stången på knähöjd i ett rack.','Spänn ryggen.|Res dig och pressa fram höften.|Sänk kontrollerat.','Lutar bakåt i toppen.','Övre rygg, trapezius, grepp'],
+ // ── axlar ──
+ ['Arnold Press','Arnoldpress','axlar','Hantlar',3,'8–12',90,'','Dumbbell Shoulder Press','','Sitt med hantlarna framför axlarna, handflatorna mot dig.','Vrid handflatorna framåt medan du pressar upp.|Pressa till nästan raka armar.|Vrid tillbaka på vägen ner.','Svankar.','Främre och sidoaxlar'],
+ ['Standing Barbell Press','Militärpress (stående axelpress)','axlar','Skivstång',3,'5–8',150,'','','triceps,mage','Stången på övre bröstet, greppa axelbrett. Spänn sätet.','Pressa rakt upp, för huvudet bakåt lite.|Huvudet fram under stången i toppen.|Sänk till bröstet.','Svankar hårt.','Axlar, triceps, bål'],
+ ['Push Press','Push press','axlar','Skivstång',3,'3–6',150,'','','framlar,triceps','Som militärpress, stången på bröstet.','Böj knäna lätt.|Sträck explosivt och pressa upp.|Sänk kontrollerat till bröstet.','Böjer för djupt.','Axlar, triceps, kraft från benen'],
+ ['Landmine Press','Landminepress','axlar','Landmine',3,'8–12',90,'','','brost,mage','Stångänden i ett hörn eller landmine. Håll andra änden vid axeln, en eller två händer.','Pressa snett uppåt-framåt.|Spänn magen.|Sänk till axeln.','Lutar bakåt.','Axlar, övre bröst – skonsam axelpress'],
+ ['Seated Dumbbell Lateral Raise','Sittande sidolyft','axlar','Hantlar',3,'12–20',60,'','','','Sitt på bänkkanten, hantlarna hängande.','Lyft armarna ut till axelhöjd.|Lätt böjda armbågar.|Sänk långsamt.','Gungar – därför sittande.','Sidoaxlar'],
+ ['Lean-Away Lateral Raise','Sidolyft med lutning','axlar','Hantel',3,'12–15',60,'','','','Håll i en stolpe med ena handen och luta dig bort.','Lyft hanteln ut åt sidan.|Till axelhöjd.|Sänk långsamt.','Snurrar runt stolpen.','Sidoaxlar – längre rörelse'],
+ ['Lu Raise','Lu raise','axlar','Hantlar',3,'10–15',60,'','','traps','Lätta hantlar, tummarna uppåt.','Lyft raka armar ut och upp ovanför huvudet.|Pausa i toppen.|Sänk långsamt.','För tunga hantlar.','Sidoaxlar, trapezius, axelns rörlighet'],
+ ['Cable Upright Row','Upprätt rodd i kabel','axlar','Kabel',3,'12–15',60,'','','traps','Rak stång eller rep i nedre trissan, brett grepp.','Dra armbågarna ut och upp till brösthöjd.|Armbågarna högre än händerna.|Sänk långsamt.','Drar för högt med smalt grepp.','Sidoaxlar, trapezius'],
+ ['Cable Y-Raise','Y-lyft i kabel','axlar','Kabel',3,'12–15',60,'','','traps','Båda kablarna i nedre läget, korsade.','Lyft armarna snett upp till ett Y.|Tummarna uppåt.|Sänk långsamt.','Lyfter axlarna mot öronen.','Sidoaxlar, nedre trapezius'],
+ ['Rear Delt Cable Fly','Bakre axel-flyes i kabel','axlar','Kabel',3,'15–20',60,'','','traps','Kablarna i axelhöjd, korsade: vänster kabel i höger hand.','Dra armarna isär och bakåt.|Raka armar.|Släpp tillbaka långsamt.','Drar ihop skulderbladen för mycket.','Bakre axlar'],
+ ['Rear Delt Row','Rodd för bakre axlar','axlar','Hantlar',3,'12–15',60,'','','rygg','Framåtlutad eller mot lutande bänk.','Dra armbågarna ut åt sidan.|Händerna under armbågarna.|Sänk långsamt.','Drar med lats.','Bakre axlar'],
+ ['Pike Push-Up','Pikearmhävningar','axlar','Kroppsvikt',3,'6–12',90,'','','triceps','Händerna i golvet, höften högt upp som ett upp-och-ner-V.','Sänk huvudet mot golvet framför händerna.|Armbågarna snett bakåt.|Pressa upp.','Tappar höften.','Axlar, triceps – steg mot handstående armhävningar'],
+ ['Wall Handstand Push-Up','Handstående armhävningar mot vägg','axlar','Kroppsvikt',3,'3–8',150,'','','triceps','Avancerat. Handstående med fötterna mot väggen.','Sänk huvudet kontrollerat mot golvet.|Pressa upp.|Kroppen rak.','Svankar och tappar balansen.','Axlar, triceps'],
+ ['Wall Handstand Hold','Handstående mot vägg','axlar','Kroppsvikt',3,'20–45',90,'s','','mage','Gå upp med magen mot väggen.','Raka armar, tryck golvet bort.|Spänn magen och sätet.|Andas lugnt.','Svankar.','Axlar, bål, balans'],
+ ['Band Pull-Apart','Gummibandsdrag isär','axlar','Gummiband',3,'15–25',45,'','','traps','Håll ett gummiband framför dig med raka armar.','Dra isär bandet till bröstet.|Kläm skulderbladen.|Släpp tillbaka långsamt.','Lyfter axlarna.','Bakre axlar, hållning'],
+ ['Cuban Rotation','Kubansk rotation','axlar','Hantlar',2,'10–12',45,'','','','Väldigt lätta hantlar. Armbågarna i axelhöjd, 90° vinkel.','Vrid underarmarna uppåt.|Pressa upp över huvudet.|Gör omvänt tillbaka.','För tung vikt.','Rotatorkuff – axelhälsa'],
+ // ── trapezius ──
+ ['Trap Bar Shrug','Axelryckningar med trap bar','traps','Trap bar',3,'10–15',75,'','','underarm','Stå i trap bar och greppa handtagen.','Dra axlarna rakt upp mot öronen.|Håll 1 sek.|Sänk långsamt.','Rullar axlarna.','Trapezius'],
+ ['Smith Machine Shrug','Axelryckningar i smithmaskin','traps','Maskin',3,'10–15',75,'','','','Stången framför låren i smithmaskinen.','Lyft axlarna rakt upp.|Pausa.|Sänk.','Böjer armarna.','Trapezius'],
+ ['Kelso Shrug','Kelsoshrug','traps','Hantlar',3,'10–15',60,'','','rygg','Ligg på mage på en lutande bänk med hantlarna hängande.','Dra ihop skulderbladen utan att böja armarna.|Håll 2 sek.|Släpp.','Ror med armarna.','Mellersta trapezius, rhomboider'],
+ ['Neck Isometrics','Nackstyrka med handen','traps','Kroppsvikt',2,'10–20',45,'s','','','Sitt eller stå rakt. Lägg handen mot pannan, bakhuvudet eller sidan av huvudet.','Tryck huvudet mot handen utan att röra det.|Halv kraft.|Håll tiden, byt riktning.','Trycker med full kraft eller rycker.','Nacke – skyddar vid kampsport och tacklingar'],
+ // ── biceps ──
+ ['Chin-Up Hold','Statisk chins','biceps','Kroppsvikt',3,'10–30',90,'s','','rygg','Hoppa upp till hakan över stången, underhandsgrepp.','Håll hakan över stången.|Dra axlarna ner.|Sänk långsamt sista sekunderna.','Låter axlarna åka upp.','Biceps, lats, grepp'],
+ ['Concentration Curl','Koncentrationscurl','biceps','Hantel',3,'10–12',60,'','','','Sitt, armbågen mot insidan av låret.','Curla hanteln mot axeln.|Kläm 1 sek.|Sänk helt.','Flyttar armbågen.','Biceps'],
+ ['Spider Curl','Spindelcurl','biceps','Hantlar',3,'10–12',60,'','','','Ligg på mage på en lutande bänk, armarna hänger rakt ner.','Curla utan att flytta armbågarna.|Kläm i toppen.|Sänk långsamt.','Svingar.','Biceps'],
+ ['Bayesian Cable Curl','Bayesiancurl i kabel','biceps','Kabel',3,'10–15',60,'','','','Nedre trissan bakom dig, handtaget i ena handen, gå ett steg fram.','Armen sträckt bakåt.|Curla framåt utan att flytta armbågen.|Sänk till full stretch.','Armbågen åker fram.','Biceps i sträckt läge'],
+ ['Zottman Curl','Zottmancurl','biceps','Hantlar',3,'10–12',60,'','Dumbbell Biceps Curl','underarm','Hantlarna hängande, handflatorna framåt.','Curla upp.|Vrid handflatorna nedåt i toppen.|Sänk långsamt med handflatorna ner.','Fuskar med ryggen.','Biceps, underarmar'],
+ ['Reverse Curl','Omvänd curl','underarm','Skivstång',3,'10–15',60,'','','biceps','Greppa stången med handflatorna nedåt.','Curla upp.|Armbågarna stilla.|Sänk långsamt.','Böjer handlederna.','Brachioradialis, underarmar'],
+ ['Cross-Body Hammer Curl','Hammarcurl tvärs över kroppen','biceps','Hantlar',3,'10–12',60,'','Hammer Curl','underarm','Hantlarna längs sidan, tummarna framåt.','Curla hanteln snett mot motsatt axel.|Kläm.|Sänk och byt arm.','Svingar.','Brachialis, underarmar'],
+ ['Barbell Curl','Curl med skivstång','biceps','Skivstång',3,'8–12',75,'','EZ-Bar Curl','','Greppa stången axelbrett, handflatorna framåt.','Curla upp utan att flytta armbågarna.|Kläm.|Sänk helt.','Lutar bakåt.','Biceps'],
+ // ── triceps ──
+ ['Rope Triceps Pushdown','Tricepspress med rep','triceps','Kabel',3,'10–15',60,'','Cable Triceps Pushdown','','Rep i övre trissan.','Armbågarna mot sidorna.|Pressa ner och dra isär repet.|Släpp upp långsamt.','Armbågarna åker ut.','Triceps'],
+ ['Reverse-Grip Pushdown','Tricepspress med underhandsgrepp','triceps','Kabel',3,'12–15',60,'','Cable Triceps Pushdown','','Rak stång i övre trissan, handflatorna uppåt.','Pressa ner till raka armar.|Armbågarna stilla.|Släpp upp.','För tung vikt.','Triceps (mediala huvudet)'],
+ ['Cable Triceps Kickback','Kickback i kabel','triceps','Kabel',3,'12–15',60,'','','','Nedre trissan, utan handtag. Luta dig fram, överarmen längs kroppen.','Sträck armen bakåt.|Kläm 1 sek.|Böj långsamt.','Svingar överarmen.','Triceps'],
+ ['Parallel Bar Dip','Dips i barr','triceps','Kroppsvikt',3,'6–12',120,'','','brost,axlar','Greppa barren, raka armar, kroppen rak.','Sänk tills armbågarna är 90°.|Överkroppen upprätt.|Pressa upp.','Går för djupt.','Triceps, bröst'],
+ ['Diamond Push-Up','Diamantarmhävningar','triceps','Kroppsvikt',3,'8–15',75,'','Push-Up','brost','Händerna ihop under bröstet så att tummar och pekfingrar bildar en diamant.','Kroppen rak.|Sänk bröstet mot händerna.|Pressa upp.','Armbågarna rakt ut.','Triceps, inre bröst'],
+ ['JM Press','JM-press','triceps','Skivstång',3,'8–10',90,'','','','Smalt grepp på bänk, som en blandning av bänkpress och skull crusher.','Sänk stången mot hakan med armbågarna framåt.|Pressa upp.|Kontrollerat.','För tungt så att armbågarna gör ont.','Triceps'],
+ ['Single-Arm Overhead Cable Extension','Enarms tricepsextension över huvudet','triceps','Kabel',3,'12–15',60,'','','','Nedre trissan, vänd bort från maskinen, handtaget bakom huvudet.','Sträck armen upp.|Armbågen pekar framåt.|Sänk långsamt bakom huvudet.','Armbågen åker ut.','Triceps (långa huvudet)'],
+ // ── underarmar och grepp ──
+ ['Plate Pinch','Skivgrepp','underarm','Viktskiva',3,'20–40',60,'s','','','Två viktskivor med släta sidor utåt. Nyp med fingrarna och tummen.','Lyft skivorna.|Håll tiden.|Ställ ner kontrollerat.','Klämmer mot låret.','Fingrar, tumme'],
+ ['Towel Pull-Up Hang','Häng i handdukar','underarm','Kroppsvikt',3,'15–30',90,'s','','rygg','Två handdukar över chinsstången. Greppa en i varje hand.','Häng med raka armar.|Kläm hårt.|Håll tiden.','Släpper med en hand.','Grepp – nödvändigt i brottning och BJJ'],
+ ['Wrist Roller','Handledsrulle','underarm','Handledsrulle',3,'2–3',60,'','','','Håll rullen med raka armar framför dig.','Rulla upp vikten med handlederna.|Rulla ner långsamt.|Byt riktning nästa set.','Sänker armarna.','Underarmar'],
+ // ── mage och bål ──
+ ['Hanging Leg Raise','Hängande benlyft','mage','Kroppsvikt',3,'8–12',75,'','','funk','Häng i stången med raka armar.','Lyft raka ben till höfthöjd eller högre.|Rulla upp bäckenet.|Sänk långsamt.','Gungar.','Raka magmuskeln, höftböjare'],
+ ['Toes-to-Bar','Tår till stången','mage','Kroppsvikt',3,'5–10',90,'','','rygg','Avancerat. Häng i stången.','Spänn lats och för fötterna upp till stången.|Kontrollera nerfärden.|Ingen fart.','Kipar okontrollerat.','Hela magen, lats'],
+ ['L-Sit','L-sittning','mage','Kroppsvikt',3,'10–30',75,'s','','triceps','På golvet, mellan två stolar eller i barr.','Tryck dig upp med raka armar.|Lyft raka ben framåt till vågrätt.|Håll tiden.','Böjer knäna (gör det först om du behöver).','Mage, höftböjare, triceps'],
+ ['Hollow Body Hold','Hollow hold','mage','Kroppsvikt',3,'20–40',60,'s','','','Ligg på rygg.','Pressa ländryggen i golvet.|Lyft axlar och raka ben en bit upp.|Håll en banan-form.','Ländryggen lyfter.','Djupa magen – grunden i kalistenik'],
+ ['Dead Bug','Dead bug','mage','Kroppsvikt',3,'8–12',45,'','','','Ligg på rygg, armarna upp mot taket, knäna i 90° över höften.','Sträck ut motsatt arm och ben.|Ländryggen mot golvet.|Byt sida.','Svankar.','Djupa magen, bålstabilitet'],
+ ['Ab Wheel Rollout','Magrulle','mage','Maghjul',3,'6–12',75,'','','rygg','Knäna på en matta, greppa hjulet.','Rulla fram med spänd mage.|Så långt du kan utan att svanka.|Dra tillbaka.','Svankar.','Raka magmuskeln, lats'],
+ ['Pallof Press','Pallofpress','mage','Kabel',3,'10–12',60,'','','funk','Kabeln i brösthöjd. Stå med sidan mot maskinen, handtaget vid bröstet.','Pressa handtaget rakt fram.|Stå emot vridningen.|Tillbaka till bröstet. Byt sida.','Vrider sig med kabeln.','Sneda magmusklerna, antirotation'],
+ ['Cable Woodchopper','Vedhuggare i kabel','mage','Kabel',3,'10–12',60,'','','funk','Kabeln högt. Greppa med båda händerna, sidan mot maskinen.','Dra snett ner över kroppen.|Vrid från bålen, inte armarna.|Tillbaka kontrollerat.','Rycker.','Sneda magmuskler – kraft i slag och kast'],
+ ['Russian Twist','Rysk twist','mage','Kroppsvikt',3,'16–24',45,'','','','Sitt med böjda knän, luta bakåt 45°.','Vrid överkroppen från sida till sida.|Rak rygg.|Lägg till en vikt när det blir lätt.','Rundar ryggen.','Sneda magmuskler'],
+ ['Bicycle Crunch','Cykelcrunch','mage','Kroppsvikt',3,'16–24',45,'','','','Ligg på rygg, händerna vid tinningarna.','För armbågen mot motsatt knä.|Sträck andra benet.|Byt sida lugnt.','Drar i nacken.','Sneda och raka magmuskler'],
+ ['Reverse Crunch','Omvänd crunch','mage','Kroppsvikt',3,'12–15',45,'','','','Ligg på rygg, knäna böjda uppåt.','Rulla upp bäckenet mot bröstet.|Långsamt ner.|Ingen fart.','Svingar benen.','Nedre magen'],
+ ['V-Up','V-sittning','mage','Kroppsvikt',3,'10–15',60,'','','','Ligg utsträckt på rygg.','Lyft raka ben och armar samtidigt.|Möts i ett V.|Sänk långsamt.','Rycker upp.','Hela magen'],
+ ['Side Plank','Sidoplanka','mage','Kroppsvikt',3,'20–45',45,'s','','sate','Ligg på sidan, armbågen under axeln.','Lyft höften så att kroppen är rak.|Håll tiden.|Byt sida.','Höften sjunker.','Sneda magmuskler, sidan av sätet'],
+ ['RKC Plank','Hård planka (RKC)','mage','Kroppsvikt',3,'10–20',60,'s','Plank','','Som plankan men armbågarna lite framför axlarna.','Spänn sätet och låren maximalt.|Dra armbågarna mot tårna.|Kort men hårt.','Slappnar av.','Hela bålen'],
+ ['Copenhagen Plank','Köpenhamnsplanka','hoft','Bänk',3,'15–30',60,'s','','mage','Sidoplanka med övre benets insida på en bänk.','Lyft höften.|Undre benet hänger fritt.|Håll, byt sida.','Höften sjunker.','Insida lår (adduktorer), sneda magen – skyddar ljumskarna'],
+ ['Decline Sit-Up','Situps på lutande bänk','mage','Bänk',3,'10–15',60,'','','','Fötterna låsta på en nedåtlutande bänk.','Rulla upp till sittande.|Sänk långsamt.|Håll en viktskiva mot bröstet när det blir lätt.','Drar i nacken.','Mage, höftböjare'],
+ // ── framsida lår ──
+ ['Front Squat','Frontböj','framlar','Skivstång',3,'5–8',180,'','','sate,mage','Stången vilar på framsidan av axlarna, armbågarna högt.','Sitt ner mellan hälarna.|Armbågarna högt, överkroppen upprätt.|Res dig.','Armbågarna sjunker.','Framsida lår, bål'],
+ ['Pendulum Squat','Pendelknäböj','framlar','Maskin',3,'8–12',150,'','','sate','Ryggen mot dynan, axlarna under dynorna, fötterna mitt på plattan.','Sänk dig djupt.|Knäna fram över tårna är okej.|Pressa upp.','Halva repetitioner.','Framsida lår'],
+ ['Belt Squat','Bältesknäböj','framlar','Maskin',3,'8–12',150,'','','sate','Bältet runt höften, stå på plattformen.','Sitt ner med rak rygg.|Pressa upp genom hela foten.|Ingen belastning på ryggen.','Lutar framåt.','Lår, säte – avlastar ryggen'],
+ ['Narrow-Stance Leg Press','Benpress med smal fotställning','framlar','Maskin',3,'10–12',120,'','Leg Press','','Fötterna höftbrett, lågt på plattan.','Sänk tills knäna är djupt böjda.|Pressa upp.|Lås inte knäna.','Höften lyfter från sätet.','Framsida lår'],
+ ['Single-Leg Leg Press','Enbens benpress','framlar','Maskin',3,'10–12',90,'','Leg Press','sate','Ena foten mitt på plattan.','Sänk kontrollerat.|Pressa upp.|Byt ben.','Knät faller inåt.','Lår, säte – jämnar ut sidorna'],
+ ['Sissy Squat','Sissyknäböj','framlar','Kroppsvikt',3,'8–15',75,'','','','Håll i något för balans, gå upp på tå.','Luta dig bakåt och för knäna framåt.|Kroppen rak från knä till huvud.|Res dig.','Böjer i höften.','Framsida lår (rectus femoris)'],
+ ['Pistol Squat','Pistolknäböj','framlar','Kroppsvikt',3,'3–8',120,'','','sate','Stå på ett ben, andra benet rakt fram. Börja mot en låda.','Sitt ner kontrollerat på ett ben.|Armarna fram för balans.|Res dig.','Hälen lyfter.','Lår, säte, balans'],
+ ['Shrimp Squat','Räkknäböj','framlar','Kroppsvikt',3,'4–8',90,'','','sate','Stå på ett ben, håll andra foten bakom dig.','Sänk det bakre knät mot golvet.|Överkroppen lätt fram.|Res dig.','Tappar balansen – håll i något först.','Framsida lår, säte'],
+ ['Cossack Squat','Kosackknäböj','framlar','Kroppsvikt',3,'6–10',75,'','','sate,hoft','Bred fotställning.','Sitt ner mot ena sidan.|Andra benet rakt med tårna uppåt.|Byt sida.','Hälen lyfter.','Lår, insida lår, rörlighet i höften'],
+ ['Bodyweight Squat','Knäböj utan vikt','framlar','Kroppsvikt',3,'15–25',60,'','','sate','Fötterna axelbrett, tårna lätt utåt.','Sitt ner mellan hälarna.|Bröstet upp.|Res dig.','Knäna faller inåt.','Lår, säte'],
+ ['Jump Squat','Upphopp från knäböj','framlar','Kroppsvikt',3,'6–10',90,'','','vader,sate','Fötterna axelbrett.','Sitt ner till halv knäböj.|Hoppa explosivt.|Landa mjukt och gå direkt ner igen.','Landar med raka ben.','Lår, explosivitet'],
+ ['Walking Lunge','Gående utfall','framlar','Hantlar',3,'10–12',90,'','Dumbbell Lunge','sate','Hantlarna längs sidorna.','Ta ett långt steg.|Sänk bakre knät mot golvet.|Kliv fram med nästa ben.','Korta steg.','Lår, säte'],
+ ['Reverse Lunge','Bakåtutfall','framlar','Hantlar',3,'8–12',90,'','Dumbbell Lunge','sate','Hantlarna längs sidorna.','Kliv bakåt.|Sänk bakre knät mot golvet.|Pressa tillbaka med främre benet.','Lutar framåt.','Lår, säte – snällare mot knäna'],
+ ['Smith Machine Split Squat','Utfallsböj i smithmaskin','framlar','Maskin',3,'8–12',90,'','','sate','Stången på övre ryggen, ena foten fram, andra bak.','Sänk rakt ner.|Främre hälen i golvet.|Pressa upp. Byt ben.','För kort steg.','Lår, säte'],
+ ['Front-Foot Elevated Split Squat','Utfallsböj med främre foten högt','framlar','Hantlar',3,'8–12',90,'','','sate','Främre foten på en viktskiva eller låg låda.','Sänk djupt.|Pressa upp genom hela foten.|Byt ben.','Knät faller inåt.','Lår, säte'],
+ ['Step-Down','Nedsteg','framlar','Kroppsvikt',3,'8–12',60,'','','sate','Stå på en låg låda på ett ben.','Sänk andra hälen mot golvet långsamt.|Knät rakt över tårna.|Res dig.','Knät faller inåt.','Framsida lår, knäkontroll'],
+ ['Tibialis Raise','Tåhävning för smalbenet','vader','Kroppsvikt',3,'15–25',45,'','','','Luta ryggen mot en vägg, hälarna en fotlängd fram.','Lyft tårna mot smalbenet.|Håll 1 sek.|Sänk långsamt.','Lutar inte mot väggen.','Främre smalbenet – skyddar knän och fötter'],
+ // ── baksida lår ──
+ ['Stiff-Leg Deadlift','Raka ben-marklyft','baklar','Skivstång',3,'8–10',120,'','Barbell Romanian Deadlift','landrygg','Stången framför låren, nästan raka ben.','Fäll fram i höften.|Stången nära benen.|Res dig med sätet.','Rundar ryggen.','Baksida lår'],
+ ['Single-Leg Romanian Deadlift','Enbens rumänsk marklyft','baklar','Hantel',3,'8–10',75,'','','sate,funk','Hantel i motsatt hand mot stående ben.','Fäll fram och sträck bakre benet.|Höften rak.|Res dig.','Vrider höften.','Baksida lår, säte, balans'],
+ ['Good Morning','Good morning','baklar','Skivstång',3,'8–10',120,'','','landrygg','Lätt stång på övre ryggen.','Fäll fram i höften med lätt böjda knän.|Rak rygg.|Res dig.','För tung vikt.','Baksida lår, ländrygg'],
+ ['Nordic Hamstring Curl','Nordisk lårcurl','baklar','Kroppsvikt',3,'3–6',120,'','','','Knäna på en matta, hälarna fastlåsta (partner, ribbstol eller maskin).','Fall framåt så långsamt du kan.|Ta emot med händerna.|Pressa tillbaka upp.','Böjer i höften.','Baksida lår – minskar risken för bristningar'],
+ ['Glute-Ham Raise','Glute-ham raise','baklar','Maskin',3,'5–10',120,'','','sate','Knäna mot dynan, fötterna låsta.','Sänk överkroppen framåt.|Dra dig upp med baksida lår.|Kontrollerat.','Böjer i höften.','Baksida lår, säte'],
+ ['Single-Leg Leg Curl','Enbens lårcurl','baklar','Maskin',3,'10–12',60,'','','','Som vanlig lårcurl, ett ben i taget.','Böj knät helt.|Håll 1 sek.|Sänk långsamt.','Lyfter höften.','Baksida lår'],
+ ['Kettlebell Romanian Deadlift','Rumänsk marklyft med kettlebell','baklar','Kettlebell',3,'10–12',75,'','','sate','Kettlebellen med båda händerna framför låren.','Fäll fram i höften.|Rak rygg.|Res dig.','Böjer knäna för mycket.','Baksida lår, säte'],
+ // ── säte och höft ──
+ ['Single-Leg Glute Bridge','Enbens höftlyft','sate','Kroppsvikt',3,'10–15',60,'','Glute Bridge','baklar','Ligg på rygg, ena foten i golvet, andra benet uppåt.','Pressa upp höften med ett ben.|Kläm sätet.|Sänk. Byt ben.','Höften sneddar.','Säte'],
+ ['B-Stance Hip Thrust','Höftlyft med förskjuten fot','sate','Skivstång',3,'8–12',90,'','Barbell Hip Thrust','baklar','Som höftlyft, men ena foten lite fram på hälen.','Pressa mest med bakre benet.|Kläm i toppen.|Byt ben.','Svankar.','Säte – en sida i taget'],
+ ['Frog Pump','Grodlyft','sate','Kroppsvikt',3,'20–30',45,'','','','Ligg på rygg, fotsulorna mot varandra, knäna ut.','Pressa upp höften.|Kläm sätet hårt.|Snabbt tempo.','Svankar.','Säte'],
+ ['Cable Hip Abduction','Höftabduktion i kabel','sate','Kabel',3,'12–15',45,'','','','Fotledsband i nedre trissan, stå med sidan mot maskinen.','För ut benet åt sidan.|Rak överkropp.|Tillbaka långsamt.','Lutar sig.','Sidan av sätet'],
+ ['Hip Adduction Machine','Höftadduktion i maskin','hoft','Maskin',3,'12–15',60,'','','','Dynorna på insidan av knäna.','För ihop benen.|Kläm 1 sek.|Öppna långsamt.','Rycker.','Insida lår'],
+ ['Reverse Hyperextension','Omvänd rygglyft','sate','Maskin',3,'12–15',75,'','','landrygg,baklar','Ligg på mage på en hög bänk, höften vid kanten.','Lyft raka ben bakåt till vågrätt.|Kläm sätet.|Sänk.','Svingar.','Säte, ländrygg'],
+ ['Banded Lateral Walk','Sidogång med gummiband','sate','Gummiband',3,'10–15',45,'','','','Band runt knäna eller fotlederna, halvt böjda knän.','Gå i sidled.|Håll spänningen i bandet.|Lika många steg åt båda hållen.','Reser sig upp.','Sidan av sätet – stabila knän'],
+ // ── vader ──
+ ['Single-Leg Calf Raise','Enbens tåhävning','vader','Kroppsvikt',3,'10–20',45,'','Dumbbell Calf Raise','','Stå på ett ben på en kant, håll i något.','Sänk hälen.|Pressa upp på tå.|Håll 1 sek.','Studsar.','Vader'],
+ ['Donkey Calf Raise','Åsnevadpress','vader','Maskin',3,'10–15',60,'','','','Fäll fram i höften med fotbollarna på en kant.','Sänk hälarna djupt.|Pressa upp.|Paus i toppen.','Böjer knäna.','Vader (stretchad position)'],
+ // ── ländrygg ──
+ ['Back Extension','Rygglyft 90°','landrygg','Bänk',3,'10–15',75,'','45° Back Extension','sate,baklar','Höften mot dynan, fötterna låsta.','Sänk överkroppen.|Res dig till rak kropp.|Inte förbi rak linje.','Svankar i toppen.','Ländrygg, säte'],
+ ['Bird Dog','Fågelhunden','landrygg','Kroppsvikt',3,'8–12',45,'','','mage','På alla fyra.','Sträck ut motsatt arm och ben.|Håll 2 sek.|Byt sida.','Höften vrider sig.','Ländrygg, bål'],
+ // ── funktionell styrka, kampsport (MMA) och kondition ──
+ ['Turkish Get-Up','Turkish get-up','funk','Kettlebell',3,'2–3',90,'','','axlar,mage','Ligg på rygg med kettlebellen rakt upp i ena handen. Lätt vikt först.','Res dig steg för steg till stående med armen rak.|Ögonen på vikten.|Gå samma väg tillbaka. Byt sida.','Stressar – varje steg ska vara kontrollerat.','Hela kroppen, axelstabilitet'],
+ ['Kettlebell Goblet Squat','Gobletknäböj med kettlebell','framlar','Kettlebell',3,'10–12',75,'','Goblet Squat','sate','Kettlebellen i hornen framför bröstet.','Sitt ner mellan hälarna.|Armbågarna innanför knäna.|Res dig.','Rundar ryggen.','Lår, säte'],
+ ['Kettlebell Clean and Press','Kettlebell clean & press','funk','Kettlebell',3,'5–8',90,'','','axlar','Kettlebellen mellan fötterna.','Dra upp den till axeln (clean).|Pressa upp.|Sänk till axeln och golvet.','Kettlebellen slår mot underarmen.','Hela kroppen, axlar'],
+ ['Kettlebell Snatch','Kettlebell snatch','funk','Kettlebell',3,'6–10',90,'','','axlar,baklar','Avancerat. Kettlebellen mellan fötterna.','Sving bakåt.|Explosivt upp till rak arm över huvudet i ett drag.|Tillbaka i en båge.','Kettlebellen slår mot armen.','Hela kroppen, kondition'],
+ ['Medicine Ball Slam','Medicinbollsslag','funk','Medicinboll',3,'8–12',60,'','','mage,rygg','Slambollen ovanför huvudet.','Spänn magen och slå bollen i golvet med hela kroppen.|Böj i höften.|Plocka upp och upprepa.','Slår med bara armarna.','Hela kroppen, explosivitet'],
+ ['Rotational Medicine Ball Throw','Rotationskast med medicinboll','funk','Medicinboll',3,'6–8',75,'','','mage','Stå med sidan mot en vägg.','Vrid bort från väggen.|Kasta bollen explosivt med vridning från höften.|Fånga. Byt sida.','Kastar med armarna.','Sneda magen, höft – kraft i slag och sparkar'],
+ ['Landmine Rotation','Landmine-rotation','funk','Landmine',3,'8–12',60,'','','mage,axlar','Håll stångänden med raka armar framför dig.','Rotera stången från höft till höft i en båge.|Vrid fötterna med.|Kontrollerat.','Böjer armarna.','Sneda magen, rotationskraft'],
+ ['Sled Push','Slädpush','funk','Släde',4,'15–25',90,'m','','framlar,vader','Händerna på slädens stolpar, kroppen lutad 45°.','Driv fram med korta, kraftiga steg.|Rak rygg.|Gå hela sträckan.','Står för upprätt.','Ben, kondition'],
+ ['Sled Pull','Slädrag bakåt','funk','Släde',4,'15–25',90,'m','','framlar','Rep eller handtag kopplat till släden, gå baklänges.','Luta dig bakåt.|Små steg baklänges.|Dra hela sträckan.','Drar med armarna.','Framsida lår, knähälsa'],
+ ['Battle Ropes','Battle ropes','funk','Rep',4,'20–30',60,'s','','axlar','Ett rep i varje hand, halvt böjda knän.','Slå vågor med armarna växelvis.|Spänn magen.|Högt tempo hela tiden.','Står med raka ben.','Axlar, kondition'],
+ ['Bear Crawl','Björngång','funk','Kroppsvikt',3,'10–20',60,'m','','axlar,mage','På alla fyra, knäna strax ovanför golvet.','Kryp framåt med motsatt hand och fot.|Ryggen platt.|Låga knän.','Höften åker upp.','Axlar, bål, kondition'],
+ ['Burpee','Burpees','funk','Kroppsvikt',3,'8–15',60,'','','brost,framlar','Stå axelbrett.','Ner på händerna och hoppa bakåt till armhävningsläge.|Hoppa fram och upp.|Landa mjukt.','Svankar i armhävningsläget.','Hela kroppen, kondition'],
+ ['Sprawl','Sprawl','funk','Kroppsvikt',3,'8–12',60,'','','mage','Kampställning.','Kasta benen bakåt och höften mot golvet.|Händerna i golvet.|Upp till kampställning snabbt.','Landar med raka armar.','Hela kroppen – försvar mot benfasthåll'],
+ ['Box Jump','Lådhopp','funk','Låda',3,'4–6',90,'','','framlar,vader','En låda på knähöjd eller lägre.','Sving armarna och hoppa upp.|Landa mjukt med böjda knän.|Kliv ner, hoppa inte ner.','För hög låda.','Explosivitet i benen'],
+ ['Broad Jump','Stående längdhopp','funk','Kroppsvikt',3,'4–6',90,'','','framlar,sate','Fötterna höftbrett.','Sving armarna och hoppa så långt du kan.|Landa mjukt och stilla.|Gå tillbaka.','Landar på raka ben.','Explosivitet i höft och ben'],
+ ['Mountain Climbers','Bergsklättrare','funk','Kroppsvikt',3,'20–40',45,'s','','mage','Armhävningsläge.','Dra knäna växelvis mot bröstet.|Högt tempo.|Höften låg.','Höften åker upp.','Bål, kondition'],
+ ['Shadowboxing','Skuggboxning','funk','Kroppsvikt',3,'120–180',60,'s','','axlar','Kampställning, garden uppe.','Slag i kombinationer, rör fötterna.|Andas ut på varje slag.|Gå tillbaka till garden.','Tappar garden.','Kondition, axlar, koordination'],
+ ['Jump Rope','Hopprep','funk','Hopprep',3,'60–120',45,'s','','vader','Repet bakom hälarna.','Små hopp på framfoten.|Snurra med handlederna.|Jämnt tempo.','Hoppar för högt.','Vader, kondition, fotarbete'],
+ ['Kettlebell Farmer’s Carry','Bära kettlebells','funk','Kettlebell',3,'30–40',90,'m',"Farmer's Walk",'underarm,traps','En tung kettlebell i varje hand.','Stå rakt.|Gå med korta, snabba steg.|Ställ ner kontrollerat.','Lutar sig.','Grepp, bål, trapezius'],
+ ['Overhead Carry','Bära över huvudet','funk','Kettlebell',3,'20–30',75,'m','','axlar,mage','Kettlebell eller hantel rakt upp i en hand.','Armen rak, biceps vid örat.|Gå lugnt.|Byt hand.','Svankar.','Axelstabilitet, bål'],
+ ['Hip Airplane','Höftflygplan','funk','Kroppsvikt',2,'5–8',45,'','','sate','Stå på ett ben, fäll fram till vågrätt. Håll i något först.','Vrid öppna höften mot taket.|Vrid tillbaka.|Byt ben.','Tappar balansen – ta stöd.','Säte, höftkontroll'],
+];
+for(const[n,sv,m,eq,s,r,rest,u,anim,also,set,how,miss,mus]of XL){
+  if(EXI[n])continue;   // finns redan
+  const x=LX(n,sv,m,s,r,rest,eq,u||undefined);EXLIB.push(x);EXI[n]=x;
+  if(anim)ANIM[n]=anim;
+  if(also)ALSO[n]=also.split(',');
+  INFO[n]={set,how:how.split('|'),miss,mus};
+}
+moreProgs();
 /* Alternativ för en övning: samma muskelgrupp först, sedan övningar som också tränar den. Annan utrustning först – maskinen kanske saknas. */
 function altsFor(n){
   const c=EXI[n];if(!c)return[];
@@ -1961,14 +2170,16 @@ function fpose(D,c){
 }
 /* ─── montering ─── */
 let FIG_T0=performance.now(),FIG_RAF=0,FIG_LAST=0;
+// övningar utan egen figur lånar en med samma rörelse (ANIM)
+const hasFig=n=>!!FIGS[ANIM[n]||n];
 function figHTML(n,big){
-  if(!FIGS[n])return '';
-  const lab=FIGS[n].mode==='walk'?'Gå lugnt':FIGS[n].mode==='hold'?'Håll stilla':'Startläge';
+  const k=ANIM[n]||n;if(!FIGS[k])return '';
+  const lab=FIGS[k].mode==='walk'?'Gå lugnt':FIGS[k].mode==='hold'?'Håll stilla':'Startläge';
   return big
-    ?`<figure class="fig-w"><div class="fig-stage" onclick="figToggle(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();figToggle(this)}" role="button" tabindex="0" aria-pressed="false" aria-label="Animerad figur som visar ${escH(EXI[n]?EXI[n].sv:n)}. Tryck för att pausa."><div class="fig-halo" aria-hidden="true"></div><svg class="fig-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46" pathLength="1"/></svg><svg class="fig" viewBox="${FIGS[n].vb||'0 0 200 180'}" data-ex="${escH(n)}"></svg><div class="fig-say" aria-hidden="true"><b>${lab}</b><small></small></div><span class="fig-pz">❚❚ Pausad – tryck för att fortsätta</span></div>
+    ?`<figure class="fig-w"><div class="fig-stage" onclick="figToggle(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();figToggle(this)}" role="button" tabindex="0" aria-pressed="false" aria-label="Animerad figur som visar ${escH(EXI[n]?EXI[n].sv:n)}. Tryck för att pausa."><div class="fig-halo" aria-hidden="true"></div><svg class="fig-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46" pathLength="1"/></svg><svg class="fig" viewBox="${FIGS[k].vb||'0 0 200 180'}" data-ex="${escH(k)}"></svg><div class="fig-say" aria-hidden="true"><b>${lab}</b><small></small></div><span class="fig-pz">❚❚ Pausad – tryck för att fortsätta</span></div>
       <figcaption class="fig-cap"><span class="fig-legend"><i></i>Muskeln som jobbar</span><button class="fig-sl" onclick="figSlow()" aria-pressed="${!!S.figSlow}">${S.figSlow?'Normal takt':'Långsamt'}</button></figcaption>
       <div class="fig-tempo"><span>Lyft ≈ 1 sek</span><span>Sänk ≈ 2–3 sek</span></div></figure>`
-    :`<svg class="fig fig-sm" viewBox="${FIGS[n].vb||'0 0 200 180'}" data-ex="${escH(n)}" aria-hidden="true"></svg>`;
+    :`<svg class="fig fig-sm" viewBox="${FIGS[k].vb||'0 0 200 180'}" data-ex="${escH(k)}" aria-hidden="true"></svg>`;
 }
 function figToggle(el){el.classList.toggle('paused');el.setAttribute('aria-pressed',el.classList.contains('paused'))}
 function figSlow(){S.figSlow=!S.figSlow;save();document.querySelectorAll('.fig-sl').forEach(b=>{b.textContent=S.figSlow?'Normal takt':'Långsamt';b.setAttribute('aria-pressed',S.figSlow)})}
@@ -2954,13 +3165,18 @@ const META={
   legB:['Ben B','Lår, säte, ländrygg och vader','Lite lättare vikter och fler repetitioner. Bygger muskler.'],
 };
 const isLegs=s=>s.kind==='leg';
-const warmK=s=>s.kind==='leg'?'leg':s.kind==='full'?'full':'up';
+const warmK=s=>s.warm||(s.kind==='leg'?'leg':s.kind==='full'?'full':'up');
+/* Rörlighet före passet: från stort till specifikt – värm lederna, väck musklerna som ska jobba, sedan ett lätt set av första övningen. */
 const WARM_MOVES={
-  up:['Armcirklar – 10 framåt och 10 bakåt','Axelrullningar – 10 stycken','Vrid överkroppen – 10 åt varje håll','Korsa armarna framför bröstet – 10 gånger'],
-  leg:['Knäböj utan vikt – 10 stycken','Bensving framåt och bakåt – 10 per ben','Höftcirklar – 10 åt varje håll','Gå på tå – 20 steg'],
-  full:['Armcirklar – 10 framåt och 10 bakåt','Knäböj utan vikt – 10 stycken','Vrid överkroppen – 10 åt varje håll','Bensving framåt och bakåt – 10 per ben'],
+  up:['Armcirklar – 10 framåt och 10 bakåt','Gummibandsdrag isär eller armarna isär – 15 gånger','Väggänglar: ryggen mot väggen, för armarna upp och ner – 10 gånger','Katt och ko på alla fyra – 8 gånger','Armhävningar mot bänk – 8 lugna','Första övningen: ett lätt set med halva vikten'],
+  leg:['Höftcirklar – 10 åt varje håll','Bensving framåt och bakåt – 10 per ben','Bensving åt sidan – 10 per ben','Djup knäböj, sitt kvar i botten och tryck isär knäna – 30 sek','Höftlyft på golvet – 10 stycken','Utfallssteg med vridning – 5 per ben'],
+  full:['Armcirklar – 10 framåt och 10 bakåt','Världens bästa stretch: utfall, armbågen mot golvet, vrid upp – 5 per sida','Knäböj utan vikt – 10 stycken','Katt och ko på alla fyra – 8 gånger','Bensving framåt och bakåt – 10 per ben','Första övningen: ett lätt set med halva vikten'],
+  cali:['Handledscirklar och handledsstretch på alla fyra – 30 sek','Skulderbladsarmhävningar: raka armar, för skulderbladen ihop och isär – 10','Skulderbladschins eller häng i stången – 10 sek','Katt och ko – 8 gånger','Djup knäböj, sitt kvar i botten – 30 sek','Hollow hold – 15 sek'],
+  fight:['Hopprep eller lätta hopp på stället – 1 min','Skuggboxning i lugnt tempo – 1 min','Höftcirklar och knäcirklar – 10 åt varje håll','Nackrullningar halvvägs åt sidorna – 5 åt varje håll (aldrig bakåt)','Sprawls i lugnt tempo – 5 stycken','Björngång fram och tillbaka – 10 m'],
 };
 const STRETCH={
+  cali:['Handleder: på alla fyra med fingrarna mot knäna, luta lätt bakåt.','Bröst: armen mot en dörrkarm, luta dig lätt framåt.','Lats: häng i stången med avslappnade axlar, eller håll i något och sjunk ner i höften.','Höftböjare: knäståend utfall, spänn sätet och skjut fram höften.','Baksida lår: sitt med raka ben och fäll fram med rak rygg.','Pikestretch: stå och fäll fram, handflatorna mot golvet.'],
+  fight:['Höftböjare: knäståend utfall, spänn sätet och skjut fram höften.','Ljumskar: fjärilsstretch – sitt med fotsulorna ihop och knäna ut.','Säte: duvan – ena benet böjt framför dig, andra rakt bakåt.','Nacke: luta örat mot axeln och andas lugnt, båda sidor.','Bröst och axlar: händerna knäppta bakom ryggen, lyft armarna lätt.','Baksida lår: ligg på rygg och dra upp ett rakt ben.'],
   up:['Bröst: ställ dig i en dörröppning med armen mot karmen och luta dig lätt framåt.','Rygg: håll i något i höfthöjd och luta dig bakåt med raka armar.','Axlar: dra ena armen tvärs över bröstet med den andra handen.','Baksida arm: lägg handen bakom nacken och tryck armbågen lätt nedåt.'],
   leg:['Framsida lår: stå på ett ben och dra hälen mot rumpan.','Baksida lår: lägg hälen på en bänk och luta dig framåt med rak rygg.','Säte: sitt, lägg ena foten över andra knät och luta dig framåt.','Vader: tryck händerna mot en vägg, ena benet bakåt med hälen i golvet.'],
   full:['Bröst: ställ dig i en dörröppning med armen mot karmen och luta dig lätt framåt.','Rygg: håll i något i höfthöjd och luta dig bakåt med raka armar.','Framsida lår: stå på ett ben och dra hälen mot rumpan.','Baksida lår: lägg hälen på en bänk och luta dig framåt med rak rygg.'],
@@ -3973,7 +4189,7 @@ function openDay(d){
   const s=sessionFor(d),c=cardioFor(d),lbl=DAYN[d][0];
   let body;
   if(s)body=`<div class="sh-top"><div><div class="kick">${lbl}</div><div class="sh-t">${escH(s.title)}</div><div class="sh-sub">${s.muscles} · cirka ${estMin(s)} min</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
-    <ol class="exl exl-f">${allEx(s).map((ex,i)=>`<li>${FIGS[ex.n]?figHTML(ex.n,false):`<span class="exl-i">${i+1}</span>`}<span class="exl-n">${escH(ex.sv)}<small>${MGN[EXI[ex.n].m]} · ${EXI[ex.n].eq}</small></span><b>${setsFor(ex)} × ${ru(ex)}</b></li>`).join('')}</ol>
+    <ol class="exl exl-f">${allEx(s).map((ex,i)=>`<li>${hasFig(ex.n)?figHTML(ex.n,false):`<span class="exl-i">${i+1}</span>`}<span class="exl-n">${escH(ex.sv)}<small>${MGN[EXI[ex.n].m]} · ${EXI[ex.n].eq}</small></span><b>${setsFor(ex)} × ${ru(ex)}</b></li>`).join('')}</ol>
     <div class="sh-btns"><button class="pri" onclick="closeDlg();coStart('${s.id}')">${IC.play} Starta passet</button><button onclick="openEditor('${s.id}')">${IC.edit} Anpassa passet</button></div>`;
   else if(c)body=`<div class="sh-top"><div><div class="kick">${lbl}</div><div class="sh-t">${cName(c)}</div><div class="sh-sub">Cirka ${c.min} minuter</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
     <p class="sh-p">${c.what}. ${c.why}</p><ol class="exl">${c.how.map((x,i)=>`<li><span class="exl-i">${i+1}</span><span class="exl-n">${x}</span></li>`).join('')}</ol>
@@ -4039,7 +4255,7 @@ function renderEditor(){
   let body='';
   if(EDS.view==='list'){
     body=top('Anpassa '+escH(t.title),'Byt övningar, ändra antal set eller lägg till fler. Ändringarna sparas direkt.')+
-    `<ol class="edl">${L.map((e,i)=>{const x=EXI[e.n];return `<li><div class="edl-h">${FIGS[e.n]?figHTML(e.n,false):`<span class="exl-i">${i+1}</span>`}<span class="exl-n">${escH(x.sv)}<small>${MGN[x.m]} · ${unitOf(e)?ru(e):e.r+' reps'}</small></span><span class="edl-mv"><button class="ib" onclick="edOp('up',${i})" ${i===0?'disabled':''} aria-label="Flytta upp">${IC.up}</button><button class="ib" onclick="edOp('down',${i})" ${i===L.length-1?'disabled':''} aria-label="Flytta ner">${IC.down}</button></span></div>
+    `<ol class="edl">${L.map((e,i)=>{const x=EXI[e.n];return `<li><div class="edl-h">${hasFig(e.n)?figHTML(e.n,false):`<span class="exl-i">${i+1}</span>`}<span class="exl-n">${escH(x.sv)}<small>${MGN[x.m]} · ${unitOf(e)?ru(e):e.r+' reps'}</small></span><span class="edl-mv"><button class="ib" onclick="edOp('up',${i})" ${i===0?'disabled':''} aria-label="Flytta upp">${IC.up}</button><button class="ib" onclick="edOp('down',${i})" ${i===L.length-1?'disabled':''} aria-label="Flytta ner">${IC.down}</button></span></div>
       <div class="edl-c"><div class="mini-st" role="group" aria-label="Antal set"><button onclick="edOp('sm',${i})" aria-label="Färre set">−</button><span>${e.s} set</span><button onclick="edOp('sp',${i})" aria-label="Fler set">+</button></div>
       <button class="ib t" onclick="edView('swap',${i})">${IC.swap}<span>Byt</span></button><button class="ib d" onclick="edOp('del',${i})" aria-label="Ta bort ${escH(x.sv)}">${IC.x}</button></div></li>`}).join('')}</ol>
     <div class="sh-btns"><button class="pri" onclick="edView('add')">${IC.plus} Lägg till övning</button>${sessionList(EDS.sid)?'<button onclick="edReset()">Återställ till programmets övningar</button>':''}</div>`;
