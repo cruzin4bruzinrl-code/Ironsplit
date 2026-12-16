@@ -932,6 +932,8 @@ html[data-size=xstor] .big b{font-size:2.6rem}
 .lbl-btn[aria-disabled=true]{opacity:.6}
 .co-btn.sec{background:var(--surface)!important;color:var(--ink)!important;border:2px solid var(--line2);margin-top:.45rem}
 /* Animerade figurer */
+.coach-tip{margin-top:1rem;border-left:4px solid var(--accent)}.coach-tip .ct-t{font-size:1.25rem;margin:.25rem 0 .4rem}.coach-tip p{margin:0}
+.coach-tip .ct-b{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}.coach-tip .ct-b .btn{flex:1 1 12rem}
 .fig-w{margin:1rem 0 0;border-radius:1.1rem;background:var(--surface);border:1.5px solid var(--line);overflow:hidden}
 .fig-stage:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .fig-stage{position:relative;cursor:pointer;background:radial-gradient(70% 55% at 50% 38%,rgba(255,255,255,.75),transparent 70%),linear-gradient(180deg,#CFEBFF 0%,#E6F4FF 58%,#F1DDBF 58.5%,#E6CBA3 100%);overflow:hidden}
@@ -4031,6 +4033,7 @@ function viewToday(){
       </div>
     </section>
     ${next}
+    ${coachCard()}
     <h2 class="h-big" data-more>Dagens stig</h2>
     ${dayTrail(items,nx)}
     <button class="ask" onclick="openCoach()"><span aria-hidden="true">${IC.chat}</span>Osäker? Fråga Gemini vad du ska göra nu</button>`;
@@ -4226,6 +4229,70 @@ function pickProgram(id){
   if(!confirm(`Byta till ${p.name}? Programmet börjar om på vecka 1. Dina loggade vikter och pass sparas.`))return;
   S.prog=S.prog||{mod:{}};S.prog.id=id;S.prog.mod=S.prog.mod||{};S.start=mondayOf(new Date());save();applyProgram();closeDlg();animTab=null;render();toast('Nytt program: '+p.name);
 }
+
+/* ═════════ PERSONLIG TRÄNARE ═════════
+   Väljer program utifrån svaren i startfrågorna och håller koll på loggen: står vikterna still, hinner man inte passen
+   eller är man redo för mer, så föreslår tränaren nästa steg på Idag – med förklaring och en knapp. Användaren bestämmer. */
+const PN=id=>(PROGRAMS.find(p=>p.id===id)||{}).name;
+function recommendProg(P){
+  const days=+P.days||3,exp=P.exp||'new';
+  if(P.where==='home')return{id:'home3',why:'Du tränar utan gym, så alla övningar görs med kroppen och en bänk eller stol.'};
+  if(P.where==='cali')return{id:'cali4',why:'Du vill träna med kroppsvikt: chins, dips och benövningar på ett ben, med lättare varianter tills du klarar de svåra.'};
+  if(P.where==='fight')return{id:'mma3',why:'Tre styrkepass som gör dig starkare och explosivare utan att ta energi från kampsportsträningen.'};
+  if(exp==='new')return P.act==='high'
+    ?{id:'js3',why:'Du är ny och har ett fysiskt jobb: tre pass i veckan som gör dig stark i det du gör varje dag, utan att du blir sliten.'}
+    :{id:'fb3',why:'Du är ny, så hela kroppen tränas tre gånger i veckan med vila emellan. Det ger snabbast resultat i början.'};
+  if(days<=3)return{id:'ppl3',why:'Tre dagar i veckan räcker gott när varje pass fokuserar på en del av kroppen.'};
+  if(days===4||exp==='mid')return{id:'ul4',why:'Varje muskel tränas två gånger i veckan, ett tungt och ett lättare pass. Det bästa upplägget efter de första månaderna.'};
+  return P.goal==='gain'
+    ?{id:'bb5',why:'Du har tränat länge och vill bygga muskler: en muskelgrupp per dag med många vinklar, som kroppsbyggare tränar.'}
+    :{id:'ppl6',why:'Du har tränat länge och har tid: varje muskel två gånger i veckan med hög volym.'};
+}
+// nästa steg när programmet har slutat ge resultat
+const NEXT_PROG={fb3:'ul4',js3:'ul4',home3:'cali4',ppl3:'ul4',ul4:'ppl6',ppl6:'bb5',bb5:'ppl6',cali4:'cali4',mma3:'mma3'};
+const DAYS_DOWN={ppl6:'ul4',bb5:'ul4',ul4:'ppl3',cali4:'home3'};
+const dayAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return ds(d)};
+// huvudövningarna (första i varje pass) vars tyngsta set inte ökat på de 3 senaste passen
+function stalledLifts(){
+  const main=[...new Set(SESSIONS.map(s=>allEx(s)[0]&&allEx(s)[0].n).filter(Boolean))];
+  const st=main.filter(n=>{const p=liftPts(n);if(p.length<5)return false;return Math.max(...p.slice(-3))<=Math.max(...p.slice(0,-3))});
+  return{main,st};
+}
+function coachAdvice(){
+  const P=S.profile||{},wk=programWeek().abs,no=S.coachNo||{},off=k=>no[k]&&no[k]>dayAgo(21);
+  const done=n=>Object.keys(S.done).filter(d=>d>=dayAgo(n)&&d<today()).length;
+  // 0. har inte svarat på frågorna om erfarenhet, dagar och plats (användare från före tränaren)
+  if(S.profile&&!P.exp&&!off('ask'))return{k:'ask',t:'Tre frågor till dig',p:'Hur länge du har tränat, hur många dagar du hinner och var du tränar. Då kan jag välja rätt program åt dig och säga till när det är dags att byta.',act:'openOnb(false)',btn:'Svara – tar en minut'};
+  // 1. svaren i startfrågorna pekar på ett annat program
+  if(P.exp){const r=recommendProg(P);if(r.id!==PROG.id&&!off('fit:'+r.id))return{k:'fit:'+r.id,to:r.id,t:`${PN(r.id)} passar dig bättre`,p:r.why};}
+  // 2. hinner inte passen: färre dagar är bättre än missade pass
+  const planned=PROG.days*3,got=done(21),dn=DAYS_DOWN[PROG.id];
+  if(wk>=4&&got<planned*.6&&!off('days')){
+    return dn?{k:'days',to:dn,t:'Ett program med färre dagar',p:`Du har hunnit ${got} av ${planned} pass de senaste tre veckorna. Det är helt vanligt – livet händer. ${PN(dn)} har ${PROGRAMS.find(x=>x.id===dn).days} pass i veckan, och ett pass du gör är värt mer än två du missar.`}
+      :{k:'days',t:'Korta pass räknas också',p:`Du har hunnit ${got} av ${planned} pass de senaste tre veckorna. Har du ont om tid: gör bara de tre första övningarna. Det är de viktigaste.`};
+  }
+  // 3. vikterna står still: kroppen har vant sig
+  // nästa steg får aldrig kräva fler dagar än användaren har sagt att den hinner
+  const L=stalledLifts(),cap=+P.days>=5?6:+P.days||7,nx0=NEXT_PROG[PROG.id],nx=nx0&&PROGRAMS.find(x=>x.id===nx0).days<=cap?nx0:null;
+  if(wk>=6&&L.st.length&&L.st.length>=L.main.length/2&&!off('stall')){
+    const names=L.st.slice(0,2).map(n=>EXI[n].sv.toLowerCase()).join(' och ');
+    return nx&&nx!==PROG.id
+      ?{k:'stall',to:nx,t:'Dags för nästa steg',p:`Vikterna i ${names} har inte ökat på tre pass. Kroppen har vant sig vid ${PROG.name}. ${PN(nx)} ger musklerna nya vinklar och mer arbete.`}
+      :{k:'stall',t:'Ta en lätt vecka',p:`Vikterna i ${names} har inte ökat på tre pass. Kör en vecka med hälften så många set, sov ordentligt och ät ditt protein – sedan brukar vikterna gå upp igen.`};
+  }
+  // 4. ny, har hållit i i tre månader: redo för mer
+  if(P.exp==='new'&&wk>=12&&done(28)>=PROG.days*4*.75&&nx&&nx!==PROG.id&&!off('up')){
+    return{k:'up',to:nx,t:'Du är redo för mer',p:`Tolv veckor och nästan alla pass gjorda – du är inte nybörjare längre. ${PN(nx)} tränar varje muskel hårdare, så att du fortsätter bli starkare.`,exp:'mid'};
+  }
+  return null;
+}
+function coachCard(){
+  const a=coachAdvice();if(!a)return '';
+  return `<section class="card coach-tip" aria-label="Din tränare"><div class="kick">${icImg('heart','ic3 in')} Din tränare</div><h2 class="ct-t">${escH(a.t)}</h2><p>${a.p}</p>
+    <div class="ct-b">${a.act?`<button class="btn pri" onclick="${a.act}">${a.btn}</button>`:''}${a.to?`<button class="btn pri" onclick="coachTake(${jsA(a.k)},${jsA(a.to)},${jsA(a.exp||'')})">Byt till ${escH(PN(a.to))}</button>`:''}<button class="btn sec" onclick="coachSkip(${jsA(a.k)})">${a.to?'Behåll mitt program':a.act?'Inte nu':'Okej'}</button></div></section>`;
+}
+function coachSkip(k){S.coachNo=S.coachNo||{};S.coachNo[k]=today();save();render()}
+function coachTake(k,id,exp){if(exp&&S.profile)S.profile.exp=exp;coachSkip(k);pickProgram(id)}
 
 /* ─── Anpassa pass: byt, lägg till, ta bort, flytta ─── */
 let EDS=null;
@@ -4702,10 +4769,10 @@ function closeGuide(){const all=GL===GUIDE;gStep=null;GL=GUIDE;S.guideSeen=true;
 
 /* ═════════ ONBOARDING ═════════ */
 let OB=null;
-const obSteps=()=>OB&&OB.first?['hello','sex','age','h','w','goal','act','time','prog','done']:['hello','sex','age','h','w','goal','act','time','done'];
+const obSteps=()=>['hello','sex','age','h','w','goal','act','exp','days','where','time','done'];
 function openOnb(first){
   const P=S.profile&&!S.profile.auto?S.profile:{};
-  OB={first:!!first,i:0,d:{name:P.name||'',sex:P.sex||'',age:P.age||35,h:P.h||(P.sex==='f'?165:178),w:latestW()||P.w||75,goal:P.goal||'',act:P.act||'',time:S.trainTime||'18:00',prog:''}};
+  OB={first:!!first,i:0,d:{name:P.name||'',sex:P.sex||'',age:P.age||35,h:P.h||(P.sex==='f'?165:178),w:latestW()||P.w||75,goal:P.goal||'',act:P.act||'',time:S.trainTime||'18:00',exp:P.exp||'',days:P.days||'',where:P.where||''}};
   document.getElementById('onb').classList.add('show');obRender();
 }
 function obSet(k,v,adv){OB.d[k]=v;if(k==='sex'&&!S.profile)OB.d.h=v==='f'?165:178;if(adv)obNext();else obRender()}
@@ -4717,17 +4784,18 @@ function obNext(){
   if(st==='goal'&&!d.goal){toast('Välj ett mål');return}
   if(st==='act'&&!d.act){toast('Välj ett alternativ');return}
   if(st==='time'){const v=document.getElementById('ob-time').value;if(/^\d\d:\d\d$/.test(v))d.time=v}
-  if(st==='prog'&&!d.prog){toast('Välj ett alternativ');return}
+  if((st==='exp'||st==='days'||st==='where')&&!d[st]){toast('Välj ett alternativ');return}
   OB.i=Math.min(OB.i+1,obSteps().length-1);obRender();
 }
 function obBack(){if(OB.i>0){OB.i--;obRender()}else if(!OB.first)obClose()}
 function obClose(){OB=null;document.getElementById('onb').classList.remove('show')}
 function obFinish(){
   const d=OB.d,first=OB.first,T=calcTargets(d);
-  S.profile={name:d.name,sex:d.sex,age:+d.age,h:+d.h,w:+d.w,goal:d.goal,act:d.act};
+  S.profile={name:d.name,sex:d.sex,age:+d.age,h:+d.h,w:+d.w,goal:d.goal,act:d.act,exp:d.exp,days:+d.days,where:d.where};
   S.budget=T.kcal;S.protein=T.protein;S.trainTime=d.time;TRAIN_TIME=d.time;
   if(first){S.body[today()]=Object.assign(S.body[today()]||{},{w:+d.w});S.start=mondayOf(new Date())}
-  if(first)S.prog={id:d.prog||'ul4',mod:{}};
+  // tränaren väljer programmet; vid ändrade svar byts det bara om användaren säger ja (tränarkortet på Idag)
+  if(first)S.prog={id:recommendProg(S.profile).id,mod:{}};
   applyProgram();
   save();obClose();tab='today';animTab=null;render();window.scrollTo(0,0);
   if(first&&S.uiV!==UI_V)setTimeout(()=>{gStep=0;showGuide()},350);else toast('Dina mål är uppdaterade');
@@ -4755,11 +4823,13 @@ function obRender(){
   if(st==='time'){q='När brukar du träna?';body=`<p class="lead">Måltiderna före och efter passet läggs runt den här tiden. Du kan ändra den när som helst.</p>
       <div class="seg ob-seg">${['07:00','12:00','17:00','19:00'].map(t=>`<button aria-pressed="${d.time===t}" onclick="OB.d.time='${t}';obRender()">${t}</button>`).join('')}</div>
       <label class="ob-lbl" for="ob-time">Annan tid</label><input class="inp ob-inp" id="ob-time" type="time" value="${d.time}" onchange="OB.d.time=this.value">`}
-  if(st==='prog'){q='Hur många dagar vill du träna?';next=false;body=`<p class="lead">Du kan byta program när som helst under Träna.</p>`+obChoice('prog',[['fb3','3 dagar – Helkropp','Bra om du är ny, kommer tillbaka eller har lite tid'],['ul4','4 dagar – Överkropp / Ben','Styrka och muskler, varje muskel två gånger i veckan'],['ppl6','6 dagar – Push / Pull / Ben','För dig som har tränat ett tag']])}
-  if(st==='done'){const T=calcTargets(d),pp=PROGRAMS.find(p=>p.id===(d.prog||PROG.id))||PROG;q=(d.name?d.name+', h':'H')+'är är din plan';
+  if(st==='exp'){q='Hur länge har du styrketränat?';next=false;body=`<p class="lead">Ingen fara om svaret är aldrig – då börjar vi enkelt.</p>`+obChoice('exp',[['new','Aldrig eller nyss','Eller tillbaka efter ett långt uppehåll'],['mid','Några månader','Jag känner igen de vanliga övningarna'],['adv','Mer än ett år','Jag tränar regelbundet och vet vad jag gör']])}
+  if(st==='days'){q='Hur många dagar i veckan hinner du träna?';next=false;body=`<p class="lead">Välj det du klarar en vanlig vecka, inte en bra vecka. Att hålla i det är viktigare än antalet.</p>`+obChoice('days',[['3','2–3 dagar','Passar de flesta'],['4','4 dagar','Mer tid för varje muskel'],['5','5–6 dagar','För dig som har tid och sover bra']])}
+  if(st==='where'){q='Var tränar du?';next=false;body=obChoice('where',[['gym','På gym','Maskiner, kablar och fria vikter'],['home','Hemma eller ute','Utan gym – bara kroppen och kanske en bänk'],['cali','Med kroppsvikt','Chinsstång och barr, som i en utegym-park'],['fight','På gym, och jag tränar kampsport','MMA, brottning, BJJ, boxning eller thai']])}
+  if(st==='done'){const T=calcTargets(d),rc=recommendProg({...d,days:+d.days}),pp=PROGRAMS.find(p=>p.id===rc.id)||PROG,chg=!OB.first&&rc.id!==PROG.id;q=(d.name?d.name+', h':'H')+'är är din plan';
     body=`<div class="ob-hero sky-box" ${skyBox()} aria-hidden="true"><img class="win-img" src="assets/twin/twin_${d.sex==='f'?'f':'m'}_victory.webp" alt=""></div><div class="ob-res"><div><b>${T.kcal}</b><span>kcal per dag</span></div><div><b>${T.protein} g</b><span>protein per dag</span></div></div>
       <p class="lead">Utifrån ${d.age} år, ${d.h} cm och ${kgTxt(d.w)} kg. Målet: ${({lose:'gå ner i vikt',recomp:'bli starkare och fastare',gain:'bygga mer muskler',str:'bli så stark som möjligt',end:'få bättre kondition'})[d.goal]}.</p>
-      <div class="card ob-card"><p><b>Träning:</b> ${pp.name}, ${pp.days} styrkepass i veckan i maskiner och kabel. Träningstid ${d.time}.</p><p style="margin-top:.4rem">Väg dig några morgnar i veckan. Appen säger till om kalorierna behöver justeras. Du kan ändra allt under Inställningar.</p></div>`}
+      <div class="card ob-card"><p><b>Träning:</b> ${pp.name}, ${pp.days} styrkepass i veckan. Träningstid ${d.time}.</p><p style="margin-top:.4rem">${rc.why}${chg?` Du kör ${escH(PROG.name)} nu – jag föreslår bytet på Idag, så bestämmer du.`:''}</p><p style="margin-top:.4rem">Väg dig några morgnar i veckan. Appen säger till om kalorierna behöver justeras. Du kan ändra allt under Inställningar.</p></div>`}
   const last=st==='done';
   document.getElementById('onb').innerHTML=`<div class="ob-in" role="dialog" aria-modal="true" aria-label="Kom igång">
     <div class="ob-top">${OB.i>0||!OB.first?`<button class="lnk ob-back" onclick="obBack()">‹ ${OB.i>0?'Tillbaka':'Stäng'}</button>`:'<span></span>'}<span class="ob-n">${Math.min(OB.i+1,n)} av ${n}</span></div>
