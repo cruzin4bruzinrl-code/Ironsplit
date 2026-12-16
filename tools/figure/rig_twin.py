@@ -41,7 +41,16 @@ off = Vector((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]))
 for v in tw.data.vertices:
     v.co = (v.co + off) * s
 tw.data.update()
+# generatorer levererar meshen isärdelad vid texturens sömmar; svetsa så att bara riktiga lösa bitar blir kvar
+bm0 = bmesh.new()
+bm0.from_mesh(tw.data)
+bmesh.ops.remove_doubles(bm0, verts=bm0.verts, dist=1e-6)
+bm0.to_mesh(tw.data)
+bm0.free()
+tw.data.update()
 tw.name = 'tvilling'
+# CLEAN=1: modellen har redan fria armar (t.ex. TRELLIS.2), så reparationerna för hopvuxna händer hoppas över
+CLEAN = bool(os.environ.get('CLEAN'))
 
 # ---------- mätningar: täta ytpunkter, snitt i höjdled ----------
 me = tw.data
@@ -234,21 +243,26 @@ bpy.ops.armature.calculate_roll(type='GLOBAL_POS_Y')
 bpy.ops.object.mode_set(mode='OBJECT')
 
 # ---------- vägning: automatisk på en sluten kopia, sedan överförd ----------
-px = tw.copy()
-px.data = tw.data.copy()
-bpy.context.collection.objects.link(px)
-rm = px.modifiers.new('rm', 'REMESH')
-rm.mode, rm.voxel_size = 'VOXEL', 0.008
-bpy.context.view_layer.objects.active = px
-for o in bpy.context.selected_objects:
-    o.select_set(False)
-px.select_set(True)
-bpy.ops.object.modifier_apply(modifier='rm')
-px.select_set(True)
-rig.select_set(True)
-bpy.context.view_layer.objects.active = rig
-bpy.ops.object.parent_set(type='ARMATURE_AUTO')
-print('VIKTER kopia', len(px.vertex_groups), sum(1 for v in px.data.vertices if v.groups))
+for vox in (0.008, 0.011, 0.006, 0.014):  # värmevägningen hittar ibland ingen lösning; prova en annan voxelstorlek
+    px = tw.copy()
+    px.data = tw.data.copy()
+    bpy.context.collection.objects.link(px)
+    rm = px.modifiers.new('rm', 'REMESH')
+    rm.mode, rm.voxel_size = 'VOXEL', vox
+    bpy.context.view_layer.objects.active = px
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    px.select_set(True)
+    bpy.ops.object.modifier_apply(modifier='rm')
+    px.select_set(True)
+    rig.select_set(True)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.parent_set(type='ARMATURE_AUTO')
+    nw = sum(1 for v in px.data.vertices if v.groups)
+    print('VIKTER kopia', vox, len(px.vertex_groups), nw, 'av', len(px.data.vertices))
+    if nw > .95 * len(px.data.vertices) or vox == 0.014:
+        break
+    bpy.data.objects.remove(px)
 for vg in px.vertex_groups:
     tw.vertex_groups.new(name=vg.name)
 dt = tw.modifiers.new('dt', 'DATA_TRANSFER')
@@ -357,6 +371,7 @@ def hairy(obj):
         for li in poly.loop_indices:
             u_, v_ = uv[li].uv
             col[obj.data.loops[li].vertex_index] = px_[min(H_ - 1, int(v_ * H_)), min(W_ - 1, int(u_ * W_)), :3]
+    obj['_col'] = col.tolist()  # sparas för huddelningen nedan
     lum = col.mean(1)
     return (lum < .3) & (col.max(1) - col.min(1) < .2) & ~(col[:, 2] > col[:, 0] * 1.2)
 
@@ -424,7 +439,25 @@ def leg_x(z, S):
 
 def labels():
     hr = hairy(tw)
-    return hr, [part_of(v.co, hr[i]) for i, v in enumerate(tw.data.vertices)]
+    pt = [part_of(v.co, hr[i]) for i, v in enumerate(tw.data.vertices)]
+    if os.environ.get('CUT'):
+        # bara armar, tyg på benen: under armbågen är bara hudfärgade hörn arm, resten tar närmaste kropps-/benhörns del
+        from mathutils.kdtree import KDTree as _KD
+        col = np.array(tw['_col'])
+        skin = (col[:, 0] > col[:, 1]) & (col[:, 1] > col[:, 2]) & (col[:, 0] - col[:, 2] > .12) & (col.mean(1) > .3)
+        Vs = tw.data.vertices
+        rest = [i for i in range(len(Vs)) if not pt[i].startswith('arm')]
+        kd_ = _KD(len(rest))
+        for k_, i in enumerate(rest):
+            kd_.insert(Vs[i].co, k_)
+        kd_.balance()
+        n_ = 0
+        for i, v in enumerate(Vs):
+            if pt[i].startswith('arm') and v.co.z < min(J['Left']['ForeArm'].z, J['Right']['ForeArm'].z) and not skin[i]:
+                pt[i] = pt[rest[kd_.find(v.co)[1]]]
+                n_ += 1
+        print('TYG från armen till kroppen', n_)
+    return hr, pt
 
 
 hair, part = labels()
@@ -439,7 +472,7 @@ bm = bmesh.new()
 bm.from_mesh(tw.data)
 bm.verts.ensure_lookup_table()
 cut = [f for f in bm.faces if all(low(v) for v in f.verts)
-       and any(bad_pair(part[a_.index], part[b_.index]) for a_ in f.verts for b_ in f.verts)]
+       and any(bad_pair(part[a_.index], part[b_.index]) for a_ in f.verts for b_ in f.verts)] if not CLEAN or os.environ.get('CUT') else []
 cutl = bm.verts.layers.int.new('cut')
 PARTS = sorted(set(part))
 partl = bm.verts.layers.int.new('part')
@@ -514,6 +547,52 @@ print('SKURNA ytor', len(cut), 'lagade hål', len(comp), 'trianglar', len(filled
 hair, part = labels()
 for c_, p_ in centers.items():
     part[c_] = p_
+if CLEAN:
+    # fria armar: under armbågen hänger underarm+hand ihop för sig; varje sådan bit får en enda del,
+    # så att låret som handen vilar mot aldrig blir arm och handen aldrig blir lår
+    from mathutils.kdtree import KDTree as _KD
+    Vc = tw.data.vertices
+    below = [v.co.z < elbow for v in Vc]
+    cp = list(range(len(Vc)))
+
+    def _r(i):
+        while cp[i] != i:
+            cp[i] = cp[cp[i]]
+            i = cp[i]
+        return i
+    for e in tw.data.edges:
+        a_, b_ = e.vertices
+        if below[a_] and below[b_]:
+            cp[_r(a_)] = _r(b_)
+    cg = {}
+    for i in range(len(Vc)):
+        if below[i]:
+            cg.setdefault(_r(i), []).append(i)
+    fixed = 0
+    for g in cg.values():
+        arms = [part[i] for i in g if part[i].startswith('arm')]
+        if len(arms) * 2 > len(g):  # armbit: allt blir den armen
+            side = max(set(arms), key=arms.count)
+            for i in g:
+                if part[i] != side:
+                    part[i], fixed = side, fixed + 1
+    rest = [i for i in range(len(Vc)) if not part[i].startswith('arm')]
+    kdc = _KD(len(rest))
+    for k_, i in enumerate(rest):
+        kdc.insert(Vc[i].co, k_)
+    kdc.balance()
+    for g in cg.values():
+        arms = [i for i in g if part[i].startswith('arm')]
+        if arms and len(arms) * 2 <= len(g):  # kropps-/benbit: armmärkta hörn tar närmaste icke-arm-del
+            for i in arms:
+                best_ = None
+                for _, k_, _ in kdc.find_n(Vc[i].co, 6):
+                    if rest[k_] in set(g):
+                        best_ = part[rest[k_]]
+                        break
+                part[i] = best_ or part[rest[kdc.find(Vc[i].co)[1]]]
+                fixed += 1
+    print('FRIA ARMAR omdelade hörn', fixed)
 # små lösa bitar efter snittet (fingertoppar som låg mot höften) följer handen om de ligger nära den
 par = list(range(len(tw.data.vertices)))
 
@@ -548,7 +627,7 @@ for g in small:  # hela biten följer den del vars yta ligger närmast (fingerto
         votes[part[k_]] = votes.get(part[k_], 0) + 1
     best = max(votes, key=votes.get)
     cen = sum((tw.data.vertices[i].co for i in g), Vector()) / len(g)
-    if not best.startswith('arm') and fingertip - .1 < cen.z < elbow and abs(cen.x) > half_lo:
+    if not CLEAN and not best.startswith('arm') and fingertip - .1 < cen.z < elbow and abs(cen.x) > half_lo:
         # skräpbit mellan hand och höft som inte hör till handen: krymps till en punkt (osynlig)
         for i in g:
             tw.data.vertices[i].co = cen
@@ -578,7 +657,7 @@ skinlike = lambda c: c[0] > c[1] > c[2] and c[0] - c[2] > .12 and c.mean() > .3
 zone = lambda co: fingertip - .1 < co.z < elbow and abs(co.x) > half_lo - .03
 good, bad = [], []
 for poly in tw.data.polygons:
-    if any(part[vi][:3] not in ('leg', 'tor') for vi in poly.vertices):
+    if CLEAN or any(part[vi][:3] not in ('leg', 'tor') for vi in poly.vertices):
         continue
     c = poly.center
     if fingertip - .15 < c.z < elbow + .05:
@@ -598,7 +677,9 @@ ARMS = {b for b in ALLB if any(k in b for k in ('LeftArm', 'RightArm', 'ForeArm'
 allowed = []
 for i, v in enumerate(tw.data.vertices):
     pt = part[i]
-    if v.co.z >= elbow or pt[:3] not in ('arm', 'leg', 'tor'):
+    if CLEAN and (pt.startswith('leg') or (pt == 'torso' and v.co.z < armpit)):
+        allowed.append(ALLB - ARMS)  # händerna hänger nära höften; höft och ben får aldrig följa armen
+    elif v.co.z >= elbow or pt[:3] not in ('arm', 'leg', 'tor'):
         allowed.append(ALLB)
     elif pt.startswith('arm'):
         allowed.append({b for b in ARMS if pt[3:] in b})
