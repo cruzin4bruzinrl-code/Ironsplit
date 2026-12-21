@@ -2300,7 +2300,27 @@ function load(){
     return s;
   }catch(e){const s=DEF();s.start=mondayOf(new Date());return s}
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}widgetSoon()}
+/* Hemskärmswidgeten (Android): dagens och morgondagens steg med klockslag, och kalorierna idag.
+   Widgeten väljer själv nästa steg efter klockan, så den stämmer även när appen är stängd. */
+let WID_T=0;
+function widgetSoon(){if(!IS_APP)return;clearTimeout(WID_T);WID_T=setTimeout(widgetSync,800)}
+function widgetSync(){
+  try{
+    const P=window.Capacitor&&Capacitor.registerPlugin&&Capacitor.registerPlugin('IronWidget');if(!P)return;
+    const steps=[];
+    [0,1].forEach(add=>{
+      const d=new Date();d.setDate(d.getDate()+add);const day=ds(d),at=t=>{const[h,m]=t.split(':');const x=new Date(d);x.setHours(+h,+m,0,0);return x.getTime()};
+      SLOTS.forEach(([k,n])=>{if(add===0&&slotItems(k).length)return;const nd=slotNeed(k);steps.push({at:at(slotTime(k)),t:slotTime(k),title:'Ät '+n.toLowerCase(),sub:`Sikta på ${nd.kcal} kcal och ${nd.p} g protein`})});
+      const s=sessionFor(d.getDay()),c=cardioFor(d.getDay());
+      if(s&&!(add===0&&S.done[day]===s.id))steps.push({at:at(TRAIN_TIME),t:TRAIN_TIME,title:'Träna '+s.title,sub:`${s.muscles} · cirka ${estMin(s)} min`});
+      else if(!s&&c&&!(add===0&&S.cardio[day]))steps.push({at:at(TRAIN_TIME),t:TRAIN_TIME,title:cName(c),sub:`${c.what} · cirka ${c.min} min`});
+    });
+    steps.sort((a,b)=>a.at-b.at);
+    const E=dayEaten();
+    P.update({data:JSON.stringify({date:today(),kcal:Math.round(E.kcal),budget:S.budget||0,p:Math.round(E.p),pt:S.protein||0,steps})}).catch(()=>{});
+  }catch(e){}
+}
 
 /* ═════════ PROFIL & MÅL ═════════ */
 const GOALS={lose:'gå ner i vikt och behålla musklerna',recomp:'bygga muskler och minska fett (recomp)',gain:'bygga muskler och gå upp i vikt',str:'bli så stark som möjligt (styrkelyft)',end:'få bättre kondition och uthållighet'};

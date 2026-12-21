@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hemskärmswidgeten: nästa steg med nedräkning överst, kalorierna idag längst ner -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView android:id="@+id/w_when" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Nästa" android:textAllCaps="true" android:textColor="#FF0B6E57" android:textSize="13sp" android:textStyle="bold" />
+        <Chronometer android:id="@+id/w_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="5dp" android:textColor="#FF0B6E57" android:textSize="13sp" android:textStyle="bold" />
+        <TextView android:id="@+id/w_at" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#FF56636F" android:textSize="13sp" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="1"
+        android:text="Öppna IronSplit" android:textColor="#FF101922" android:textSize="20sp" android:textStyle="bold" />
+    <TextView android:id="@+id/w_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:ellipsize="end" android:maxLines="1" android:textColor="#FF34414D" android:textSize="14sp" />
+
+    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+
+    <ProgressBar android:id="@+id/w_bar" style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="match_parent" android:layout_height="10dp"
+        android:max="100" android:progress="0" android:progressDrawable="@drawable/widget_bar" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:orientation="horizontal">
+        <TextView android:id="@+id/w_kcal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="0 kcal idag" android:textColor="#FF101922" android:textSize="14sp" android:textStyle="bold" />
+        <TextView android:id="@+id/w_left" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#FF56636F" android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>

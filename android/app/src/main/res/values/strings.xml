@@ -4,4 +4,5 @@
     <string name="title_activity_main">IronSplit</string>
     <string name="package_name">se.ironsplit.app</string>
     <string name="custom_url_scheme">se.ironsplit.app</string>
+    <string name="widget_desc">Nästa måltid eller pass med nedräkning, och kalorierna idag</string>
 </resources>
