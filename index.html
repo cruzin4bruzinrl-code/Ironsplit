@@ -375,7 +375,7 @@ details.more[open]>summary::after{content:'Dölj'}
 .co-dl dd{color:var(--ink2)}
 .co-sug{margin-top:1rem;padding:.9rem 1rem;border-radius:1rem;background:var(--okbg);border:1.5px solid color-mix(in srgb,var(--ok) 40%,transparent);font-size:1.05rem}
 .co-sug.amber{background:var(--warnbg);border-color:var(--warnline);color:var(--warnink)}
-.co-video{display:flex;align-items:center;justify-content:center;margin-top:.9rem;min-height:3.4rem;border-radius:1rem;border:2px solid var(--line2);background:var(--surface);font-weight:700;color:var(--ink);text-decoration:none;font-size:1.05rem}
+.co-video{width:100%;display:flex;align-items:center;justify-content:center;margin-top:.9rem;min-height:3.4rem;border-radius:1rem;border:2px solid var(--line2);background:var(--surface);font-weight:700;color:var(--ink);text-decoration:none;font-size:1.05rem}
 .co-more summary{font-weight:700;cursor:pointer;list-style:none;min-height:2rem;text-decoration:underline}
 .co-more summary::-webkit-details-marker{display:none}
 .co-more[open] summary{margin-bottom:.7rem}
@@ -935,6 +935,17 @@ html[data-size=xstor] .big b{font-size:2.6rem}
 .ob-own{margin-top:.8rem}.ob-own summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:2.75rem;display:flex;align-items:center}
 .coach-tip{margin-top:1rem;border-left:4px solid var(--accent)}.coach-tip .ct-t{font-size:1.25rem;margin:.25rem 0 .4rem}.coach-tip p{margin:0}
 .coach-tip .ct-b{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}.coach-tip .ct-b .btn{flex:1 1 12rem}
+.mm-w{padding:.7rem .8rem .8rem}.mm-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.7rem;align-items:center}
+.mm{width:100%;height:auto;display:block}.mm text{font-size:7px;fill:var(--muted);text-anchor:middle;font-weight:700}
+.mm .m{fill:color-mix(in srgb,var(--ink) 13%,transparent);stroke:var(--surface);stroke-width:.6}.mm .m.s{fill:#F1A58F}.mm .m.p{fill:#D9412B}
+.mm .mm-j{fill:color-mix(in srgb,var(--ink) 7%,transparent)}
+.mm-sm{width:auto;height:3.2rem;flex:none;aspect-ratio:auto}
+.mm-mus{display:grid;gap:.6rem;font-size:.98rem;line-height:1.3}.mm-mus b{display:block;font-size:1.08rem}
+.mm-k{display:flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.mm-k::before{content:'';width:.75rem;height:.75rem;border-radius:.2rem;background:#D9412B}.mm-k.s::before{background:#F1A58F}
+.mm-form{display:grid;grid-template-columns:auto 1fr;gap:.35rem .7rem;margin:.8rem 0 0;font-size:.98rem;line-height:1.35}.mm-form dt{font-weight:800}.mm-form dd{margin:0}.mm-form dt.bad{color:var(--hard)}
+.mm-f{margin:.6rem 0 0;font-size:.95rem}.mm-f b{color:var(--hard)}
+#dlg-bg.over{z-index:120}.vid{position:relative;aspect-ratio:16/9;border-radius:1rem;overflow:hidden;background:#000;margin:.6rem 0}.vid.tall{aspect-ratio:9/16;max-height:65vh;margin-inline:auto}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .fig-w{margin:1rem 0 0;border-radius:1.1rem;background:var(--surface);border:1.5px solid var(--line);overflow:hidden}
 .fig-stage:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .fig-stage{position:relative;cursor:pointer;background:radial-gradient(70% 55% at 50% 38%,rgba(255,255,255,.75),transparent 70%),linear-gradient(180deg,#CFEBFF 0%,#E6F4FF 58%,#F1DDBF 58.5%,#E6CBA3 100%);overflow:hidden}
@@ -1863,6 +1874,11 @@ for(const[n,sv,m,eq,s,r,rest,u,anim,also,set,how,miss,mus]of XL){
   INFO[n]={set,how:how.split('|'),miss,mus};
 }
 moreProgs();
+/* Formvideor (YouTube-id). Valda så att titeln matchar övningen och kontrollerade att de går att bädda in, dec 2026.
+   Videor som slutat fungera tas bort; då visar appen en sökning i stället. */
+const VIDS={"Machine Chest Press":"sqNwDkUU_Ps","Incline Chest Press Machine":"ig0NyNlSce4","Pec Deck":"K2VJ4HeXb4s","Cable Crossover":"aoP0s_MjN-g","Dumbbell Bench Press":"ZzFblmTUxYU","Barbell Bench Press":"rT7DgCr-3pg","Incline Dumbbell Press":"gl8H4QLXKTo","Dumbbell Fly":"Nhvz9EzdJ4U","Lat Pulldown":"kwJeh3QyhVE","Close-Grip Lat Pulldown":"ecRF8ERf2q4","Assisted Pull-Up":"AsUBri1uYzo","Pull-Up":"eGo4IYlbE5g","Seated Cable Row":"lJoozxC0Rns","High Row Machine":"gg5hwJuv6KI","Straight-Arm Pulldown":"wcVDItawocI","One-Arm Dumbbell Row":"QBjaGx8mS1o","Barbell Row":"9efgcAjQe7E","Machine Shoulder Press":"TnhIyp4kmO8","Dumbbell Shoulder Press":"0JfYxMRsUCQ","Cable Lateral Raise":"zpbm-xRHB6k","Machine Lateral Raise":"dTwa2piwU-A","Dumbbell Lateral Raise":"3VcKaXpzqRo","Face Pull":"eTCBSFlCJ_s","Reverse Pec Deck":"v0rJuhEa59c","Bent-Over Reverse Fly":"hf7jnF45N_I","Dumbbell Shrug":"xDt6qbKgLkY","Cable Shrug":"22CwbRCV93I","Barbell Shrug":"9xGqgGFAtiM","Dumbbell Biceps Curl":"ykJmrZ5v0Oo","Hammer Curl":"zC3nLlEvin4","Cable Biceps Curl":"2MUEL4nL6hA","Incline Dumbbell Curl":"soxrZlIl35U","Preacher Curl Machine":"Ja6ZlIDONac","Cable Triceps Pushdown":"_w-HpW70nSQ","Overhead Dumbbell Extension":"-Vyt2QdsR7E","Triceps Dip Machine":"SWJd_8bpBe4","Bench Dip":"c3ZGl4pAwZ4","Dumbbell Skull Crusher":"ir5PsbniVSc","Dumbbell Wrist Curl":"JtZ_iT8rn70","Reverse Wrist Curl":"FW7URAaC-vE","Cable Crunch":"3qjoXDTuyOE","Ab Machine":"Q6ISUZhkBHk","Hanging Knee Raise":"X-ACS9vpRyU","Crunch":"NnVhqMQRvmM","Leg Press":"qCR9bN3G1t4","Hack Squat Machine":"scs5XcsZuc8","Leg Extension":"YyvSfVjQeL0","Smith Machine Squat":"AHnX-aimA4E","Barbell Squat":"rrJIyZGlK8c","Goblet Squat":"3gpXflqRiEc","Bulgarian Split Squat":"2C-uNgKwPLE","Dumbbell Lunge":"D7KaRcUTQeE","Dumbbell Step-Up":"DxUNi119Qzs","Seated Leg Curl":"fK0uZ3KRZRI","Dumbbell Romanian Deadlift":"xAL7lHwj30E","Cable Pull-Through":"f2rO8ZCMan8","Barbell Hip Thrust":"Zp26q4BY5HE","Glute Bridge":"8bbE64NuDTU","Hip Abduction Machine":"H98IP8rARy4","Cable Glute Kickback":"kBClX5iOtfA","Standing Calf Raise Machine":"u8-wLlBxFE4","Dumbbell Calf Raise":"_iYwv4QVFjM","Seated Calf Raise Machine":"ORY-ke6vcgk","Leg Press Calf Raise":"shquCR3VVp4","45° Back Extension":"4wXuoC65AXw","Superman":"J9zXkxUAfUA","Suitcase Carry":"tNHdx7pmrGI","Dead Hang":"0HBhuaD_S7M","Kettlebell Swing":"1cVT3ee9mgU","Farmer's Walk":"8OtwXwrJizk","Incline Barbell Bench Press":"SrqOu55lrYU","Close-Grip Bench Press":"UYJsFzqdgK4","Smith Machine Incline Press":"LueBdFG8TKI","Smith Machine Bench Press":"z_r6hDOYtO0","Dumbbell Floor Press":"uUGDRwge4F8","Low-to-High Cable Fly":"eQ_NBB6OBH4","Chest Dip":"dX_nSOOJIsE","Wide Push-Up":"m3FTgWtJsFE","Decline Push-Up":"QBlYp-EwHlo","Incline Push-Up":"yAbg3_pJKvw","Archer Push-Up":"25t7UBYCMbE","Svend Press":"cIoUZOnypS8","Machine Fly":"eGjt4lk6g34","Neutral-Grip Pull-Up":"tSRo8ksP27I","Scapular Pull-Up":"pE8PJsWEV7k","Inverted Row":"11F_O_sZ1Z4","T-Bar Row":"yPis7nlbqdY","Chest-Supported Dumbbell Row":"OVkm-844NCk","Pendlay Row":"h4nkoayPFWw","Kroc Row":"YUy0WmJTMcc","Meadows Row":"18ygbNj5ibs","Single-Arm Cable Row":"1jN6qeXdvWA","Single-Arm Lat Pulldown":"XbZgoSNJXm4","Underhand Lat Pulldown":"6WeUXN7dQWg","Dumbbell Pullover":"jQjWlIwG4sI","Cable Pullover":"Kjew7DbVAD8","Deadlift":"r4MzxtBKyNE","Trap Bar Deadlift":"vX0QDhjexzI","Rack Pull":"9vYBWV5OeKg","Arnold Press":"6Z15_WdXmVw","Standing Barbell Press":"RoY7aG94X_Y","Push Press":"ep30avTSMB0","Landmine Press":"1G-_FTEkoNw","Seated Dumbbell Lateral Raise":"P_k_h5AIJXw","Lean-Away Lateral Raise":"iEbNm7F8dgc","Lu Raise":"Dnb1Dt1yXhs","Cable Upright Row":"XoI1t4DqBRY","Cable Y-Raise":"GhhBwqmsx3s","Rear Delt Cable Fly":"Uz81XugWbG0","Rear Delt Row":"JQsEq37gJbY","Pike Push-Up":"NpYDZIV9UNw","Wall Handstand Push-Up":"WxgJS48wf1M","Wall Handstand Hold":"hLYXOP-rFk8","Band Pull-Apart":"3OYSIWaJJk4","Cuban Rotation":"QXlEe-Jep1w","Trap Bar Shrug":"dAg1Kaevqj0","Kelso Shrug":"qKCuWRx-hKk","Neck Isometrics":"Ik6U4kIMmsg","Chin-Up Hold":"tkLrUnNZ0SY","Concentration Curl":"Jvj2wV0vOYU","Spider Curl":"ke2shAeQ0O8","Bayesian Cable Curl":"S6HnE1fDlaI","Zottman Curl":"FSGDM9-dZ9w","Cross-Body Hammer Curl":"QltplrVDy4Y","Barbell Curl":"dDI8ClxRS04","Rope Triceps Pushdown":"qHDrQglWgS4","Reverse-Grip Pushdown":"x23wHHNiPbU","Cable Triceps Kickback":"q0LGf0ojb4Y","Diamond Push-Up":"J0DnG1_S92I","JM Press":"2PR3m02Bcyc","Single-Arm Overhead Cable Extension":"sUFUQVMWdnU","Plate Pinch":"viEyxih3TLM","Wrist Roller":"-lOFG0U_rlY","Hanging Leg Raise":"Pr1ieGZ5atk","L-Sit":"cu0fHp8HCDo","Hollow Body Hold":"3kC0YkaY6jo","Dead Bug":"o4GKiEoYClI","Ab Wheel Rollout":"vncVOEtMhpk","Pallof Press":"5_8d8vHgZvU","Cable Woodchopper":"oL7exAOo_0I","Russian Twist":"99T1EfpMwPA","Bicycle Crunch":"wnuLak2onoA","Reverse Crunch":"XY8KzdDcMFg","V-Up":"wRCgPeligF4","Side Plank":"Oe9Tp9SvTCE","RKC Plank":"6TKktamzq4o","Copenhagen Plank":"1NNqUQvMYGc","Decline Sit-Up":"QhGU5cmNZds","Pendulum Squat":"4FKn1LvUDHI","Narrow-Stance Leg Press":"6GT9o4Cp1vA","Single-Leg Leg Press":"xT5-HS6e9O4","Sissy Squat":"VUiFlZ2FsKA","Pistol Squat":"R1mxpLzYgxM","Shrimp Squat":"FcQ77QxcotE","Cossack Squat":"y_Ilhz2q4m4","Bodyweight Squat":"l83R5PblSMA","Jump Squat":"QQWsscOgGkU","Walking Lunge":"yDVAlYTNPSo","Reverse Lunge":"xrPteyQLGAo","Front-Foot Elevated Split Squat":"bZN3q31j8ks","Step-Down":"B3CjUyMouBA","Tibialis Raise":"nQKgHwi8W9E","Stiff-Leg Deadlift":"CN_7cz3P-1U","Single-Leg Romanian Deadlift":"J0bEKhnP-Mw","Good Morning":"nWyx81AfTos","Nordic Hamstring Curl":"kjv4WQXWl_A","Glute-Ham Raise":"Co7xAWe3hwo","Kettlebell Romanian Deadlift":"V6XTfsdX_V8","Single-Leg Glute Bridge":"sVfp4LN9niA","B-Stance Hip Thrust":"ixmapIVvQLA","Frog Pump":"wklI-e2WpFQ","Cable Hip Abduction":"1rbpTTzEnV4","Hip Adduction Machine":"CjAVezAggkI","Single-Leg Calf Raise":"IphGZ8OlfYg","Donkey Calf Raise":"r30EoMPSNns","Back Extension":"ixr4_1POpzg","Bird Dog":"ed5K83RtKEA","Turkish Get-Up":"0bWRPC49-KI","Kettlebell Goblet Squat":"TcXOrjCAyPg","Kettlebell Clean and Press":"sAtZ4yAsQnI","Kettlebell Snatch":"AR6E01ABoHk","Rotational Medicine Ball Throw":"862y57v-u5k","Landmine Rotation":"e5DP6961WEk","Sled Push":"QwscR2BhdEg","Sled Pull":"QaTrePoCT4g","Battle Ropes":"DfuvSn73Up4","Bear Crawl":"w4LRV1S7u_U","Burpee":"NCqbpkoiyXE","Sprawl":"R3CwbFrSis0","Box Jump":"hxldG9FX4j4","Mountain Climbers":"kLh-uczlPLg","Shadowboxing":"bdtfmhisHzU","Jump Rope":"vEJ7XbbAMAg","Kettlebell Farmer’s Carry":"CiN1iw856rQ","Overhead Carry":"54POVWkWjEs","Hip Airplane":"2hIL15iGuNA","Push-Up":"IODxDxX7oi4"};
+const DEAD_V=['dbCmjFRXgkA','YOB-tWIROjw','ExhNMFMRhBg'];
+for(const n in INFO){if(DEAD_V.includes(INFO[n].v))delete INFO[n].v;if(!INFO[n].v&&VIDS[n])INFO[n].v=VIDS[n]}
 /* Alternativ för en övning: samma muskelgrupp först, sedan övningar som också tränar den. Annan utrustning först – maskinen kanske saknas. */
 function altsFor(n){
   const c=EXI[n];if(!c)return[];
@@ -1907,8 +1923,7 @@ function coAltScreen(s){
       <div class="co-kicker">Byt ut ${escH(ex.sv)}</div>
       <div class="co-h">${escH(x.sv)}</div>
       <div class="co-gym">På gymmet heter den <b>${escH(n)}</b> · ${escH(x.eq)}</div>
-      ${figHTML(n,true)}
-      ${I.mus?`<p class="co-p">Tränar: ${escH(I.mus.toLowerCase())}.</p>`:''}
+      ${figHTML(n,true,'map')}${I.v?videoBtn({n}):''}
       <div class="co-card"><h3>Förbered</h3><p class="co-p" style="margin:0">${escH(I.set||'')}</p></div>
       <div class="co-card"><h3>Så gör du</h3><ol class="co-steps">${(I.how||[]).map(h=>`<li><span>${escH(h)}</span></li>`).join('')}</ol></div>
       ${I.miss?`<div class="co-sug amber"><b>Undvik:</b> ${escH(I.miss)}</div>`:''}
@@ -1926,398 +1941,51 @@ function coAltScreen(s){
 }
 
 
-/* ═════════ ANIMERADE ÖVNINGSFIGURER ═════════
-   En figur per övning, ritad i SVG. Varje övning har ett startläge (A) och ett slutläge (B).
-   Figuren rör sig i träningstakt: lyft på ~1 sek, sänk på ~2,5 sek. Musklerna som jobbar lyser. */
-const FG={T:50,UA:29,FA:27,TH:42,SH:40,FT:12,HN:8,HR:9.5,FLOOR:170};
-const FGR=Math.PI/180;
-const ldir=a=>[Math.sin(a*FGR),Math.cos(a*FGR)];   // lem: 0 = rakt ner, 90 = framåt, 180 = upp
-const tdir=a=>[Math.sin(a*FGR),-Math.cos(a*FGR)];  // bål: 0 = upprätt, 90 = framåtfälld, -90 = liggande på rygg
-const fadd=(p,d,l)=>[p[0]+d[0]*l,p[1]+d[1]*l];
-const flerp=(a,b,t)=>a+(b-a)*t;
-function fik(P,T,L1,L2,pref){
-  const dx=T[0]-P[0],dy=T[1]-P[1];let d=Math.hypot(dx,dy)||.01;
-  d=Math.min(Math.max(d,Math.abs(L1-L2)+.01),L1+L2-.01);
-  const base=Math.atan2(dy,dx),off=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));
-  const c1=[P[0]+L1*Math.cos(base+off),P[1]+L1*Math.sin(base+off)],c2=[P[0]+L1*Math.cos(base-off),P[1]+L1*Math.sin(base-off)];
-  const k={f:0,b:0,u:1,d:1}[pref]??0,sg=pref==='f'||pref==='d'?1:-1;
-  const j=(c1[k]-c2[k])*sg>=0?c1:c2;
-  const r=Math.hypot(T[0]-j[0],T[1]-j[1])||1;
-  return[j,[j[0]+(T[0]-j[0])/r*L2,j[1]+(T[1]-j[1])/r*L2]];
+/* ═════════ MUSKELKARTA, FORM OCH VIDEO (i stället för den animerade figuren) ═════════
+   Kroppen framifrån och bakifrån; musklerna som jobbar mest är starka, hjälpmusklerna svagare.
+   Ritad som vänster halva och speglad, i ett 100×200-rutnät per vy. */
+const MMN={chest:'Bröst',chestup:'Övre bröst',delt:'Främre axel',sdelt:'Sidan av axeln',rdelt:'Bakre axel',cuff:'Rotatorkuff',bi:'Biceps',brach:'Armbågsböjare',fore:'Underarm',forex:'Underarm',tri:'Triceps',abs:'Magen',obl:'Sneda magmuskler',serratus:'Sågmuskeln',back:'Breda ryggmuskeln',rhomb:'Mellan skulderbladen',traps:'Nacke och skuldror',lowback:'Ländryggen',hipflex:'Höftböjare',glute:'Sätet',quad:'Framsida lår',ham:'Baksida lår',adduct:'Insida lår',abduct:'Yttre höft',calf:'Vaden',soleus:'Djupa vaden'};
+const MM_F={traps:'M45,23 Q40,27 34,29 L45,30Z',delt:'M34,29 Q26,30 25,38 Q25,44 28,47 Q32,40 37,33Z',sdelt:'M28,32 Q24,36 24.5,44 L27,46.5 Q26.5,38 30,33Z',
+ chestup:'M38,31 L49,31 L49,37 Q42,36 36,37.5Z',chest:'M36,38.5 Q42,37 49,38 L49,48 Q42,51 37,47.5 Q34.5,43 36,38.5Z',serratus:'M33.5,48 L38,50.5 L38,56 L34.5,54Z',
+ abs:'M43.5,51.5 L49,51.5 L49,85 L45.5,85 Q43.5,70 43.5,51.5Z',obl:'M37,57 L42.5,53 Q42.5,71 44.5,84 L40,82 Q36,71 37,57Z',
+ bi:'M26,49 Q24,56 25,64 L31,64 Q33,56 30.5,48.5Z',brach:'M23.5,66 L26.5,66 L23.5,81 L21.5,79Z',fore:'M26.5,66 L31,66 Q30,78 27.5,92 L22.5,92 Q23,85 24.5,79Z',
+ hipflex:'M38.5,87 L46,89 L44.5,97 L39,93Z',abduct:'M34.5,86 L37.5,88 L36.5,104 Q33.5,96 34.5,86Z',
+ quad:'M37,94 L44,98 Q47,112 45.5,134 L38,134 Q34.5,112 37,94Z',adduct:'M46,99 L49.3,97 L49.3,105 Q48.5,118 46.5,127Z',calf:'M36,145 Q34,157 37,176 L39.5,176 Q39,158 38,145Z M45.5,146 Q48,156 45.5,172 L43.5,172 Q44.5,158 44,146Z'};
+const MM_B={traps:'M45,22 L50,22 L50,60 L46.5,52 Q43,39 34,30 Q40,27 45,22Z',rdelt:'M34,30 Q26,31 25,38 Q25,44 28,47 Q31,40 35.5,34Z',sdelt:'M28,32 Q24,36 24.5,44 L27,46.5 Q26.5,38 30,33Z',
+ cuff:'M35.5,36 L42,39 L41.5,47 L36,45Z',rhomb:'M42.5,40 L46,43 L45.5,51 L42,48.5Z',back:'M35.5,47 L45,51 L46,64 Q40,71 36,62 Q34,54 35.5,47Z',lowback:'M44.5,64 L49.3,62 L49.3,86 L44.5,86Z',
+ tri:'M25,47 Q23,56 25,64 L31,64 Q32.5,56 29.5,48Z',forex:'M25,66 L31,66 Q30,78 27.5,92 L22.5,92 Q22.5,80 25,66Z',
+ abduct:'M36,80 Q42,80 47.5,84 L38,87.5 Q35,84 36,80Z',glute:'M37,88 Q35,97 37.5,105 Q43,109 49.3,105 L49.3,88 Q43,86 37,88Z',
+ ham:'M37,107 Q35,120 38,134 L45,134 Q47,120 47.5,109 Q43,111 37,107Z',adduct:'M47.5,109 L49.3,108 L49.3,126 L46.5,130Z',calf:'M36,145 Q34,153 37,163 L42.5,163 Q44.5,153 41.5,144Z',soleus:'M37.5,164 L42.5,164 Q41.5,172 41,178 L39,178 Q38,171 37.5,164Z'};
+// huvud, händer, knän och fötter i en ljusare ton så att kroppen blir hel
+const MM_BASE=`<circle cx="50" cy="11" r="8"/><path d="M46,19 L54,19 L55,26 L45,26Z"/>`+[1,-1].map(sg=>`<g${sg<0?' transform="matrix(-1 0 0 1 100 0)"':''}><ellipse cx="24.5" cy="98" rx="3.6" ry="5.5"/><ellipse cx="41.5" cy="139" rx="4.2" ry="4.4"/><path d="M39.5,144 L45,144 Q44,160 42.5,179 L40,179 Q40,160 39.5,144Z"/><ellipse cx="41" cy="184" rx="4.5" ry="3"/></g>`).join('');
+const musOf=n=>M3D[n]||M3D[ANIM[n]]||[[],[]];
+function mmView(P,lv,x){
+  const one=sg=>`<g${sg<0?' transform="matrix(-1 0 0 1 100 0)"':''}>${Object.entries(P).map(([k,d])=>`<path class="m${lv[k]?' '+lv[k]:''}" d="${d}"/>`).join('')}</g>`;
+  return `<g transform="translate(${x} 0)"><g class="mm-j">${MM_BASE}</g>${one(1)}${one(-1)}</g>`;
 }
-/* Interpolera två lägen fält för fält */
-function fmix(A,B,t){
-  const o={};
-  for(const k of new Set([...Object.keys(A),...Object.keys(B)])){
-    const a=A[k],b=B[k]??a,aa=a??b;
-    if(typeof aa==='number')o[k]=flerp(aa,b,t);
-    else if(Array.isArray(aa)&&typeof aa[0]==='number')o[k]=aa.map((v,i)=>flerp(v,b[i],t));
-    else o[k]=t<.5?aa:b;
-  }
-  return o;
+function muscleMap(n,small){
+  const [p,h]=musOf(n),lv={};h.forEach(k=>lv[k]='s');p.forEach(k=>lv[k]='p');
+  // litet: bara den halva av kroppen där huvudmusklerna sitter, så att raden inte blir hög
+  if(small){const back=p.some(k=>MM_B[k]&&!MM_F[k]),legs=p.length&&p.every(k=>/quad|ham|glute|adduct|abduct|calf|soleus|hipflex/.test(k));
+    return `<svg class="mm mm-sm" viewBox="${legs?'22 78 56 104':'18 2 64 92'}" aria-hidden="true">${mmView(back?MM_B:MM_F,lv,0)}</svg>`}
+  return `<svg class="mm" viewBox="18 0 164 195" role="img" aria-label="Tränar ${escH(p.map(k=>MMN[k]).join(', '))}">${mmView(MM_F,lv,0)}${mmView(MM_B,lv,100)}<text x="50" y="193">Fram</text><text x="150" y="193">Bak</text></svg>`;
 }
-/* Räkna ut lederna */
-function fjoints(p,front){
-  const J={},ff=p.ff??1,af=p.af??1,af2=p.af2??af,tf=p.tf??1,tf2=p.tf2??tf;
-  const hp=p.h;J.hp=hp;
-  if(!front){
-    const td=tdir(p.t||0),sh=fadd(hp,td,FG.T);sh[1]+=p.sy||0;J.sh=sh;
-    J.hd=fadd(sh,tdir((p.t||0)+(p.n||0)),FG.HR+6.5);J.td=td;
-    const arm=(a,w,pref,af)=>{
-      if(w)return fik(sh,w,FG.UA*af,FG.FA*ff,pref);
-      const e=fadd(sh,ldir(a[0]),FG.UA*af);return[e,fadd(e,ldir(a[1]),FG.FA*ff)];
-    };
-    const leg=(l,k,pref,tf)=>{
-      if(k)return fik(hp,k,FG.TH*tf,FG.SH,pref);
-      const kn=fadd(hp,ldir(l[0]),FG.TH*tf);return[kn,fadd(kn,ldir(l[1]),FG.SH)];
-    };
-    [J.el,J.wr]=arm(p.a||[0,0],p.w,p.eb||'b',af);
-    [J.el2,J.wr2]=(p.a2||p.w2)?arm(p.a2||p.a||[0,0],p.w2,p.eb2||p.eb||'b',af2):[[J.el[0]-3,J.el[1]-2],[J.wr[0]-3,J.wr[1]-2]];
-    [J.kn,J.an]=leg(p.l||[0,0],p.k,p.kb||'f',tf);
-    [J.kn2,J.an2]=(p.l2||p.k2)?leg(p.l2||p.l||[0,0],p.k2,p.kb2||p.kb||'f',tf2):[[J.kn[0]-3,J.kn[1]-2],[J.an[0]-3,J.an[1]-2]];
-    const sa=Math.atan2(J.an[1]-J.kn[1],J.an[0]-J.kn[0])/FGR,sa2=Math.atan2(J.an2[1]-J.kn2[1],J.an2[0]-J.kn2[0])/FGR;
-    const fd=f=>[Math.sin(f*FGR),Math.cos(f*FGR)];
-    J.to=fadd(J.an,p.f!=null?fd(p.f):[Math.cos((sa-90)*FGR),Math.sin((sa-90)*FGR)],FG.FT);
-    J.to2=fadd(J.an2,p.f2!=null?fd(p.f2):p.f!=null&&!(p.l2||p.k2)?fd(p.f):[Math.cos((sa2-90)*FGR),Math.sin((sa2-90)*FGR)],FG.FT);
-    if(!(p.l2||p.k2)){J.to2=[J.to[0]-3,J.to[1]-2]}
-    if(p.hd!=null)J.hn=fadd(J.wr,ldir(p.hd),FG.HN);
-    return J;
-  }
-  /* Framifrån: höger sida (i bild) = sh, el, wr …  vänster = sh2 … */
-  const cx=hp[0],lean=p.t||0,top=[cx+lean,hp[1]-FG.T*(p.tl??1)];
-  J.shc=top;J.sh=[top[0]+16,top[1]+4+(p.sy||0)];J.sh2=[top[0]-16,top[1]+4+(p.sy||0)];
-  J.hp=[cx+9,hp[1]];J.hp2=[cx-9,hp[1]];J.hc=hp;J.hd=[top[0],top[1]+(p.hy??(-FG.HR-4.5))];
-  const mir=([x,y])=>[2*cx-x,y];
-  const arm=(sh,a,w,mirror,af,pref)=>{
-    if(w)return fik(sh,w,FG.UA*af,FG.FA,pref);
-    const d1=ldir(a[0]),d2=ldir(a[1]);if(mirror){d1[0]*=-1;d2[0]*=-1}
-    const e=fadd(sh,d1,FG.UA*af);return[e,fadd(e,d2,FG.FA)];
-  };
-  const leg=(hp,l,k,mirror,tf,pref)=>{
-    if(k)return fik(hp,k,FG.TH*tf,FG.SH,pref);
-    const d1=ldir(l[0]),d2=ldir(l[1]);if(mirror){d1[0]*=-1;d2[0]*=-1}
-    const kn=fadd(hp,d1,FG.TH*tf);return[kn,fadd(kn,d2,FG.SH)];
-  };
-  const a=p.a||[0,0],a2=p.a2||a,l=p.l||[0,0],l2=p.l2||l;
-  [J.el,J.wr]=arm(J.sh,a,p.w,false,af,p.eb||'d');
-  [J.el2,J.wr2]=arm(J.sh2,a2,p.w2||(p.w&&!p.a2?mir(p.w):null),true,af2,p.eb2||p.eb||'d');
-  [J.kn,J.an]=leg(J.hp,l,p.k,false,tf,'d');
-  [J.kn2,J.an2]=leg(J.hp2,l2,p.k2||(p.k&&!p.l2?mir(p.k):null),true,tf2,'d');
-  J.to=[J.an[0]+7,J.an[1]+1];J.to2=[J.an2[0]-7,J.an2[1]+1];
-  return J;
+const musNames=ks=>[...new Set(ks.map(k=>MMN[k]))];
+// figHTML: stort = muskelkarta + vad som tränas + formen + video; litet (listor) = liten karta
+function figHTML(n,big,mode){
+  if(!big)return muscleMap(n,true);
+  const I=INFO[n]||{},[p,h]=musOf(n),ex=EXI[n]||{n};
+  const mus=`<div class="mm-mus"><div><span class="mm-k p">Tränar mest</span><b>${musNames(p).join(', ')||escH(I.mus||'')}</b></div>${h.length?`<div><span class="mm-k s">Hjälper till</span><span>${musNames(h).filter(x=>!musNames(p).includes(x)).join(', ')}</span></div>`:''}</div>`;
+  const form=mode==='map'?'':mode==='set'
+    ?(I.miss?`<p class="mm-f"><b>Undvik:</b> ${escH(I.miss)}</p>`:'')
+    :`<dl class="mm-form">${I.set?`<dt>Start</dt><dd>${escH(I.set)}</dd>`:''}${(I.how||[]).length?`<dt>Rörelsen</dt><dd>${I.how.map(escH).join(' ')}</dd>`:''}${I.miss?`<dt class="bad">Undvik</dt><dd>${escH(I.miss)}</dd>`:''}</dl>`;
+  return `<figure class="fig-w mm-w"><div class="mm-top">${muscleMap(n)}${mus}</div>${form}${mode==='map'?'':videoBtn(ex)}</figure>`;
 }
-/* ─── rita ─── */
-const fpt=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
-const fln=(a,b,w,cls,extra='')=>`<path d="M${fpt(a)}L${fpt(b)}" stroke-width="${w}" class="${cls}" ${extra}/>`;
-function fP(v,J){
-  if(typeof v==='string')return J[v];
-  if(Array.isArray(v)&&typeof v[0]==='string'){const b=J[v[0]];return[b[0]+v[1],b[1]+v[2]]}
-  return v;
-}
-function fprop(pr,J,ph,front){
-  const[k,...a]=pr;
-  switch(k){
-    case 'seat':{const[x,y,w]=a;return `<rect x="${x-w/2}" y="${y}" width="${w}" height="7" rx="3.5" class="fq"/>${fln([x,y+7],[x,FG.FLOOR],4,'fe')}`}
-    case 'back':return fln(fP(a[0],J),fP(a[1],J),9,'fq');
-    case 'bench':{const[x1,x2,y]=a;return `<rect x="${x1}" y="${y}" width="${x2-x1}" height="8" rx="4" class="fq"/>${fln([x1+8,y+8],[x1+8,FG.FLOOR],4,'fe')}${fln([x2-8,y+8],[x2-8,FG.FLOOR],4,'fe')}`}
-    case 'ln':return fln(fP(a[0],J),fP(a[1],J),a[2]||4,a[3]||'fe');
-    case 'lev':{const p1=fP(a[0],J),p2=fP(a[1],J);return fln(p1,p2,5,'fe')+`<circle cx="${p1[0]}" cy="${p1[1]}" r="4" class="fq"/>`}
-    case 'cab':{const p1=fP(a[0],J),p2=fP(a[1],J);return `<circle cx="${p1[0]}" cy="${p1[1]}" r="5" class="fpl"/>`+fln(p1,p2,1.6,'fc')}
-    case 'grip':{const p=fP(a[0],J);return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.2" class="fq"/>`}
-    case 'db':{const p=fP(a[0],J);
-      if(front||a[1])return `<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})"><rect x="-9" y="-1.6" width="18" height="3.2" rx="1.6" class="fw"/><rect x="-11" y="-5" width="5" height="10" rx="1.5" class="fw"/><rect x="6" y="-5" width="5" height="10" rx="1.5" class="fw"/></g>`;
-      return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6.5" class="fw"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2" class="fwi"/>`}
-    case 'bb':{const p=fP(a[0],J);
-      if(front)return `<g transform="translate(${J.shc?J.shc[0]:p[0]} ${p[1].toFixed(1)})"><rect x="-62" y="-2" width="124" height="4" rx="2" class="fw"/><rect x="-58" y="-11" width="8" height="22" rx="2" class="fw"/><rect x="50" y="-11" width="8" height="22" rx="2" class="fw"/></g>`;
-      return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="10" class="fw"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.5" class="fwi"/>`}
-    case 'kb':{const p=fP(a[0],J);return `<circle cx="${p[0].toFixed(1)}" cy="${(p[1]+8).toFixed(1)}" r="7.5" class="fw"/><path d="M${p[0]-4} ${p[1]+3}Q${p[0]} ${p[1]-5} ${p[0]+4} ${p[1]+3}" class="fwl"/>`}
-    case 'rope':{const p=fP(a[0],J);return fln(p,[p[0]+2,p[1]+9],3.5,'fr')}
-    case 'pad':{const p=fP(a[0],J);return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${a[1]||6}" class="fq"/>`}
-    case 'plat':{const p=fP(a[0],J),d=ldir(a[1]),h=(a[2]||40)/2;return fln([p[0]-d[0]*h,p[1]-d[1]*h],[p[0]+d[0]*h,p[1]+d[1]*h],6,'fq')}
-    case 'stk':{const[x,y,h]=a,lift=ph*14;let s=`<rect x="${x-9}" y="${y}" width="18" height="${h}" rx="3" class="fst"/>`;
-      for(let i=0;i<6;i++){const yy=y+h-8-i*6-(i>=4?lift:0);s+=`<rect x="${x-7}" y="${yy.toFixed(1)}" width="14" height="5" rx="1" class="${i>=4?'fwk':'fwb'}"/>`}
-      return s}
-    case 'box':{const[x,y,w,h]=a;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" class="fq"/>`}
-    case 'bar':{const p=fP(a[0],J);return `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" class="fq"/>${a[1]?fln([p[0]-40,p[1]],[p[0]+40,p[1]],4,'fe'):''}`}
-    case 'grnd':return '';
-  }
-  return '';
-}
-/* Muskler: [led a, led b, sida (+ fram / − bak), bredd] eller cirkel */
-const FMUS={
-  chest:(J,f)=>f?[['C',[J.shc[0]-8,J.shc[1]+13],7],['C',[J.shc[0]+8,J.shc[1]+13],7]]:[['T',.6,.92,6,8]],
-  abs:(J,f)=>f?[['L',[J.shc[0],J.shc[1]+24],[J.shc[0],J.hc[1]-6],9]]:[['T',.12,.55,6,7]],
-  back:(J,f)=>f?[['L',[J.sh[0]-4,J.sh[1]+8],[J.hp[0]-2,J.hp[1]-18],7],['L',[J.sh2[0]+4,J.sh2[1]+8],[J.hp2[0]+2,J.hp2[1]-18],7]]:[['T',.42,.9,-6,8]],
-  lowback:(J,f)=>f?[]:[['T',.05,.4,-6,7]],
-  traps:(J,f)=>f?[['L',[J.shc[0]-4,J.shc[1]-2],[J.sh2[0]+3,J.sh2[1]-1],6],['L',[J.shc[0]+4,J.shc[1]-2],[J.sh[0]-3,J.sh[1]-1],6]]:[['T',.88,1.05,-5,7]],
-  delt:(J,f)=>f?[['C',J.sh,6.5],['C',J.sh2,6.5]]:[['C',J.sh,7]],
-  rdelt:(J,f)=>f?[['C',J.sh,6.5],['C',J.sh2,6.5]]:[['C',[J.sh[0]-J.td[1]*-3,J.sh[1]],6.5]],
-  bi:J=>[['S','sh','el',5.5],['S','sh2','el2',5.5,1]],
-  tri:J=>[['S','sh','el',5.5],['S','sh2','el2',5.5,1]],
-  fore:J=>[['S','el','wr',5],['S','el2','wr2',5,1]],
-  quad:J=>[['S','hp','kn',8],['S','hp2','kn2',8,1]],
-  ham:J=>[['S','hp','kn',8],['S','hp2','kn2',8,1]],
-  glute:(J,f)=>f?[['C',[J.hp[0]+2,J.hp[1]-2],7],['C',[J.hp2[0]-2,J.hp2[1]-2],7]]:[['G']],
-  calf:J=>[['S','kn','an',7],['S','kn2','an2',7,1]],
-};
-function fmus(m,J,front,e){
-  let s='';const op=(.32+.62*e).toFixed(2);
-  m.forEach(k=>{const f=FMUS[k];if(!f)return;
-    f(J,front).forEach(x=>{
-      if(x[0]==='C'&&x[2])s+=`<circle cx="${x[1][0].toFixed(1)}" cy="${x[1][1].toFixed(1)}" r="${x[2]}" class="fm" opacity="${op}"/>`;
-      else if(x[0]==='L')s+=fln(x[1],x[2],x[3],'fm',`opacity="${op}"`);
-      else if(x[0]==='S'){if(x[4]&&!front)return;s+=fln(J[x[1]],J[x[2]],x[3],'fm',`opacity="${op}"`)}
-      else if(x[0]==='T'){const td=J.td,nm=[-td[1],td[0]],a=fadd(J.hp,td,FG.T*x[1]),b=fadd(J.hp,td,FG.T*x[2]),o=x[3];
-        s+=fln([a[0]+nm[0]*o,a[1]+nm[1]*o],[b[0]+nm[0]*o,b[1]+nm[1]*o],x[4],'fm',`opacity="${op}"`)}
-      else if(x[0]==='G'){const td=J.td,nm=[-td[1],td[0]];const c=[J.hp[0]-nm[0]*7-td[0]*2,J.hp[1]-nm[1]*7-td[1]*2];
-        s+=`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="8" class="fm" opacity="${op}"/>`}
-    })});
-  return s;
-}
-/* Figuren: tecknad kille med konturer – blått linne, marinblå shorts, vita strumpor, blå skor, brunt hår.
-   Bortre armen och benet ritas i mörkare toner så att man ser djupet. */
-const FOL=2.8;
-const fsg=(pts,w,cls)=>`<path d="M${pts.map(fpt).join('L')}" stroke-width="${w}" class="${cls}"/>`;
-const flimb=(pts,w,cls)=>fsg(pts,w+FOL,'fo')+fsg(pts,w,cls);
-const fat=(a,b,t)=>[flerp(a[0],b[0],t),flerp(a[1],b[1],t)];
-function fleg(hp,kn,an,to,far){
-  const z=far?'2':'',mid=fat(hp,kn,.58),sock=fat(an,kn,.22);
-  return fsg([hp,kn],13+FOL,'fo')+fsg([kn,an],10+FOL,'fo')+fsg([an,to],8+FOL,'fo')+
-    fsg([hp,kn],13,'fsk'+z)+fsg([kn,an],10,'fsk'+z)+fsg([sock,an],10,'fso')+
-    fsg([an,to],8,'fsn'+z)+fsg([hp,mid],17+FOL,'fo')+fsg([hp,mid],17,'fsh'+z);
-}
-function farm(sh,el,wr,hn,far){
-  const z=far?'2':'';
-  return fsg([sh,el],9+FOL,'fo')+fsg([el,wr],8+FOL,'fo')+(hn?fsg([wr,hn],6+FOL,'fo'):'')+
-    fsg([sh,el],9,'fsk'+z)+fsg([el,wr],8,'fsk'+z)+(hn?fsg([wr,hn],6,'fsk'+z):'')+
-    `<circle cx="${wr[0].toFixed(1)}" cy="${wr[1].toFixed(1)}" r="4.6" class="fsk${z} fol"/>`;
-}
-function fhead(hd,ang,front){
-  const r=FG.HR;
-  if(front)return `<g transform="translate(${fpt(hd)})"><circle cx="-${r}" cy="1" r="2.4" class="fsk fol"/><circle cx="${r}" cy="1" r="2.4" class="fsk fol"/>`+
-    `<circle r="${r}" class="fsk fol"/><path d="M-${r-.3} -1C-${r} -${r+2} ${r} -${r+2} ${r-.3} -1C${r-3} -5 ${3-r} -5 -${r-.3} -1Z" class="fhr fol"/>`+
-    `<circle cx="-3.4" cy="1.2" r="1.15" class="fey"/><circle cx="3.4" cy="1.2" r="1.15" class="fey"/><path d="M-4.8 -1.6h2.8M2 -1.6h2.8M-2 5.2q2 1 4 0" class="fln"/></g>`;
-  return `<g transform="translate(${fpt(hd)}) rotate(${ang.toFixed(1)})"><circle r="${r}" class="fsk fol"/>`+
-    `<path d="M-${r-.2} 1.5C-${r+.8} -7 -3 -${r+2.5} 4 -${r+.6}C7.5 -${r-.5} 9.4 -7 ${r-.1} -3.5L4 -5C0 -5.6 -4 -3.5 -5.6 1.5Z" class="fhr fol"/>`+
-    `<circle cx="-1.6" cy="1" r="2.3" class="fsk fol"/><circle cx="4.6" cy="0" r="1.15" class="fey"/><path d="M2.6 -2.8l3.8 -.3M5 4.3q1.6 .5 3 -.4" class="fln"/></g>`;
-}
-function fbody(J,front){
-  if(!front){
-    const ang=Math.atan2(J.hd[0]-J.sh[0],-(J.hd[1]-J.sh[1]))/FGR,waist=fat(J.hp,J.sh,.2),neck=fat(J.sh,J.hd,.55);
-    return farm(J.sh,J.el2,J.wr2,null,1)+fleg(J.hp,J.kn2,J.an2,J.to2,1)+
-      flimb([neck,J.sh],7,'fsk')+flimb([J.hp,J.sh],22,'ftk')+fsg([J.hp,waist],22+FOL,'fo')+fsg([J.hp,waist],22,'fsh')+
-      fhead(J.hd,ang,false)+fleg(J.hp,J.kn,J.an,J.to,0);
-  }
-  const t=J.shc,h=J.hc,m1=fat(J.hp,J.kn,.55),m2=fat(J.hp2,J.kn2,.55);
-  return fleg(J.hp,J.kn,J.an,J.to,0)+fleg(J.hp2,J.kn2,J.an2,J.to2,0)+
-    `<path d="M${h[0]-14} ${h[1]-5}L${h[0]+14} ${h[1]-5}L${m1[0]+8} ${m1[1]}L${m1[0]-6} ${m1[1]}L${h[0]} ${h[1]+7}L${m2[0]+6} ${m2[1]}L${m2[0]-8} ${m2[1]}Z" class="fsh fol"/>`+
-    flimb([[t[0],t[1]+3],[t[0],t[1]-7]],8,'fsk')+
-    `<path d="M${t[0]-17} ${t[1]+3}Q${t[0]-9} ${t[1]+1} ${t[0]-6} ${t[1]-1}Q${t[0]} ${t[1]+6} ${t[0]+6} ${t[1]-1}Q${t[0]+9} ${t[1]+1} ${t[0]+17} ${t[1]+3}L${h[0]+13} ${h[1]-3}L${h[0]-13} ${h[1]-3}Z" class="ftk fol"/>`+
-    fhead(J.hd,0,true);
-}
-function farms(J,front){
-  if(!front)return farm(J.sh,J.el,J.wr,J.hn,0);
-  return farm(J.sh,J.el,J.wr,null,0)+farm(J.sh2,J.el2,J.wr2,null,0);
-}
-const FFRONT={db:1,bb:1,kb:1,grip:1,rope:1,pad2:1};
-const FPAR_S=[['sh','hp'],['hd','sh'],['el','sh'],['wr','el'],['hn','wr'],['el2','sh'],['wr2','el2'],['kn','hp'],['an','kn'],['to','an'],['kn2','hp'],['an2','kn2'],['to2','an2']];
-const FPAR_F=[['shc','hc'],['hd','shc'],['sh','shc'],['sh2','shc'],['hp','hc'],['hp2','hc'],['el','sh'],['wr','el'],['el2','sh2'],['wr2','el2'],['kn','hp'],['an','kn'],['to','an'],['kn2','hp2'],['an2','kn2'],['to2','an2']];
-/* Blanda två färdiga skelett genom att vrida varje led – då behåller armar och ben sin längd */
-function fmixJ(JA,JB,t,front){
-  const root=front?'hc':'hp',J={[root]:[flerp(JA[root][0],JB[root][0],t),flerp(JA[root][1],JB[root][1],t)]};
-  (front?FPAR_F:FPAR_S).forEach(([c,p])=>{
-    if(!JA[c]&&!JB[c])return;
-    const a=JA[c]||JB[c],b=JB[c]||JA[c],pa=JA[p],pb=JB[p];
-    const va=[a[0]-pa[0],a[1]-pa[1]],vb=[b[0]-pb[0],b[1]-pb[1]];
-    const aa=Math.atan2(va[1],va[0]);let d=Math.atan2(vb[1],vb[0])-aa;
-    while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
-    const an=aa+d*t,ln=flerp(Math.hypot(...va),Math.hypot(...vb),t);
-    J[c]=[J[p][0]+Math.cos(an)*ln,J[p][1]+Math.sin(an)*ln];
-  });
-  if(!front){const dx=J.sh[0]-J.hp[0],dy=J.sh[1]-J.hp[1],l=Math.hypot(dx,dy)||1;J.td=[dx/l,dy/l]}
-  return J;
-}
-function fdraw(D,J,ph,e){
-  const front=D.v==='f';
-  let back='',fr='';
-  (D.pr||[]).forEach(pr=>{const s=fprop(pr,J,ph,front);if(FFRONT[pr[0]]||pr[pr.length-1]==='top')fr+=s;else back+=s});
-  const floor=D.nf?'':`<path d="M0 ${FG.FLOOR+.5}H200" class="ffl"/>`;
-  const ms=D.m||[],armM=['bi','tri','fore','delt','rdelt'];
-  return floor+back+fbody(J,front)+fmus(ms.filter(k=>!armM.includes(k)),J,front,e)+farms(J,front)+fmus(ms.filter(k=>armM.includes(k)),J,front,e)+fr;
-}
-/* ─── takt ─── */
-function fcycle(D,ms,slow){
-  const k=slow?1.9:1;
-  if(D.mode==='hold')return{t:0,e:.8+.2*Math.sin(ms/600),lab:D.ph?D.ph[0]:'Håll stilla',st:0};
-  if(D.mode==='walk')return{t:(ms/(1100*k))%1,e:.85,lab:D.ph?D.ph[0]:'Gå lugnt',st:0,walk:1};
-  const T=D.tp||[.5,1.1,.5,2.5,.4],tot=T.reduce((a,b)=>a+b)*k,x=(ms/1000)%tot/k;
-  const ease=v=>v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2;
-  let acc=0;
-  if(x<(acc+=T[0]))return{t:0,e:0,lab:'Startläge',st:0};
-  if(x<acc+T[1]){const v=(x-acc)/T[1];return{t:ease(v),e:ease(v),lab:(D.ph||['Lyft'])[0],st:1}}acc+=T[1];
-  if(x<acc+T[2])return{t:1,e:1,lab:D.hl||'Håll kvar',st:2};acc+=T[2];
-  if(x<acc+T[3]){const v=(x-acc)/T[3];return{t:1-ease(v),e:1-v,lab:(D.ph||['','Sänk långsamt'])[1],st:3}}
-  return{t:0,e:0,lab:'Startläge',st:0};
-}
-function fpose(D,c){
-  if(c.walk){
-    const s=Math.sin(c.t*2*Math.PI),A=D.A,o={...A};
-    o.l=[s*22,s*22-Math.max(0,s)*20];o.l2=[-s*22,-s*22-Math.max(0,-s)*20];
-    o.h=[A.h[0],A.h[1]-Math.abs(Math.cos(c.t*2*Math.PI))*2];
-    if(!D.still){o.a=[-s*12+(A.a?A.a[0]:0),-s*8+(A.a?A.a[1]:0)];o.a2=[s*12+(A.a2?A.a2[0]:0),s*8+(A.a2?A.a2[1]:0)]}
-    delete o.k;delete o.k2;
-    return fjoints(o,D.v==='f');
-  }
-  if(!D._A){D._A=fjoints(D.A,D.v==='f');D._B=fjoints({...D.A,...(D.B||{})},D.v==='f')}
-  return fmixJ(D._A,D._B,c.t,D.v==='f');
-}
-/* ─── montering ─── */
-let FIG_T0=performance.now(),FIG_RAF=0,FIG_LAST=0;
-// övningar utan egen figur lånar en med samma rörelse (ANIM)
-const hasFig=n=>!!FIGS[ANIM[n]||n];
-function figHTML(n,big){
-  const k=ANIM[n]||n;if(!FIGS[k])return '';
-  const lab=FIGS[k].mode==='walk'?'Gå lugnt':FIGS[k].mode==='hold'?'Håll stilla':'Startläge';
-  return big
-    ?`<figure class="fig-w"><div class="fig-stage" onclick="figToggle(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();figToggle(this)}" role="button" tabindex="0" aria-pressed="false" aria-label="Animerad figur som visar ${escH(EXI[n]?EXI[n].sv:n)}. Tryck för att pausa."><div class="fig-halo" aria-hidden="true"></div><svg class="fig-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46" pathLength="1"/></svg><svg class="fig" viewBox="${FIGS[k].vb||'0 0 200 180'}" data-ex="${escH(k)}"></svg><div class="fig-say" aria-hidden="true"><b>${lab}</b><small></small></div><span class="fig-pz">❚❚ Pausad – tryck för att fortsätta</span></div>
-      <figcaption class="fig-cap"><span class="fig-legend"><i></i>Muskeln som jobbar</span><button class="fig-sl" onclick="figSlow()" aria-pressed="${!!S.figSlow}">${S.figSlow?'Normal takt':'Långsamt'}</button></figcaption>
-      <div class="fig-tempo"><span>Lyft ≈ 1 sek</span><span>Sänk ≈ 2–3 sek</span></div></figure>`
-    :`<svg class="fig fig-sm" viewBox="${FIGS[k].vb||'0 0 200 180'}" data-ex="${escH(k)}" aria-hidden="true"></svg>`;
-}
-function figToggle(el){el.classList.toggle('paused');el.setAttribute('aria-pressed',el.classList.contains('paused'))}
-function figSlow(){S.figSlow=!S.figSlow;save();document.querySelectorAll('.fig-sl').forEach(b=>{b.textContent=S.figSlow?'Normal takt':'Långsamt';b.setAttribute('aria-pressed',S.figSlow)})}
-let FIG_GAP=33,FIG_MS=0;
-function figTick(now){
-  FIG_RAF=0;
-  const figs=document.hidden?[]:document.querySelectorAll('svg.fig');
-  if(!figs.length){setTimeout(figStart,400);return}
-  FIG_RAF=requestAnimationFrame(figTick);
-  // tunga övningar på en svag telefon: rita mer sällan i stället för att hacka
-  if(now-FIG_LAST<FIG_GAP)return;FIG_LAST=now;const tq=performance.now();
-  const vh=innerHeight;
-  figs.forEach(svg=>{
-    const D=FIGS[svg.dataset.ex];if(!D)return;
-    const st=svg.parentNode.classList.contains('paused');
-    if(st&&svg._drawn)return;
-    const r=(svg._c3||svg).getBoundingClientRect();if(r.bottom<0||r.top>vh||!r.width)return;
-    const c=fcycle(D,now-FIG_T0,!!S.figSlow),J=fpose(D,c);
-    // stora figurer visas i 3D när modellen har laddats; annars (och i listorna) den platta figuren
-    const big=!svg.classList.contains('fig-sm');
-    const tw=TWIN_EX.has(svg.dataset.ex),home=tw&&(tab==='today'||tab==='prog');
-    const ok3=big&&window.FIG3D&&!FIG3D.failed&&FIG3D.draw(svg,D,c,J,{sex:S.profile&&S.profile.sex,m:M3D[svg.dataset.ex],fill:svg.dataset.fill?.25+.75*svg.dataset.fill:1,mw:svg.dataset.mw?(svg._mw||(svg._mw=JSON.parse(svg.dataset.mw))):home&&CHARGE?CHARGE.ch:null,rainbow:false,hot:tw?(S.theme==='dark'?[1,.82,.35]:[.95,.55,0]):null,look:'solid',mw2:tw?STRENGTH:null,dark:!!svg.closest('.fig-stage')||S.theme==='dark',calm:reduceMotion()||!!svg.parentNode.classList.contains('paused')});
-    // tvillingen: vänta på 3D-modellen (upp till 30 s) hellre än att visa en annan, platt figur först
-    if(!ok3&&!(tw&&big&&!(window.FIG3D&&FIG3D.failed)&&now<30000))svg.innerHTML=fdraw(D,J,c.t,c.e);
-    svg._drawn=1;
-    const cap=svg.closest('.fig-w');
-    if(cap){
-      const h=cap.querySelector('.fig-halo');if(h)h.style.transform=`scale(${(.85+c.t*.25).toFixed(3)})`;
-      const rg=cap.querySelector('.fig-ring .fg');if(rg)rg.style.strokeDashoffset=(1-c.t).toFixed(3);
-      const b=cap.querySelector('.fig-say');
-      if(b&&b._l!==c.lab){b._l=c.lab;b.dataset.st=c.st;const up=()=>{b.querySelector('b').textContent=c.lab;b.querySelector('small').textContent=c.st===1?'andas ut':c.st===3?'andas in':'';b.classList.remove('swap')};
-        if(reduceMotion())up();else{b.classList.add('swap');setTimeout(up,200)}}
-    }
-  });
-  // glidande medel av ritningstiden; över 22 ms går vi ner mot 15 bilder/s, under 12 ms tillbaka till 30
-  FIG_MS=FIG_MS*.9+(performance.now()-tq)*.1;FIG_GAP=FIG_MS>22?66:FIG_MS<12?33:FIG_GAP;
-}
-const TWIN_EX=new Set(['Twin','Victory','Wave','Eat','Flex']);
+const hasFig=()=>true;
 // en kort vibration när man trycker på huvudknappar och menyn, så att trycket känns
 document.addEventListener('click',e=>{if(e.target.closest('.btn.pri,#tabbar button'))try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}},true);
-function figStart(){if(!FIG_RAF)FIG_RAF=requestAnimationFrame(figTick)}
 
-
-/* ─── Rörelserna. A = startläge, B = slutläge. w = handens mål, k = fotens mål (lederna räknas ut automatiskt). ─── */
-const PH_PRESS=['Pressa ut','Sänk långsamt'],PH_UP=['Pressa upp','Sänk långsamt'],PH_PULL=['Dra','Släpp tillbaka långsamt'],PH_LIFT=['Lyft','Sänk långsamt'];
-const FSEAT=x=>[['seat',x,132,36],['ln',[x-16,132],[x-16,170],0,'fe']];
-const FIGS={
- 'Twin':{v:'f',A:{h:[100,86],l:[6,0],a:[4,0]},B:{sy:-3},pr:[],m:[],ph:['Andas in','Andas ut'],tp:[.6,1.8,.4,2.2,.4]},
- 'Victory':{v:'f',A:{h:[100,86],l:[6,0],a:[4,0]},B:{sy:-3},pr:[],m:[],ph:['Klart!','Klart!'],tp:[.5,.8,.6,.8,.3]},
- 'Wave':{v:'f',A:{h:[100,86],l:[6,0],a:[4,0]},B:{sy:-3},pr:[],m:[],ph:['Hej!','Hej!'],tp:[.05,.32,.05,.32,.05]},
- 'Eat':{v:'f',A:{h:[100,86],l:[6,0],a:[4,0]},B:{sy:-3},pr:[],m:[],ph:['Mums','Mums'],tp:[.3,.6,.5,.6,.2]},
- 'Flex':{v:'f',A:{h:[100,86],l:[6,0],a:[4,0]},B:{sy:-3},pr:[],m:[],ph:['Stark!','Stark!'],tp:[.2,.45,.6,.45,.2]},
- 'Machine Chest Press':{A:{h:[74,126],t:-10,l:[90,0],w:[68,90],af:.8},B:{w:[122,82],af:1},pr:[['stk',16,52,118],...FSEAT(74),['back',[60,128],[50,76]],['lev',[30,26],'wr'],['grip','wr']],m:['chest','delt','tri'],ph:PH_PRESS},
- 'Incline Chest Press Machine':{A:{h:[76,126],t:-24,l:[90,0],w:[66,96],af:.7},B:{w:[104,40],af:1},pr:[['stk',16,52,118],...FSEAT(76),['back',[64,130],[42,78]],['lev',[26,120],'wr'],['grip','wr']],m:['chest','delt','tri'],ph:PH_PRESS},
- 'Pec Deck':{v:'f',A:{h:[100,114],tf:.32,l:[10,0],a:[94,180]},B:{a:[38,176],af:.42},pr:[['ln',[100,118],[100,40],18,'fq'],['seat',100,120,48],['pad',['el',0,-6],6,'top'],['pad',['el2',0,-6],6,'top'],['grip','wr'],['grip','wr2']],m:['chest'],ph:['För ihop','Öppna långsamt']},
- 'Cable Crossover':{v:'f',A:{h:[100,86],l:[6,0],w:[160,42],eb:'d'},B:{w:[106,104]},pr:[['ln',[188,8],[188,170],5,'fe'],['ln',[12,8],[12,170],5,'fe'],['cab',[186,16],'wr'],['cab',[14,16],'wr2'],['grip','wr'],['grip','wr2']],m:['chest'],ph:['För ihop','Öppna långsamt']},
- 'Dumbbell Bench Press':{A:{h:[122,119],t:-90,k:[156,166],kb:'u',w:[78,106],af:.55,eb:'d'},B:{w:[72,64],af:1},pr:[['bench',34,140,126],['db','wr']],m:['chest','delt','tri'],ph:PH_UP},
- 'Barbell Bench Press':{A:{h:[122,119],t:-90,k:[156,166],kb:'u',w:[80,108],af:.55,eb:'d'},B:{w:[74,64],af:1},pr:[['bench',34,140,126],['ln',[66,126],[66,58],4,'fe'],['bb','wr']],m:['chest','delt','tri'],ph:PH_UP},
- 'Incline Dumbbell Press':{A:{h:[118,124],t:-62,k:[154,166],kb:'u',w:[82,92],af:.55,eb:'d'},B:{w:[84,44],af:1},pr:[['ln',[124,131],[58,96],9,'fq'],['ln',[100,134],[100,170],4,'fe'],['db','wr']],m:['chest','delt','tri'],ph:PH_UP},
- 'Dumbbell Fly':{A:{h:[122,119],t:-90,k:[156,166],kb:'u',w:[84,124],af:.6,eb:'d'},B:{w:[74,64],af:1},pr:[['bench',34,140,126],['db','wr']],m:['chest'],ph:['För upp i en båge','Sänk ut åt sidorna']},
- 'Push-Up':{A:{h:[94,147],t:78,l:[-78,-78],f:10,w:[142,163],eb:'b'},B:{h:[95,128],t:64,l:[-64,-64],w:[141,163]},m:['chest','tri','abs'],ph:['Pressa upp','Sänk långsamt']},
- 'Lat Pulldown':{A:{h:[80,126],t:-12,l:[90,0],w:[80,20]},B:{w:[78,82],eb:'b'},pr:[['stk',22,40,128],...FSEAT(80),['pad',[116,116],6],['cab',[80,4],'wr'],['ln',['wr',-14,0],['wr',14,0],4,'fw','top']],m:['back','bi'],ph:['Dra ner','Släpp upp långsamt']},
- 'Close-Grip Lat Pulldown':{A:{h:[80,126],t:-14,l:[90,0],w:[80,20]},B:{t:-20,w:[80,88],eb:'b'},pr:[['stk',22,40,128],...FSEAT(80),['pad',[116,116],6],['cab',[80,4],'wr'],['grip','wr']],m:['back','bi'],ph:['Dra ner','Släpp upp långsamt']},
- 'Assisted Pull-Up':{vb:'0 -16 200 216',nf:1,A:{h:[100,104],t:0,l:[2,-80],w:[100,-6]},B:{h:[96,76],w:[104,-6],eb:'f'},pr:[['bar',[100,-8],1],['pad',['kn',0,8],7]],m:['back','bi'],ph:['Dra upp','Sänk långsamt']},
- 'Pull-Up':{vb:'0 -16 200 216',nf:1,A:{h:[100,104],t:0,l:[6,-30],w:[100,-6]},B:{h:[96,76],w:[104,-6],eb:'f'},pr:[['bar',[100,-8],1]],m:['back','bi'],ph:['Dra upp','Sänk långsamt']},
- 'Seated Cable Row':{A:{h:[66,138],t:14,k:[150,150],kb:'u',f:170,w:[136,96]},B:{t:-4,w:[86,112],eb:'b'},pr:[['ln',[176,96],[176,170],6,'fq'],['seat',66,144,38],['plat',['an',6,-6],0,30],['cab',[178,104],'wr'],['grip','wr']],m:['back','bi','rdelt'],ph:PH_PULL},
- 'High Row Machine':{A:{h:[72,126],t:8,l:[90,0],w:[114,22]},B:{w:[84,90],eb:'b'},pr:[...FSEAT(72),['ln',[102,64],[102,104],9,'fq'],['lev',[150,14],'wr'],['grip','wr']],m:['back','rdelt','bi'],ph:PH_PULL},
- 'Seated Machine Row':{A:{h:[70,126],t:6,l:[90,0],w:[130,82]},B:{w:[74,94],eb:'b'},pr:[...FSEAT(70),['ln',[99,62],[99,108],9,'fq'],['lev',[150,166],'wr'],['grip','wr']],m:['back','rdelt','bi'],ph:PH_PULL},
- 'Straight-Arm Pulldown':{vb:'0 -12 200 192',A:{h:[92,88],t:22,k:[100,168],a:[140,145]},B:{a:[12,10]},pr:[['ln',[186,-12],[186,170],5,'fe'],['cab',[184,-6],'wr'],['grip','wr']],m:['back','tri'],ph:['Dra ner i en båge','Släpp upp långsamt']},
- 'One-Arm Dumbbell Row':{A:{h:[80,92],t:75,k:[98,168],k2:[62,168],a:[0,0],w2:[152,120]},B:{w:[112,98],eb:'b'},pr:[['bench',130,192,124],['db','wr']],m:['back','bi'],ph:PH_PULL},
- 'Barbell Row':{A:{h:[82,94],t:60,k:[100,168],a:[0,0]},B:{w:[110,104],eb:'b'},pr:[['bb','wr']],m:['back','bi'],ph:PH_PULL},
- 'Machine Shoulder Press':{A:{h:[74,126],t:-6,l:[90,0],w:[74,66],af:.55,eb:'d'},B:{w:[72,22],af:1},pr:[['stk',20,52,118],...FSEAT(74),['back',[60,128],[56,70]],['lev',[24,12],'wr'],['grip','wr']],m:['delt','tri'],ph:PH_UP},
- 'Dumbbell Shoulder Press':{A:{h:[80,126],t:-4,l:[90,0],w:[82,66],af:.55,eb:'d'},B:{w:[78,22],af:1},pr:[...FSEAT(80),['back',[66,128],[64,70]],['db','wr',1]],m:['delt','tri'],ph:PH_UP},
- 'Cable Lateral Raise':{v:'f',A:{h:[100,86],l:[6,0],a:[6,2],a2:[30,60]},B:{a:[86,80]},pr:[['ln',[40,20],[40,170],6,'fq'],['cab',[46,164],'wr'],['grip','wr']],m:['delt'],ph:['Lyft ut åt sidan','Sänk långsamt']},
- 'Machine Lateral Raise':{v:'f',A:{h:[100,114],tf:.32,l:[10,0],a:[8,12]},B:{a:[86,92]},pr:[['ln',[100,118],[100,40],18,'fq'],['seat',100,120,48],['pad',['el',4,0],6,'top'],['pad',['el2',-4,0],6,'top']],m:['delt'],ph:['Lyft ut åt sidan','Sänk långsamt']},
- 'Dumbbell Lateral Raise':{v:'f',A:{h:[100,86],l:[6,0],a:[8,4]},B:{a:[86,82]},pr:[['db','wr'],['db','wr2']],m:['delt'],ph:['Lyft ut åt sidan','Sänk långsamt']},
- 'Face Pull':{A:{h:[96,86],t:-2,w:[148,40]},B:{t:-6,w:[112,24],af:.7,eb:'b'},pr:[['ln',[190,0],[190,170],6,'fq'],['cab',[188,36],'wr'],['rope','wr']],m:['rdelt','traps'],ph:['Dra mot ansiktet','Släpp långsamt']},
- 'Reverse Pec Deck':{v:'f',A:{h:[100,114],tf:.32,l:[10,0],a:[50,74],af:.45},B:{a:[92,90],af:1},pr:[['ln',[100,118],[100,40],18,'fq'],['seat',100,120,48],['grip','wr'],['grip','wr2']],m:['rdelt','traps'],ph:['För armarna bakåt','Släpp långsamt']},
- 'Bent-Over Reverse Fly':{v:'f',A:{h:[100,104],tl:.42,hy:-4,l:[8,-4],a:[6,2]},B:{a:[84,80]},pr:[['db','wr'],['db','wr2']],m:['rdelt','traps'],ph:['Lyft ut åt sidorna','Sänk långsamt']},
- 'Dumbbell Shrug':{v:'f',A:{h:[100,86],l:[6,0],a:[4,0]},B:{sy:-9},pr:[['db','wr'],['db','wr2']],m:['traps'],ph:['Dra upp axlarna','Sänk långsamt'],tp:[.4,.8,1,1.6,.3]},
- 'Cable Shrug':{v:'f',A:{h:[100,86],l:[6,0],a:[4,0]},B:{sy:-9},pr:[['cab',[124,170],'wr'],['cab',[76,170],'wr2'],['grip','wr'],['grip','wr2']],m:['traps'],ph:['Dra upp axlarna','Sänk långsamt'],tp:[.4,.8,1,1.6,.3]},
- 'Barbell Shrug':{v:'f',A:{h:[100,86],l:[6,0],a:[2,0]},B:{sy:-9},pr:[['bb','wr']],m:['traps'],ph:['Dra upp axlarna','Sänk långsamt'],tp:[.4,.8,1,1.6,.3]},
- 'Dumbbell Biceps Curl':{A:{h:[100,86],a:[3,3]},B:{a:[6,150]},pr:[['db','wr']],m:['bi'],ph:PH_LIFT},
- 'Hammer Curl':{A:{h:[100,86],a:[3,3]},B:{a:[6,150]},pr:[['db','wr',1]],m:['bi','fore'],ph:PH_LIFT},
- 'Cable Biceps Curl':{A:{h:[100,86],a:[3,3]},B:{a:[6,150]},pr:[['ln',[156,100],[156,170],6,'fq'],['cab',[152,164],'wr'],['grip','wr']],m:['bi'],ph:PH_LIFT},
- 'EZ-Bar Curl':{A:{h:[100,86],a:[3,3]},B:{a:[6,150]},pr:[['bb','wr']],m:['bi'],ph:PH_LIFT},
- 'Incline Dumbbell Curl':{A:{h:[92,128],t:-40,l:[95,0],a:[-8,-8]},B:{a:[-6,150]},pr:[['ln',[98,134],[52,82],9,'fq'],['seat',92,134,34],['db','wr']],m:['bi'],ph:PH_LIFT},
- 'Preacher Curl Machine':{A:{h:[66,126],t:12,l:[90,0],a:[50,58]},B:{a:[50,172]},pr:[...FSEAT(66),['ln',[84,86],[112,108],10,'fq'],['lev','el','wr'],['grip','wr']],m:['bi'],ph:PH_LIFT},
- 'Cable Triceps Pushdown':{vb:'0 -12 200 192',A:{h:[100,86],t:8,a:[4,150]},B:{a:[4,4]},pr:[['ln',[138,-12],[138,170],6,'fq'],['cab',[134,-6],'wr'],['grip','wr']],m:['tri'],ph:['Pressa ner','Släpp upp långsamt']},
- 'Overhead Cable Triceps Extension':{vb:'0 -12 200 192',A:{h:[96,90],t:38,k:[124,168],k2:[68,168],a:[150,-28]},B:{a:[150,145]},pr:[['ln',[10,20],[10,170],6,'fq'],['cab',[14,40],'wr'],['rope','wr']],m:['tri'],ph:['Sträck armarna','Böj tillbaka långsamt']},
- 'Overhead Dumbbell Extension':{A:{h:[90,126],t:-2,l:[90,0],a:[176,-22]},B:{a:[176,178]},pr:[...FSEAT(90),['db','wr',1]],m:['tri'],ph:['Sträck upp','Sänk bakom huvudet']},
- 'Triceps Dip Machine':{A:{h:[76,126],t:0,l:[90,0],w:[84,100],eb:'b'},B:{w:[80,132]},pr:[...FSEAT(76),['back',[62,128],[60,74]],['lev',[24,110],'wr'],['grip','wr']],m:['tri','chest'],ph:['Pressa ner','Släpp upp långsamt']},
- 'Bench Dip':{A:{h:[66,112],t:0,k:[152,166],kb:'u',w:[60,118]},B:{h:[68,140],w:[60,118],eb:'b'},pr:[['bench',8,64,122]],m:['tri','chest'],ph:['Pressa upp','Sänk långsamt']},
- 'Dumbbell Skull Crusher':{A:{h:[122,119],t:-90,k:[156,166],kb:'u',a:[184,182]},B:{a:[192,316]},pr:[['bench',34,140,126],['db','wr',1]],m:['tri'],ph:['Sträck armarna','Sänk mot pannan']},
- 'Dumbbell Wrist Curl':{A:{h:[70,126],t:30,l:[90,0],w:[126,114],eb:'b',hd:30},B:{hd:150},pr:[...FSEAT(70),['db','hn']],m:['fore'],ph:['Böj upp handleden','Sänk långsamt']},
- 'Reverse Wrist Curl':{A:{h:[70,126],t:30,l:[90,0],w:[126,114],eb:'b',hd:24},B:{hd:128},pr:[...FSEAT(70),['db','hn']],m:['fore'],ph:['Lyft handryggen','Sänk långsamt']},
- 'Cable Crunch':{vb:'0 -12 200 192',A:{h:[100,124],t:16,l:[0,-90],f:-90,w:[128,60],eb:'d'},B:{t:84,w:[160,110]},pr:[['ln',[150,-12],[150,8],6,'fq'],['cab',[150,-4],'wr'],['rope','wr']],m:['abs'],ph:['Rulla ihop','Rulla upp långsamt']},
- 'Ab Machine':{A:{h:[72,126],t:-4,l:[90,0],w:[82,74],eb:'d'},B:{t:38,w:[110,98]},pr:[...FSEAT(72),['pad','wr',5,'top']],m:['abs'],ph:['Rulla ihop','Rulla tillbaka långsamt']},
- 'Hanging Knee Raise':{vb:'0 -16 200 216',nf:1,A:{h:[100,104],t:0,l:[4,-2],w:[100,-6]},B:{l:[96,4]},pr:[['bar',[100,-8],1]],m:['abs'],ph:['Lyft knäna','Sänk långsamt']},
- 'Plank':{mode:'hold',A:{h:[89,151],t:78,l:[-78,-78],f:10,w:[164,164],eb:'d'},m:['abs'],ph:['Håll kroppen rak']},
- 'Crunch':{A:{h:[98,160],t:-90,k:[132,166],kb:'u',w:[100,158],eb:'u'},B:{t:-66,w:[118,136]},m:['abs'],ph:['Rulla upp','Sänk långsamt']},
- 'Leg Press':{A:{h:[72,130],t:-55,l:[175,72],f:215,w:[88,140],eb:'u'},B:{l:[125,125]},pr:[['ln',[92,116],[192,50],4,'fe'],['ln',[76,140],[18,100],10,'fq'],['seat',70,138,30],['plat',['an',3,-2],35,46]],m:['quad','glute'],ph:['Pressa ut','Sänk långsamt']},
- 'Hack Squat Machine':{A:{h:[84,84],t:-20,k:[124,166],a:[20,150]},B:{h:[100,122]},pr:[['ln',[40,-4],[104,170],5,'fe'],['ln',['hp',-12,4],['sh',-10,-4],9,'fq'],['ln',[98,170],[146,162],6,'fq'],['pad',['sh',-2,-7],6,'top']],m:['quad','glute'],ph:['Pressa upp','Sänk långsamt']},
- 'Leg Extension':{A:{h:[70,124],t:-8,l:[90,6],a:[20,40]},B:{l:[90,88]},pr:[...FSEAT(70),['back',[56,126],[48,76]],['lev','kn','an'],['pad',['an',5,0],6,'top']],m:['quad'],ph:['Sträck benen','Sänk långsamt']},
- 'Smith Machine Squat':{A:{h:[100,86],t:4,k:[100,168],w:[106,34],eb:'d'},B:{h:[72,124],t:42,w:[108,84]},pr:[['ln',[101,-2],[101,170],3,'fe'],['bb',['sh',-3,-4]]],m:['quad','glute'],ph:['Res dig','Sätt dig ner långsamt']},
- 'Barbell Squat':{A:{h:[100,86],t:4,k:[100,168],w:[106,34],eb:'d'},B:{h:[72,124],t:42,w:[108,84]},pr:[['bb',['sh',-3,-4]]],m:['quad','glute'],ph:['Res dig','Sätt dig ner långsamt']},
- 'Goblet Squat':{A:{h:[100,86],t:2,k:[100,168],w:[114,54],eb:'d'},B:{h:[84,130],t:30,w:[124,104]},pr:[['db','wr',1]],m:['quad','glute'],ph:['Res dig','Sätt dig ner långsamt']},
- 'Bulgarian Split Squat':{A:{h:[96,86],t:6,k:[122,168],k2:[50,124],kb2:'d',f2:-80},B:{h:[92,122],t:14}, pr:[['bench',6,60,128],['db','wr']],m:['quad','glute'],ph:['Pressa upp','Sänk långsamt']},
- 'Dumbbell Lunge':{A:{h:[100,86],k:[104,168],k2:[96,168]},B:{h:[94,124],k:[134,168],k2:[52,166],kb2:'d',f2:-60},pr:[['db','wr']],m:['quad','glute'],ph:['Kliv fram och sjunk','Pressa tillbaka']},
- 'Dumbbell Step-Up':{vb:'0 -26 200 206',A:{h:[92,88],t:6,k:[128,132],k2:[88,168]},B:{h:[124,56],t:2,k:[126,132],k2:[108,124],kb2:'b'},pr:[['box',112,136,52,34],['db','wr']],m:['quad','glute'],ph:['Kliv upp','Kliv ner långsamt']},
- 'Seated Leg Curl':{A:{h:[70,124],t:-8,l:[90,84],a:[20,40]},B:{l:[90,-26]},pr:[...FSEAT(70),['back',[56,126],[48,76]],['lev','kn','an'],['pad',['an',0,7],6,'top'],['pad',['kn',-12,-10],6,'top']],m:['ham'],ph:['Böj benen','Släpp ut långsamt']},
- 'Lying Leg Curl':{A:{h:[90,117],t:90,l:[-90,-90],w:[158,134],eb:'u'},B:{l:[-90,160]},pr:[['bench',30,162,126],['lev','kn','an'],['pad',['an',0,-7],6,'top']],m:['ham'],ph:['Böj benen','Sänk långsamt']},
- 'Dumbbell Romanian Deadlift':{A:{h:[100,86],t:0,k:[100,168],a:[0,0]},B:{h:[74,92],t:62},pr:[['db','wr']],m:['ham','glute','lowback'],ph:['Res dig med höften','Fäll fram långsamt'],tp:[.5,1.1,.4,2.5,.4]},
- 'Barbell Romanian Deadlift':{A:{h:[100,86],t:0,k:[100,168],a:[0,0]},B:{h:[74,92],t:62},pr:[['bb','wr']],m:['ham','glute','lowback'],ph:['Res dig med höften','Fäll fram långsamt']},
- 'Cable Pull-Through':{A:{h:[96,92],t:64,k:[104,168],a:[-26,-26]},B:{h:[100,86],t:0,a:[10,10]},pr:[['ln',[14,120],[14,170],6,'fq'],['cab',[18,160],'wr'],['rope','wr']],m:['glute','ham'],ph:['Pressa höften fram','Fäll bakåt långsamt']},
- 'Hip Thrust Machine':{A:{h:[95,156],t:-52,k:[148,166],kb:'u',w:[92,146],eb:'u'},B:{h:[104,126],t:-88,w:[102,114]},pr:[['bench',8,54,130],['pad',['hp',0,-12],7,'top']],m:['glute','ham'],ph:['Pressa upp höften','Sänk långsamt']},
- 'Barbell Hip Thrust':{A:{h:[95,156],t:-52,k:[148,166],kb:'u',w:[92,142],eb:'u'},B:{h:[104,126],t:-88,w:[102,112]},pr:[['bench',8,54,130],['bb',['hp',0,-14]]],m:['glute','ham'],ph:['Pressa upp höften','Sänk långsamt']},
- 'Glute Bridge':{A:{h:[98,160],t:-90,k:[132,166],kb:'u',w:[72,165],eb:'u'},B:{h:[93,138],t:-116}, m:['glute','ham'],ph:['Pressa upp höften','Sänk långsamt']},
- 'Hip Abduction Machine':{v:'f',A:{h:[100,114],tf:.32,l:[6,0],a:[14,-14]},B:{l:[46,8]},pr:[['ln',[100,118],[100,40],18,'fq'],['seat',100,120,48],['pad',['kn',7,0],6,'top'],['pad',['kn2',-7,0],6,'top']],m:['glute'],ph:['Pressa isär knäna','För ihop långsamt']},
- 'Cable Glute Kickback':{A:{h:[96,88],t:28,l:[4,0],l2:[2,0],w:[150,72]},B:{l:[-40,-28]},pr:[['ln',[176,40],[176,170],6,'fq'],['cab',[172,160],'an']],m:['glute'],ph:['Sparka bakåt','För tillbaka långsamt']},
- 'Standing Calf Raise Machine':{A:{h:[100,84],f:108,w:[112,36],eb:'d'},B:{h:[100,74],f:48,w:[112,26]},pr:[['box',94,164,34,6],['ln',[132,0],[132,170],6,'fq'],['pad',['sh',0,-8],6,'top']],m:['calf'],ph:['Upp på tå','Sänk hälarna långsamt'],tp:[.4,.9,.8,2,.4]},
- 'Dumbbell Calf Raise':{A:{h:[100,84],f:108,a:[0,0]},B:{h:[100,74],f:48},pr:[['box',94,164,34,6],['db','wr']],m:['calf'],ph:['Upp på tå','Sänk hälarna långsamt'],tp:[.4,.9,.8,2,.4]},
- 'Smith Machine Calf Raise':{A:{h:[100,84],f:108,w:[106,32],eb:'d'},B:{h:[100,74],f:48,w:[106,22]},pr:[['box',94,164,34,6],['ln',[97,-2],[97,170],3,'fe'],['bb',['sh',-3,-4]]],m:['calf'],ph:['Upp på tå','Sänk hälarna långsamt'],tp:[.4,.9,.8,2,.4]},
- 'Seated Calf Raise Machine':{A:{h:[70,126],l:[90,0],f:108,w:[112,112],eb:'b'},B:{l:[102,2],f:50,w:[112,104]},pr:[...FSEAT(70),['box',106,164,30,6],['pad',['kn',0,-9],6,'top']],m:['calf'],ph:['Upp på tå','Sänk hälarna långsamt'],tp:[.4,.9,.8,2,.4]},
- 'Leg Press Calf Raise':{A:{h:[72,130],t:-55,l:[125,125],f:212,w:[88,140],eb:'u'},B:{f:160},pr:[['ln',[92,116],[192,50],4,'fe'],['ln',[76,140],[18,100],10,'fq'],['seat',70,138,30],['plat',['to',3,-2],35,46]],m:['calf'],ph:['Pressa med tårna','Släpp tillbaka långsamt']},
- '45° Back Extension':{A:{h:[100,102],t:140,l:[-45,-45],w:[118,140],eb:'f'},B:{t:45,w:[128,84]},pr:[['ln',[106,116],[84,170],5,'fe'],['ln',[50,158],[40,170],5,'fe'],['pad',[108,106],8],['pad',[50,152],5,'top']],m:['lowback','glute','ham'],ph:['Res dig till rak linje','Fäll ner långsamt']},
- 'Superman':{vb:'-8 0 214 180',A:{h:[90,158],t:90,l:[-90,-90],a:[90,90]},B:{t:78,l:[-100,-100],a:[104,104]},m:['lowback','glute'],ph:['Lyft armar och ben','Sänk långsamt'],tp:[.5,1,1.2,2,.4]},
- "Farmer's Walk":{mode:'walk',still:1,A:{h:[100,86],a:[2,0]},pr:[['db','wr'],['db',['wr2',0,0]]],m:['fore','traps','abs'],ph:['Gå med korta steg']},
- 'Suitcase Carry':{mode:'walk',A:{h:[100,86],a:[2,0]},pr:[['db','wr']],m:['abs','fore'],ph:['Gå rakt – luta dig inte']},
- 'Dead Hang':{mode:'hold',vb:'0 -16 200 216',nf:1,A:{h:[100,104],t:0,l:[4,-6],w:[100,-6]},pr:[['bar',[100,-8],1]],m:['fore','back'],ph:['Häng med raka armar']},
- 'Kettlebell Swing':{A:{h:[86,90],t:68,k:[100,168],a:[-31,-31]},B:{h:[100,86],t:-4,a:[94,94]},pr:[['kb','wr']],m:['glute','ham'],ph:['Pressa höften fram','Låt den svinga ner'],tp:[.1,.6,.25,.8,.1],hl:'Svävar'},
-};
-
-/* ─── 3D-figurens muskler per övning: [huvudmuskler, hjälpmuskler]. Hjälpmusklerna lyser svagare.
-   Nycklarna finns som områden på 3D-kroppen (tools/figure/build_mh.py, MUSCLES). ─── */
+/* ─── Musklerna per övning: [huvudmuskler, hjälpmuskler] (nycklarna i MMN). ─── */
 const M3D={
  'Machine Chest Press':[['chest'],['chestup','delt','tri']],
  'Incline Chest Press Machine':[['chestup','chest'],['delt','tri']],
@@ -2398,6 +2066,152 @@ const M3D={
  'Dead Hang':[['fore'],['back','cuff','forex']],
  'Kettlebell Swing':[['glute','ham'],['lowback','abs','fore','delt','quad']],
 };
+// fler övningar: [huvudmuskler/hjälpmuskler]
+`Farmer's Walk:fore,traps/abs,obl,quad,glute
+Incline Barbell Bench Press:chestup/chest,delt,tri
+Decline Bench Press:chest/tri,delt
+Close-Grip Bench Press:tri/chest,delt
+Smith Machine Incline Press:chestup/chest,delt,tri
+Smith Machine Bench Press:chest/chestup,delt,tri
+Dumbbell Floor Press:chest,tri/delt
+Low-to-High Cable Fly:chestup/chest,delt
+High-to-Low Cable Fly:chest/chestup,delt
+Chest Dip:chest,tri/delt
+Wide Push-Up:chest/delt,tri,abs
+Decline Push-Up:chestup,delt/chest,tri,abs
+Incline Push-Up:chest/delt,tri
+Archer Push-Up:chest/delt,tri,abs,obl
+Svend Press:chest/chestup,delt
+Machine Fly:chest/chestup,delt
+Chin-Up:back,bi/rhomb,brach,fore
+Neutral-Grip Pull-Up:back/bi,brach,rhomb,fore
+Weighted Pull-Up:back/bi,rhomb,fore,abs
+Scapular Pull-Up:traps,back/rhomb
+Inverted Row:back,rhomb/bi,rdelt,traps
+Muscle-Up:back,chest,tri/bi,delt,abs
+T-Bar Row:back,rhomb/rdelt,bi,lowback
+Chest-Supported Dumbbell Row:back,rhomb/rdelt,bi
+Pendlay Row:back,rhomb/rdelt,lowback,bi
+Kroc Row:back/rhomb,bi,fore,rdelt
+Meadows Row:back/rhomb,rdelt,bi
+Single-Arm Cable Row:back,rhomb/bi,rdelt
+Single-Arm Lat Pulldown:back/bi,rhomb
+Underhand Lat Pulldown:back,bi/rhomb,brach
+Dumbbell Pullover:back,chest/tri,serratus
+Cable Pullover:back/tri,serratus
+Deadlift:glute,ham,lowback/back,traps,quad,fore
+Trap Bar Deadlift:quad,glute/ham,lowback,traps,fore
+Rack Pull:lowback,traps/glute,ham,back,fore
+Arnold Press:delt/sdelt,tri
+Standing Barbell Press:delt/sdelt,tri,abs,traps
+Push Press:delt,tri/quad,glute,traps
+Landmine Press:delt,chestup/tri,serratus,abs
+Seated Dumbbell Lateral Raise:sdelt/traps
+Lean-Away Lateral Raise:sdelt/traps
+Lu Raise:sdelt,delt/traps
+Cable Upright Row:sdelt,traps/delt,bi
+Cable Y-Raise:sdelt,traps/rdelt
+Rear Delt Cable Fly:rdelt/rhomb,traps
+Rear Delt Row:rdelt/rhomb,back
+Pike Push-Up:delt/tri,chestup
+Wall Handstand Push-Up:delt/tri,traps
+Wall Handstand Hold:delt,traps/abs,tri
+Band Pull-Apart:rdelt,rhomb/traps,cuff
+Cuban Rotation:cuff/rdelt,traps
+Trap Bar Shrug:traps/fore
+Smith Machine Shrug:traps/fore
+Kelso Shrug:traps,rhomb/rdelt
+Neck Isometrics:traps/
+Chin-Up Hold:bi,back/fore,brach
+Concentration Curl:bi/brach
+Spider Curl:bi/brach
+Bayesian Cable Curl:bi/brach
+Zottman Curl:bi,brach/fore,forex
+Reverse Curl:brach,forex/bi
+Cross-Body Hammer Curl:brach/bi,fore
+Barbell Curl:bi/brach,fore
+Rope Triceps Pushdown:tri/
+Reverse-Grip Pushdown:tri/forex
+Cable Triceps Kickback:tri/rdelt
+Parallel Bar Dip:tri/chest,delt
+Diamond Push-Up:tri/chest,delt
+JM Press:tri/chest
+Single-Arm Overhead Cable Extension:tri/
+Plate Pinch:fore/forex
+Towel Pull-Up Hang:fore/back,bi
+Wrist Roller:fore,forex/delt
+Hanging Leg Raise:abs,hipflex/obl,fore
+Toes-to-Bar:abs,hipflex/back,obl,fore
+L-Sit:abs,hipflex/tri,quad
+Hollow Body Hold:abs/hipflex,obl
+Dead Bug:abs/obl,hipflex
+Ab Wheel Rollout:abs/back,serratus,obl
+Pallof Press:obl,abs/glute
+Cable Woodchopper:obl/abs,delt
+Russian Twist:obl/abs,hipflex
+Bicycle Crunch:abs,obl/hipflex
+Reverse Crunch:abs/hipflex
+V-Up:abs,hipflex/obl
+Side Plank:obl/abs,abduct
+RKC Plank:abs/obl,glute,quad
+Copenhagen Plank:adduct/obl,abs
+Decline Sit-Up:abs/hipflex,obl
+Front Squat:quad/glute,abs,lowback
+Pendulum Squat:quad/glute
+Belt Squat:quad,glute/adduct
+Narrow-Stance Leg Press:quad/glute
+Single-Leg Leg Press:quad,glute/ham
+Sissy Squat:quad/abs
+Pistol Squat:quad,glute/abs,calf
+Shrimp Squat:quad,glute/abs
+Cossack Squat:quad,adduct/glute,ham
+Bodyweight Squat:quad/glute
+Jump Squat:quad,glute/calf
+Walking Lunge:quad,glute/ham,adduct
+Reverse Lunge:glute,quad/ham
+Smith Machine Split Squat:quad,glute/adduct
+Front-Foot Elevated Split Squat:quad,glute/adduct,ham
+Step-Down:quad/glute,abduct
+Tibialis Raise:calf/
+Stiff-Leg Deadlift:ham/glute,lowback
+Single-Leg Romanian Deadlift:ham,glute/abduct,lowback
+Good Morning:ham,lowback/glute
+Nordic Hamstring Curl:ham/calf
+Glute-Ham Raise:ham/glute,calf
+Single-Leg Leg Curl:ham/calf
+Kettlebell Romanian Deadlift:ham,glute/lowback
+Single-Leg Glute Bridge:glute/ham
+B-Stance Hip Thrust:glute/ham
+Frog Pump:glute/adduct
+Cable Hip Abduction:abduct/glute
+Hip Adduction Machine:adduct/
+Reverse Hyperextension:glute/ham,lowback
+Banded Lateral Walk:abduct/glute
+Single-Leg Calf Raise:calf/soleus
+Donkey Calf Raise:calf/soleus
+Back Extension:lowback/glute,ham
+Bird Dog:lowback/glute,abs,rdelt
+Turkish Get-Up:delt,abs/glute,obl,tri
+Kettlebell Goblet Squat:quad/glute,abs
+Kettlebell Clean and Press:delt,glute/tri,ham,traps
+Kettlebell Snatch:glute,ham/delt,traps,lowback
+Medicine Ball Slam:abs,back/delt,tri
+Rotational Medicine Ball Throw:obl/abs,glute,delt
+Landmine Rotation:obl/abs,delt
+Sled Push:quad,glute/calf,delt
+Sled Pull:quad,glute/ham,calf
+Battle Ropes:delt/sdelt,fore,abs
+Bear Crawl:delt,abs/quad,tri
+Burpee:quad,chest/delt,tri,abs
+Sprawl:abs,hipflex/chest,quad
+Box Jump:quad,glute/calf
+Broad Jump:glute,quad/ham,calf
+Mountain Climbers:abs,hipflex/delt
+Shadowboxing:delt/obl,sdelt
+Jump Rope:calf/soleus,quad
+Kettlebell Farmer’s Carry:fore,traps/abs,obl
+Overhead Carry:delt,traps/abs,tri
+Hip Airplane:glute,abduct/ham,obl`.split('\n').forEach(l=>{const[n,r]=l.split(':'),[p,h]=r.split('/');if(!M3D[n])M3D[n]=[p.split(','),h?h.split(','):[]]});
 
 
 /* ═════════ PROGRAMLÄNGD ═════════ */
@@ -3327,14 +3141,23 @@ function coFind(st,s){
     <div class="co-sug"><b>Idag: ${n} set × ${ex.r} ${uw(ex)}${p.first?'':` med ${kgTxt(p.kg)} kg`}.</b> ${p.msg}</div>
     ${ex.swapped?`<div class="co-sug"><b>Utbytt idag.</b> Programmets övning är ${escH(EXI[ex.swapped].sv)}.</div>`:''}
     <details class="co-card co-more"><summary>Ställ in maskinen</summary><p class="co-p" style="margin:.5rem 0 0">${I.set||'Ställ in sätet så att du sitter stadigt och bekvämt.'}</p>
-      ${ex.note?`<p class="co-p co-note">${ex.note}</p>`:''}${I.mus?`<p class="co-p">Tränar: ${I.mus.toLowerCase()}.</p>`:''}${videoBtn(ex)}</details>
+      ${ex.note?`<p class="co-p co-note">${ex.note}</p>`:''}</details>
     <button class="co-alt" onclick="coAltOpen()"><span>Finns inte maskinen här?</span><b>Byt</b></button>
   </div>${foot(`<button class="co-btn" onclick="coNext()">Jag är redo</button>`,
     `<div class="co-links">${backLink()}${left>0?`<button class="co-link" onclick="coBusy()">Upptagen? Ta en annan först</button>`:''}</div>`)}`;
 }
 function videoBtn(ex){
-  const I=INFO[ex.n]||{},url=I.v?YT(I.v):'https://www.youtube.com/results?search_query='+encodeURIComponent(ex.n.replace('/',' ')+' proper form');
-  return `<a class="co-video" href="${url}" target="_blank" rel="noopener">▶ Se hur man gör (video)</a>`;
+  const I=INFO[ex.n]||{};
+  if(I.v)return `<button class="co-video" onclick="openVideo(${jsA(ex.n)})">▶ Se hur det görs</button>`;
+  return `<a class="co-video" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ex.n.replace('/',' ')+' proper form')}" target="_blank" rel="noopener">▶ Sök en video på YouTube</a>`;
+}
+function openVideo(n){
+  const id=INFO[n].v.replace('shorts/',''),x=EXI[n]||{sv:n};
+  openDlg(`<div class="sh-top"><div><div class="kick">Så görs den</div><div class="sh-t">${escH(x.sv)}</div><div class="sh-sub">Video på engelska. Titta på formen – vikten spelar ingen roll.</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
+    <div class="vid${INFO[n].v.startsWith('shorts/')?' tall':''}"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="${escH(x.sv)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <p class="sh-p"><a href="${YT(INFO[n].v)}" target="_blank" rel="noopener">Spelas den inte? Öppna i YouTube</a></p>`);
+  // ovanpå passet; vanliga rutor ligger under passet som förut
+  const bg=document.getElementById('dlg-bg');bg.classList.add('over');const off=()=>{if(!bg.classList.contains('show')){bg.classList.remove('over');document.getElementById('dlg').innerHTML='';clearInterval(t)}},t=setInterval(off,500);
 }
 function coBusy(){
   const C=S.coach,st=coSteps(C)[C.i],o=C.order,ei=o.splice(st.pos,1)[0];o.push(ei);
@@ -3356,7 +3179,7 @@ function coSetScreen(st,s){
   return `<div class="co-body co-set">${restBanner()}
     <div class="set-head"><div><div class="co-kicker">${ex.sv}</div><div class="co-h">${st.w?'Uppvärmning':`Set ${st.k+1} av ${n}`}</div></div>
       <div class="set-goal"><b>${reps}</b><span>${st.w?'lugna':`mål · ${lo}–${hi} ok`}</span></div></div>
-    ${figHTML(ex.n,true)}
+    ${figHTML(ex.n,true,'set')}
     <div class="st-row">
       <div><div class="st-lbl"><span>${kgLabel(ex).replace(' (0 = bara kroppen)','').replace('Vikt per hantel','Kg per hantel')}</span></div><div class="stepper"><button aria-label="Minska vikten" onclick="coStep('kg',-${kgStep(ex)})">−</button><div class="st-val"><input id="co-kg" type="number" inputmode="decimal" step="${kgStep(ex)}" min="0" value="${kg}" oninput="coDraft('kg',this.value)"><em>kg</em></div><button aria-label="Öka vikten" onclick="coStep('kg',${kgStep(ex)})">+</button></div></div>
       <div><div class="st-lbl"><span>${{m:'Meter',s:'Sekunder'}[unitOf(ex)]||'Reps du gjorde'}</span></div><div class="stepper"><button aria-label="Färre repetitioner" onclick="coStep('reps',-${unitOf(ex)==='m'?5:unitOf(ex)==='s'?5:1})">−</button><div class="st-val"><input id="co-reps" type="number" inputmode="numeric" min="0" value="${reps}" oninput="coDraft('reps',this.value)"><em>${ue(ex)}</em></div><button aria-label="Fler repetitioner" onclick="coStep('reps',${unitOf(ex)?5:1})">+</button></div></div>
@@ -4851,8 +4674,8 @@ async function installApp(){if(!installEvt)return;installEvt.prompt();await inst
 const standalone=()=>matchMedia('(display-mode: standalone)').matches;
 
 if((S.uiV||0)<5&&S.uiV){S.theme='light'}
-if(S.figSlow===undefined&&matchMedia('(prefers-reduced-motion: reduce)').matches)S.figSlow=true;
-save();render();fxInit();figStart();
+
+save();render();fxInit();
 if(!S.profile){openOnb(true)}
 else if(S.uiV!==UI_V){setTimeout(()=>{gStep=0;showGuide()},400)}
 else{const C=activeCoach();if(C&&Date.now()-C.started<3*36e5)setTimeout(coOpen,300)}
@@ -4873,6 +4696,5 @@ const _coShow=coShow,_coHide=coHide;
 coShow=function(){_coShow();fxState()};coHide=function(){_coHide();fxState()};
 
 </script>
-<script src="fig3d.min.js" defer></script>
 </body>
 </html>
