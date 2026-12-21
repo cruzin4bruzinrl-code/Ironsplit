@@ -403,7 +403,7 @@ details.more[open]>summary::after{content:'Dölj'}
 .st-row .stepper button{font-size:1.5rem}
 .st-row .st-val input{min-height:3.6rem;font-size:1.4rem;padding:.9rem 0 0}
 .co-set .co-more{margin-top:.7rem}
-/* passintro enligt A: tvillingen visar vad passet laddar, stegen som fyra ikoner */
+/* passintro enligt A: figuren visar vad passet laddar, stegen som fyra ikoner */
 .ci-top{display:grid;grid-template-columns:40% minmax(0,1fr);gap:.8rem;align-items:center;margin-top:.5rem}
 .ci-fig{height:11rem;border-radius:1.3rem;background:radial-gradient(80% 70% at 50% 45%,color-mix(in srgb,#F5B400 16%,var(--surface)),var(--surface2))}
 .ci-fig .fig,.ci-fig canvas{width:100%;height:100%;max-height:none}
@@ -936,16 +936,22 @@ html[data-size=xstor] .big b{font-size:2.6rem}
 .coach-tip{margin-top:1rem;border-left:4px solid var(--accent)}.coach-tip .ct-t{font-size:1.25rem;margin:.25rem 0 .4rem}.coach-tip p{margin:0}
 .coach-tip .ct-b{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}.coach-tip .ct-b .btn{flex:1 1 12rem}
 .mm-w{padding:.7rem .8rem .8rem}.mm-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.7rem;align-items:center}
-.mm{width:100%;height:auto;display:block}.mm text{font-size:7px;fill:var(--muted);text-anchor:middle;font-weight:700}
-.mm .m{fill:color-mix(in srgb,var(--ink) 13%,transparent);stroke:var(--surface);stroke-width:.6}.mm .m.s{fill:#F1A58F}.mm .m.p{fill:#D9412B}
-.mm .mm-j{fill:color-mix(in srgb,var(--ink) 7%,transparent)}
-.mm-sm{width:auto;height:3.2rem;flex:none;aspect-ratio:auto}
+.mm{display:grid;grid-template-columns:1fr 1fr;gap:.2rem}.mm>div{display:grid;justify-items:center}.mm>div>span{font-size:.75rem;font-weight:700;color:var(--muted)}
+.mm-v{width:100%;height:auto;max-height:15rem;display:block}
+.mm-v .m{fill:color-mix(in srgb,var(--ink) 11%,var(--surface))}.mm-v .m.s{fill:#F4A48C}.mm-v .m.p{fill:#D9412B}
+.mm-v .skin{fill:color-mix(in srgb,var(--ink) 5%,var(--surface))}.mm-v .hair{fill:color-mix(in srgb,var(--ink) 30%,var(--surface))}
+.mm-v .ol{fill:none;stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.mm-sm{display:block;flex:none;width:2.4rem}.mm-sm .mm-v{max-height:3.6rem}
 .mm-mus{display:grid;gap:.6rem;font-size:.98rem;line-height:1.3}.mm-mus b{display:block;font-size:1.08rem}
 .mm-k{display:flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .mm-k::before{content:'';width:.75rem;height:.75rem;border-radius:.2rem;background:#D9412B}.mm-k.s::before{background:#F1A58F}
 .mm-form{display:grid;grid-template-columns:auto 1fr;gap:.35rem .7rem;margin:.8rem 0 0;font-size:.98rem;line-height:1.35}.mm-form dt{font-weight:800}.mm-form dd{margin:0}.mm-form dt.bad{color:var(--hard)}
 .mm-f{margin:.6rem 0 0;font-size:.95rem}.mm-f b{color:var(--hard)}
-#dlg-bg.over{z-index:120}.vid{position:relative;aspect-ratio:16/9;border-radius:1rem;overflow:hidden;background:#000;margin:.6rem 0}.vid.tall{aspect-ratio:9/16;max-height:65vh;margin-inline:auto}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#dlg-bg.over{z-index:120}.vthumb{display:grid;gap:.45rem;width:100%;padding:0 0 .7rem;margin:0 0 .7rem;border:0;border-bottom:1.5px solid var(--line);background:none;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.vt-img{position:relative;display:block;border-radius:.7rem;overflow:hidden;aspect-ratio:16/9;background:#111}.vt-img img{width:100%;height:100%;object-fit:cover;display:block}
+.vt-img i{position:absolute;inset:0;margin:auto;width:3.2rem;height:3.2rem;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;font-style:normal;font-size:1rem}
+.vt-cap{font-size:.9rem;line-height:1.3;color:var(--ink2)}.vt-cap b{display:block;font-size:1.05rem;color:var(--ink);margin-bottom:.15rem}
+.vid{position:relative;aspect-ratio:16/9;border-radius:1rem;overflow:hidden;background:#000;margin:.6rem 0}.vid.tall{aspect-ratio:9/16;max-height:65vh;margin-inline:auto}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .fig-w{margin:1rem 0 0;border-radius:1.1rem;background:var(--surface);border:1.5px solid var(--line);overflow:hidden}
 .fig-stage:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .fig-stage{position:relative;cursor:pointer;background:radial-gradient(70% 55% at 50% 38%,rgba(255,255,255,.75),transparent 70%),linear-gradient(180deg,#CFEBFF 0%,#E6F4FF 58%,#F1DDBF 58.5%,#E6CBA3 100%);overflow:hidden}
@@ -1001,7 +1007,7 @@ html:not([data-theme=dark]) .fig-say small{color:var(--ink2)}
 .alt-back{margin-top:1rem;border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.fig-say,.fig-halo{transition:none}}
 
-/* ═════════ TVILLINGEN, MATFLÖDET, HJÄRTAT, VECKANS BERG ═════════ */
+/* ═════════ FIGUREN, MATFLÖDET, HJÄRTAT, VECKANS BERG ═════════ */
 .twin{margin:.2rem 0 .4rem}
 .twin-say{position:relative;background:var(--surface);border:1.5px solid var(--line2);border-radius:1.3rem 1.3rem 1.3rem .3rem;padding:.9rem 1.1rem;font-size:1.15rem;line-height:1.4;margin:.35rem 0 0;box-shadow:var(--shadow);animation:sayIn .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes sayIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
@@ -1095,7 +1101,7 @@ h2,.h-big{font-size:1.45rem;font-weight:900;font-variation-settings:'wdth' 100;l
 .btn.sec{background:var(--surface);border:1.5px solid var(--line2);box-shadow:var(--shadow)}
 .ask{background:var(--surface);border:1.5px dashed var(--line2)}
 
-/* startsidan: tvillingen står på en kulle under en sol som följer klockan */
+/* startsidan: figuren står på en kulle under en sol som följer klockan */
 body[data-tab=today] .hd .brand{visibility:hidden}
 body[data-tab=today] .main{padding-top:0}
 .home{position:relative;height:min(70vh,560px);min-height:220px;margin:-.4rem -1.1rem 0;overflow:hidden}
@@ -1172,7 +1178,7 @@ body.fx-off .home::before{animation:none}
 .trail .stop span{border-left:5px solid var(--c)}
 .trail .stop.r span{border-left:1.5px solid var(--line);border-right:5px solid var(--c)}
 .trail .tr-path{stroke:color-mix(in srgb,var(--m-middag) 20%,var(--surface2))}
-/* Idag enligt A+C: hälsning, tvillingkort med laddning och redo/vilar, dagens framsteg */
+/* Idag enligt A+C: hälsning, figurkort med laddning och redo/vilar, dagens framsteg */
 .home.ac{display:flex;flex-direction:column;gap:.55rem;padding:.2rem 1.1rem .9rem}
 .home.ac .sun{display:none}
 .ac-top .kick{margin-top:.2rem}
@@ -1202,7 +1208,7 @@ body.fx-off .home::before{animation:none}
   html.short .home.ac.tight .ac-say{display:none}
   html.short .home.ac.tight .ac-chip{padding:.3rem .55rem}html.short .home.ac.tight .ac-chip b{font-size:.88rem}html.short .home.ac.tight .ac-chip.chg b{font-size:1.15rem}
   html.short .home.ac.tight .ac-side{gap:.25rem}
-/* Idag som scen: himmel efter tid på dygnet, sol eller måne, drivande moln, kullar som tvillingen står på */
+/* Idag som scen: himmel efter tid på dygnet, sol eller måne, drivande moln, kullar som figuren står på */
 .ac-card{position:relative;overflow:hidden;isolation:isolate}
 .ac-card>*:not(.scene){position:relative;z-index:1}
 .scene{position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--sky)}
@@ -1219,7 +1225,7 @@ body.fx-off .home::before{animation:none}
   html.short .ac-card.body-map{height:12.2rem}
   html.short .ac-card.food-map{height:14.2rem}
   html.short .food-map,html.short .body-map,html.short .tr-ask.bm-hist{margin-top:.45rem}
-  html.short .tab-say{display:none}                         /* Mat: tvillingens tips får vika för måltiderna */
+  html.short .tab-say{display:none}                         /* Mat: figurens tips får vika för måltiderna */
   html.short .lifts .lift:nth-child(n+4){display:none}      /* Kropp: två lyft, resten under Senaste passen */
   html.short .stat3>*{padding-top:.45rem!important;padding-bottom:.45rem!important}
   html.short .hero{padding:.8rem 1rem!important}html.short .hero .hero-t{font-size:1.75rem}html.short .wk-card{padding-top:.55rem!important;padding-bottom:.55rem!important}
@@ -1253,7 +1259,7 @@ html[data-size=xstor] .body-map .twin-fig,html[data-size=stor] .body-map .twin-f
 .ob-sex .ob-opt{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.7rem .4rem}
 .ob-sex img{height:11rem;width:auto}
 @media (prefers-reduced-motion:reduce){.ob-hero img{animation:none}}
-/* den tecknade tvillingen utanför Idag; skenet fyller figuren nerifrån (mat = grönt, laddning = guld) */
+/* den tecknade figuren utanför Idag; skenet fyller figuren nerifrån (mat = grönt, laddning = guld) */
 .tart{position:relative;flex:1 1 0;min-height:0;width:100%;height:100%;display:flex}
 .tart .twin-img{position:relative;z-index:0}
 .tart-fill{position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-mask:var(--m) 50% 100%/contain no-repeat;mask:var(--m) 50% 100%/contain no-repeat;background:linear-gradient(to top,var(--fc) calc(var(--f)*100%),transparent calc(var(--f)*100% + 1px));mix-blend-mode:multiply;opacity:.55;transition:background .6s}
@@ -1287,7 +1293,7 @@ body.fx-off .scene *{animation:none!important}
 .ac-prog{padding:.45rem .7rem}
 .ac .tw-key{align-self:center;padding:.1rem .55rem;margin-top:.15rem}
 .ac-card .twin-fig{cursor:pointer;-webkit-tap-highlight-color:transparent}
-/* den tecknade tvillingen: andas lugnt, studsar till när den byter stämning, hoppar när den jublar */
+/* den tecknade figuren: andas lugnt, studsar till när den byter stämning, hoppar när den jublar */
 .twin-img{position:relative;z-index:1;flex:1 1 0;min-height:0;width:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:twinBreath 3.8s ease-in-out infinite;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .twin-img[data-pose=rest]{padding-top:30%}
 .twin-img.pop{animation:twinPop .55s cubic-bezier(.2,1.5,.4,1),twinBreath 3.8s .55s ease-in-out infinite}
@@ -1304,7 +1310,7 @@ body.fx-off .twin-img{animation:none}
 .ac .twin-fig canvas{position:relative;z-index:1}
 .ac .wk-ring{opacity:.85}
 .ac .twin-fig .fig,.ac .twin-fig canvas{filter:drop-shadow(0 6px 6px rgba(20,40,30,.22))}
-/* tvillingen pratar i en serietidningsbubbla */
+/* figuren pratar i en serietidningsbubbla */
 .ac-say{position:relative;width:fit-content;max-width:100%;margin:.15rem 0 .35rem;padding:.5rem .85rem;border-radius:1.1rem;background:var(--surface);border:2px solid color-mix(in srgb,var(--m-middag) 30%,var(--line));box-shadow:0 3px 0 color-mix(in srgb,var(--m-middag) 18%,transparent);font-weight:600;color:var(--ink)}
 .ac-say::after{content:'';position:absolute;left:2.4rem;bottom:-.62rem;width:1rem;height:1rem;background:var(--surface);border-right:2px solid color-mix(in srgb,var(--m-middag) 30%,var(--line));border-bottom:2px solid color-mix(in srgb,var(--m-middag) 30%,var(--line));transform:rotate(45deg);border-radius:0 0 .25rem 0}
 .view-in .ac-say,.ac-say.pop{animation:sayPop .55s cubic-bezier(.2,1.5,.4,1) .12s both;transform-origin:2.8rem 100%}
@@ -1349,7 +1355,7 @@ html[data-size=xstor] .ac-chip,html[data-size=stor] .ac-chip{flex:1 1 7rem}
 .three b{display:block;font-family:'Archivo',sans-serif;font-size:1.5rem;font-weight:900;color:var(--accent)}
 
 
-/* mat: tallriken och tvillingen */
+/* mat: tallriken och figuren */
 
 
 
@@ -1374,6 +1380,7 @@ body.fx-off .stop.now i{animation:none}
   <div class="scan-tools"><div class="scan-zoom" id="scan-zoom" hidden></div><button class="scan-lamp" id="scan-torch" hidden aria-pressed="false" onclick="setTorch(!scanTorch)">Släck lampan</button></div>
   <div class="scan-row"><input id="scan-code" type="number" inputmode="numeric" placeholder="Eller skriv streckkoden" aria-label="Streckkod"><button onclick="manualCode()">Sök</button></div>
   <button class="scan-close" onclick="stopScan()">Avbryt</button></div></div>
+<script src="assets/body.js"></script>
 <script>
 /* ═════════ TRÄNINGSPROGRAM ═════════ */
 const C_UP='var(--up)', C_LEG='var(--leg)', C_FULL='var(--full)', C_CARDIO='var(--cardio)', C_FOOD='var(--food)';
@@ -1923,7 +1930,7 @@ function coAltScreen(s){
       <div class="co-kicker">Byt ut ${escH(ex.sv)}</div>
       <div class="co-h">${escH(x.sv)}</div>
       <div class="co-gym">På gymmet heter den <b>${escH(n)}</b> · ${escH(x.eq)}</div>
-      ${figHTML(n,true,'map')}${I.v?videoBtn({n}):''}
+      ${figHTML(n,true,'map')}
       <div class="co-card"><h3>Förbered</h3><p class="co-p" style="margin:0">${escH(I.set||'')}</p></div>
       <div class="co-card"><h3>Så gör du</h3><ol class="co-steps">${(I.how||[]).map(h=>`<li><span>${escH(h)}</span></li>`).join('')}</ol></div>
       ${I.miss?`<div class="co-sug amber"><b>Undvik:</b> ${escH(I.miss)}</div>`:''}
@@ -1944,31 +1951,23 @@ function coAltScreen(s){
 /* ═════════ MUSKELKARTA, FORM OCH VIDEO (i stället för den animerade figuren) ═════════
    Kroppen framifrån och bakifrån; musklerna som jobbar mest är starka, hjälpmusklerna svagare.
    Ritad som vänster halva och speglad, i ett 100×200-rutnät per vy. */
-const MMN={chest:'Bröst',chestup:'Övre bröst',delt:'Främre axel',sdelt:'Sidan av axeln',rdelt:'Bakre axel',cuff:'Rotatorkuff',bi:'Biceps',brach:'Armbågsböjare',fore:'Underarm',forex:'Underarm',tri:'Triceps',abs:'Magen',obl:'Sneda magmuskler',serratus:'Sågmuskeln',back:'Breda ryggmuskeln',rhomb:'Mellan skulderbladen',traps:'Nacke och skuldror',lowback:'Ländryggen',hipflex:'Höftböjare',glute:'Sätet',quad:'Framsida lår',ham:'Baksida lår',adduct:'Insida lår',abduct:'Yttre höft',calf:'Vaden',soleus:'Djupa vaden'};
-const MM_F={traps:'M45,23 Q40,27 34,29 L45,30Z',delt:'M34,29 Q26,30 25,38 Q25,44 28,47 Q32,40 37,33Z',sdelt:'M28,32 Q24,36 24.5,44 L27,46.5 Q26.5,38 30,33Z',
- chestup:'M38,31 L49,31 L49,37 Q42,36 36,37.5Z',chest:'M36,38.5 Q42,37 49,38 L49,48 Q42,51 37,47.5 Q34.5,43 36,38.5Z',serratus:'M33.5,48 L38,50.5 L38,56 L34.5,54Z',
- abs:'M43.5,51.5 L49,51.5 L49,85 L45.5,85 Q43.5,70 43.5,51.5Z',obl:'M37,57 L42.5,53 Q42.5,71 44.5,84 L40,82 Q36,71 37,57Z',
- bi:'M26,49 Q24,56 25,64 L31,64 Q33,56 30.5,48.5Z',brach:'M23.5,66 L26.5,66 L23.5,81 L21.5,79Z',fore:'M26.5,66 L31,66 Q30,78 27.5,92 L22.5,92 Q23,85 24.5,79Z',
- hipflex:'M38.5,87 L46,89 L44.5,97 L39,93Z',abduct:'M34.5,86 L37.5,88 L36.5,104 Q33.5,96 34.5,86Z',
- quad:'M37,94 L44,98 Q47,112 45.5,134 L38,134 Q34.5,112 37,94Z',adduct:'M46,99 L49.3,97 L49.3,105 Q48.5,118 46.5,127Z',calf:'M36,145 Q34,157 37,176 L39.5,176 Q39,158 38,145Z M45.5,146 Q48,156 45.5,172 L43.5,172 Q44.5,158 44,146Z'};
-const MM_B={traps:'M45,22 L50,22 L50,60 L46.5,52 Q43,39 34,30 Q40,27 45,22Z',rdelt:'M34,30 Q26,31 25,38 Q25,44 28,47 Q31,40 35.5,34Z',sdelt:'M28,32 Q24,36 24.5,44 L27,46.5 Q26.5,38 30,33Z',
- cuff:'M35.5,36 L42,39 L41.5,47 L36,45Z',rhomb:'M42.5,40 L46,43 L45.5,51 L42,48.5Z',back:'M35.5,47 L45,51 L46,64 Q40,71 36,62 Q34,54 35.5,47Z',lowback:'M44.5,64 L49.3,62 L49.3,86 L44.5,86Z',
- tri:'M25,47 Q23,56 25,64 L31,64 Q32.5,56 29.5,48Z',forex:'M25,66 L31,66 Q30,78 27.5,92 L22.5,92 Q22.5,80 25,66Z',
- abduct:'M36,80 Q42,80 47.5,84 L38,87.5 Q35,84 36,80Z',glute:'M37,88 Q35,97 37.5,105 Q43,109 49.3,105 L49.3,88 Q43,86 37,88Z',
- ham:'M37,107 Q35,120 38,134 L45,134 Q47,120 47.5,109 Q43,111 37,107Z',adduct:'M47.5,109 L49.3,108 L49.3,126 L46.5,130Z',calf:'M36,145 Q34,153 37,163 L42.5,163 Q44.5,153 41.5,144Z',soleus:'M37.5,164 L42.5,164 Q41.5,172 41,178 L39,178 Q38,171 37.5,164Z'};
-// huvud, händer, knän och fötter i en ljusare ton så att kroppen blir hel
-const MM_BASE=`<circle cx="50" cy="11" r="8"/><path d="M46,19 L54,19 L55,26 L45,26Z"/>`+[1,-1].map(sg=>`<g${sg<0?' transform="matrix(-1 0 0 1 100 0)"':''}><ellipse cx="24.5" cy="98" rx="3.6" ry="5.5"/><ellipse cx="41.5" cy="139" rx="4.2" ry="4.4"/><path d="M39.5,144 L45,144 Q44,160 42.5,179 L40,179 Q40,160 39.5,144Z"/><ellipse cx="41" cy="184" rx="4.5" ry="3"/></g>`).join('');
+const MMN={chest:'Bröst',chestup:'Övre bröst',delt:'Främre axel',sdelt:'Sidan av axeln',rdelt:'Bakre axel',cuff:'Rotatorkuff',bi:'Biceps',brach:'Armbågsböjare',fore:'Underarm',forex:'Underarm',tri:'Triceps',abs:'Magen',obl:'Sneda magmuskler',serratus:'Sågmuskeln',back:'Breda ryggmuskeln',rhomb:'Mellan skulderbladen',traps:'Nacke och skuldror',lowback:'Ländryggen',hipflex:'Höftböjare',glute:'Sätet',quad:'Framsida lår',ham:'Baksida lår',adduct:'Insida lår',abduct:'Yttre höft',calf:'Vaden',soleus:'Djupa vaden',tib:'Framsida underben'};
+// vår muskel → kroppsbildens muskler, fram (F) och bak (B)
+const MM_F={chest:['chest'],chestup:['chest'],delt:['deltoids'],sdelt:['deltoids'],bi:['biceps'],brach:['biceps','forearm'],fore:['forearm'],tri:['triceps'],abs:['abs'],obl:['obliques'],serratus:['obliques'],traps:['trapezius'],hipflex:['adductors'],quad:['quadriceps'],adduct:['adductors'],calf:['calves'],tib:['tibialis']};
+const MM_B={rdelt:['deltoids'],sdelt:['deltoids'],cuff:['upper-back'],tri:['triceps'],forex:['forearm'],fore:['forearm'],back:['upper-back'],rhomb:['upper-back'],traps:['trapezius'],lowback:['lower-back'],glute:['gluteal'],abduct:['gluteal'],ham:['hamstring'],adduct:['adductors'],calf:['calves'],soleus:['calves']};
 const musOf=n=>M3D[n]||M3D[ANIM[n]]||[[],[]];
-function mmView(P,lv,x){
-  const one=sg=>`<g${sg<0?' transform="matrix(-1 0 0 1 100 0)"':''}>${Object.entries(P).map(([k,d])=>`<path class="m${lv[k]?' '+lv[k]:''}" d="${d}"/>`).join('')}</g>`;
-  return `<g transform="translate(${x} 0)"><g class="mm-j">${MM_BASE}</g>${one(1)}${one(-1)}</g>`;
+const MM_SKIN=new Set(['head','hair','neck','hands','feet','knees','ankles']);
+function mmView(side,lv){
+  const B=window.BODY[S.profile&&S.profile.sex==='f'?'f':'m'],P=B[side],map=side==='f'?MM_F:MM_B,on={};
+  for(const k in lv)(map[k]||[]).forEach(sl=>{if(on[sl]!=='p')on[sl]=lv[k]});
+  return `<svg class="mm-v" viewBox="${B['v'+side]}" preserveAspectRatio="xMidYMid meet">${Object.entries(P).map(([sl,d])=>`<path class="${sl==='hair'?'hair':MM_SKIN.has(sl)?'skin':'m'+(on[sl]?' '+on[sl]:'')}" d="${d}"/>`).join('')}<path class="ol" d="${B['o'+side]}"/></svg>`;
 }
 function muscleMap(n,small){
   const [p,h]=musOf(n),lv={};h.forEach(k=>lv[k]='s');p.forEach(k=>lv[k]='p');
-  // litet: bara den halva av kroppen där huvudmusklerna sitter, så att raden inte blir hög
-  if(small){const back=p.some(k=>MM_B[k]&&!MM_F[k]),legs=p.length&&p.every(k=>/quad|ham|glute|adduct|abduct|calf|soleus|hipflex/.test(k));
-    return `<svg class="mm mm-sm" viewBox="${legs?'22 78 56 104':'18 2 64 92'}" aria-hidden="true">${mmView(back?MM_B:MM_F,lv,0)}</svg>`}
-  return `<svg class="mm" viewBox="18 0 164 195" role="img" aria-label="Tränar ${escH(p.map(k=>MMN[k]).join(', '))}">${mmView(MM_F,lv,0)}${mmView(MM_B,lv,100)}<text x="50" y="193">Fram</text><text x="150" y="193">Bak</text></svg>`;
+  if(!window.BODY)return '';
+  // litet: den sida där huvudmusklerna syns
+  if(small)return `<span class="mm mm-sm" aria-hidden="true">${mmView(p.some(k=>MM_B[k]&&!MM_F[k])?'b':'f',lv)}</span>`;
+  return `<div class="mm" role="img" aria-label="Tränar ${escH(p.map(k=>MMN[k]).join(', '))}"><div>${mmView('f',lv)}<span>Fram</span></div><div>${mmView('b',lv)}<span>Bak</span></div></div>`;
 }
 const musNames=ks=>[...new Set(ks.map(k=>MMN[k]))];
 // figHTML: stort = muskelkarta + vad som tränas + formen + video; litet (listor) = liten karta
@@ -1979,7 +1978,8 @@ function figHTML(n,big,mode){
   const form=mode==='map'?'':mode==='set'
     ?(I.miss?`<p class="mm-f"><b>Undvik:</b> ${escH(I.miss)}</p>`:'')
     :`<dl class="mm-form">${I.set?`<dt>Start</dt><dd>${escH(I.set)}</dd>`:''}${(I.how||[]).length?`<dt>Rörelsen</dt><dd>${I.how.map(escH).join(' ')}</dd>`:''}${I.miss?`<dt class="bad">Undvik</dt><dd>${escH(I.miss)}</dd>`:''}</dl>`;
-  return `<figure class="fig-w mm-w"><div class="mm-top">${muscleMap(n)}${mus}</div>${form}${mode==='map'?'':videoBtn(ex)}</figure>`;
+  // maskinen först (var ska jag gå?), sedan musklerna och formen; på set-skärmen bara en liten videoknapp
+  return `<figure class="fig-w mm-w">${mode==='set'?'':machinePic(ex)}<div class="mm-top">${muscleMap(n)}${mus}</div>${form}${mode==='set'||!I.v?videoBtn(ex):''}</figure>`;
 }
 const hasFig=()=>true;
 // en kort vibration när man trycker på huvudknappar och menyn, så att trycket känns
@@ -2172,7 +2172,7 @@ Reverse Lunge:glute,quad/ham
 Smith Machine Split Squat:quad,glute/adduct
 Front-Foot Elevated Split Squat:quad,glute/adduct,ham
 Step-Down:quad/glute,abduct
-Tibialis Raise:calf/
+Tibialis Raise:tib/
 Stiff-Leg Deadlift:ham/glute,lowback
 Single-Leg Romanian Deadlift:ham,glute/abduct,lowback
 Good Morning:ham,lowback/glute
@@ -3151,6 +3151,12 @@ function videoBtn(ex){
   if(I.v)return `<button class="co-video" onclick="openVideo(${jsA(ex.n)})">▶ Se hur det görs</button>`;
   return `<a class="co-video" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ex.n.replace('/',' ')+' proper form')}" target="_blank" rel="noopener">▶ Sök en video på YouTube</a>`;
 }
+// stillbilden ur övningens video visar maskinen (och någon som använder den); tryck = videon
+function machinePic(ex){
+  const v=(INFO[ex.n]||{}).v;if(!v)return '';
+  const id=v.replace('shorts/','');
+  return `<button class="vthumb" onclick="openVideo(${jsA(ex.n)})" aria-label="Se videon: ${escH(EXI[ex.n]?EXI[ex.n].sv:ex.n)}"><span class="vt-img"><img src="https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg" alt="" loading="lazy" onerror="this.closest('.vthumb').remove()"><i aria-hidden="true">▶</i></span><span class="vt-cap"><b>Så ser den ut – tryck för video</b>Kan se lite annorlunda ut på ditt gym. Hittar du den inte: fråga personalen.</span></button>`;
+}
 function openVideo(n){
   const id=INFO[n].v.replace('shorts/',''),x=EXI[n]||{sv:n};
   openDlg(`<div class="sh-top"><div><div class="kick">Så görs den</div><div class="sh-t">${escH(x.sv)}</div><div class="sh-sub">Video på engelska. Titta på formen – vikten spelar ingen roll.</div></div><button class="sh-x" onclick="closeDlg()">Stäng</button></div>
@@ -3260,7 +3266,7 @@ function strengthSpark(n){
   const d=pts[pts.length-1]-pts[0];
   return `<h3>Din styrka <small>${kgTxt(pts[0])} → ${kgTxt(pts[pts.length-1])} kg${d>0?' ↑':''}</small></h3>${sparkSVG(pts)}`;
 }
-/* nytt rekord: tvillingen lyser i muskeln som slog rekordet, med gnistor */
+/* nytt rekord: figuren lyser i muskeln som slog rekordet, med gnistor */
 function prBanner(r){
   const mw={};((M3D[r.n]||[[]])[0]).forEach(m=>mw[m]=1);
   return `<div class="pr-b" role="status"><div class="pr-fig">${twinArt('victory')}${'<em></em>'.repeat(8)}</div><div><small>Nytt rekord ${icImg('trophy','ic3 in')}</small><b>${kgTxt(r.kg)} kg</b><span>${escH(r.sv)} · förra bästa ${kgTxt(r.prev)} kg</span></div></div>`;
@@ -3587,11 +3593,11 @@ function fitView(){
     home.style.height=Math.max(220,Math.min(560,h))+'px';
     const card=home.querySelector('.ac-card');if(mayShort&&card&&card.clientHeight<250)de.classList.add('short'); // scenen får pratbubblans plats
     const side=home.querySelector('.ac-side');if(side){const ch=[...side.children];ch.forEach(c=>c.style.display="");for(let i=ch.length-1;i>0&&side.scrollHeight>side.clientHeight+1;i--)ch[i].style.display="none"} // rutor som inte ryms döljs hellre än klipps
-    // tvillingen börjar under pratbubblan så att huvudet syns
+    // figuren börjar under pratbubblan så att huvudet syns
     const say=home.querySelector('.twin-say'),tf=home.querySelector('.twin-fig');if(say&&tf)tf.style.top=(say.offsetTop+say.offsetHeight+6)+'px';
   }
 }
-/* belöning: prickar flyger från Nästa-kortet in i tvillingen; när hela dagen är klar lyser tvillingen upp med gnistor */
+/* belöning: prickar flyger från Nästa-kortet in i figuren; när hela dagen är klar lyser figuren upp med gnistor */
 function dayCheer(all){
   const tf=document.querySelector('#view .twin-fig');if(!tf||tab!=='today')return;
   const ate=Math.max(0,...dayFood().map(x=>x.t||0))>Date.now()-10*6e4;
@@ -3771,7 +3777,7 @@ function slotNeed(sl){
 /* ═════════ LADDNING ═════════
    Varje klart set laddar musklerna som övningen tränar (huvudmuskler mer, hjälpmuskler mindre).
    Laddningen slocknar jämnt under fem dagar. En muskelgrupp vilar dagen den tränas och dagen efter,
-   sedan är den redo igen. Tvillingen lyser där den är laddad. */
+   sedan är den redo igen. Figuren lyser där den är laddad. */
 const MGROUP=[['Ben',['quad','ham','glute','calf','adduct','abduct','soleus']],['Rygg',['back','lowback','traps','rhomb']],['Bröst',['chest','chestup']],['Axlar',['delt','sdelt','rdelt','cuff']],['Armar',['bi','tri','fore','brach','forex']],['Mage',['abs','obl']]];
 function muscleCharge(){
   const ch={},last={},t0=new Date(today()).getTime();
@@ -3831,7 +3837,7 @@ let DAY_FILL=null;
 function viewToday(){
   const items=dayItems(),nx=nextItem(items),m=nowMin(),dow=new Date().getDay(),s=sessionFor(dow),cd=cardioFor(dow),P=S.profile||{},W=isoWeek();
   const cnt=items.filter(x=>x.k!=='weigh'||x.ok),done=cnt.filter(x=>x.ok).length;DAY_FILL=cnt.length?done/cnt.length:1;CHARGE=muscleCharge();
-  // något blev klart sedan förra gången Idag visades: prickarna flyger in i tvillingen (en gång)
+  // något blev klart sedan förra gången Idag visades: prickarna flyger in i figuren (en gång)
   const seen=S.fillSeen&&S.fillSeen.d===today()?S.fillSeen.n:null;
   if(seen==null||done!==seen){S.fillSeen={d:today(),n:done};save();if(seen!=null&&done>seen)setTimeout(()=>dayCheer(done===cnt.length),350)}
   let next;
@@ -3840,10 +3846,10 @@ function viewToday(){
     const when=!nx.t?'Gör nu':late?`Planerat kl ${nx.t}`:toMin(nx.t)<=m?`Nu · kl ${nx.t}`:`Nästa · kl ${nx.t}`;
     next=`<section class="nx-card" style="--c:${nx.c}" aria-label="Nästa steg"><div class="nx-ic" aria-hidden="true">${stopIcon(nx)}</div><div class="nx-tx"><div class="kick">${when}</div><div class="nx-t">${escH(verb)}</div><p>${nx.sub}</p></div><button class="btn pri big full" onclick="${nx.act}">${nx.play?IC.play:''}${nx.btn}</button></section>`;
   }else next=`<section class="nx-card" style="--c:var(--ok)"><div class="nx-ic" aria-hidden="true">${icImg('moon')}</div><div class="nx-tx"><div class="kick">Idag</div><div class="nx-t">Allt klart</div><p>Bra jobbat. Sov 7–9 timmar, det är då musklerna växer.</p></div></section>`;
-  // tvillingen är en muskelkarta: guld där den är laddad, bredvid vad som är utvilat och vad som vilar
+  // figuren är en muskelkarta: guld där den är laddad, bredvid vad som är utvilat och vad som vilar
   const hr=new Date().getHours(),hi=`${hr>=5&&hr<10?'God morgon':hr>=5&&hr<18?'Hej':hr>=18?'God kväll':'Hej'}${P.name?' '+escH(P.name):''}!`;
   const ready=CHARGE.groups.filter(x=>!x.rest).map(x=>x.g),resting=CHARGE.groups.filter(x=>x.rest).map(x=>x.g);
-  return `<section class="home ac" aria-label="Din tvilling">
+  return `<section class="home ac" aria-label="Din tränare">
       <div class="ac-top"><div class="kick">${dayName()} · ${s?escH(s.title):cd?'Kondition':'Vilodag'}</div><h1 class="ac-hi">${hi}</h1><p class="ac-say" role="status">${twinSay(nx,P)}</p></div>
       <div class="ac-card sky-${skyPhase(hr)}">
         ${skyScene(hr)}
@@ -3869,7 +3875,7 @@ function skyScene(hr){
   const ph=skyPhase(hr);
   return `<div class="scene" aria-hidden="true"><i class="sky-img" style="background-image:url(assets/scene/scene_${ph}.webp)"></i>${ph==='night'?'<i class="star s1"></i><i class="star s2"></i><i class="star s3"></i><i class="star s4"></i><i class="star s5"></i>':''}</div>`;
 }
-/* tvillingen på Idag är tecknade bilder (assets/twin, gjorda i Gemini, se tools/art/cutout.py), en per stämning.
+/* figuren på Idag är tecknade bilder (assets/twin, gjorda i Gemini, se tools/art/cutout.py), en per stämning.
    Grundläget följer dagen: står och andas, vilar när allt är klart, sover på natten.
    Korta stunder (vinkar, äter, spänner sig, jublar) visas några sekunder och sedan tillbaka till grundläget. */
 const TWIN_POSE={Wave:'wave',Eat:'eat',Flex:'flex',Victory:'victory'};
@@ -3896,7 +3902,7 @@ function twinTap(){
   say.textContent=TAP_SAY[twinTap._n];say.classList.remove('pop');void say.offsetWidth;say.classList.add('pop');
   twinTap._t=setTimeout(()=>{if(say.isConnected){say.textContent=say._t0;say._t0=null;say.style.minHeight=''}},3200);
 }
-// första gången Idag visas efter att appen öppnats: tvillingen vinkar hej när bilden har laddats
+// första gången Idag visas efter att appen öppnats: figuren vinkar hej när bilden har laddats
 function twinHello(){
   if(twinHello.done||tab!=='today')return;
   let k=0;const w=()=>{if(tab!=='today')return;const im=document.querySelector('#view .home .twin-img');if(im&&im.complete&&im.naturalWidth){twinHello.done=1;setTimeout(()=>twinDo('Wave',3400),350)}else if(++k<40)setTimeout(w,250)};w();
@@ -3913,7 +3919,7 @@ function dayTrail(items,nx){
   return `<div class="trail" style="height:${n*H}px"><svg viewBox="0 0 100 ${n*H}" preserveAspectRatio="none" aria-hidden="true"><path class="tr-edge" d="${d}"/><path class="tr-path" d="${d}"/></svg>
     <ol>${items.map((x,i)=>`<li class="stop${x.ok?' done':''}${x===nx?' now':''}${!x.ok&&x!==nx&&x.t&&toMin(x.t)+90<nowMin()?' late':''}${i%2?' r':''}" style="top:${pts[i][1]-34}px;--c:${x.c}"><button onclick="${x.act}" aria-label="${escH(x.title)}${x.ok?', klart':''}"><i aria-hidden="true">${x.ok?'✓':stopIcon(x)}</i><span>${escH(x.title)}<small>${x.ok?'Klart':x.t&&x!==nx&&toMin(x.t)+90<nowMin()?'Missat? Logga ändå':x.t?'kl '+x.t:'När du vill'}</small></span></button>${x===nx?'<b class="du" aria-hidden="true">DU</b>':''}</li>`).join('')}</ol></div>`;
 }
-/* tvillingen pratar: vad som gäller just nu, i en mening */
+/* figuren pratar: vad som gäller just nu, i en mening */
 function twinSay(nx,P,s){
   const f=P.sex==='f';
   let t;
@@ -3994,7 +4000,7 @@ function trainHero(){
   }
   return card(nx.c,'Vilodag idag','Nästa: '+nx.title,`${nx.day} kl ${TRAIN_TIME}. Musklerna växer när du vilar.`,null,null,`<button class="btn sec full" onclick="coStart('${nx.id}')">Träna ändå idag</button>`);
 }
-/* Träna enligt A+C: tvillingen visar vad dagens pass laddar, veckan som en rad dagar */
+/* Träna enligt A+C: figuren visar vad dagens pass laddar, veckan som en rad dagar */
 let TR_FIG='';
 function sessionMW(s){const w={};allEx(s).forEach(ex=>{const mm=M3D[ex.n];if(!mm)return;mm[1].forEach(m=>w[m]=Math.max(w[m]||0,.35));mm[0].forEach(m=>w[m]=1)});return w}
 function viewWeek(){
@@ -4164,7 +4170,7 @@ function renderEditor(){
 }
 /* ═════════ MAT – dagbok som i Lifesum ═════════ */
 /* vart tar maten vägen: partiklar flyger från tallriken in i kroppen */
-/* Mat enligt A+C: maten fyller tvillingen, kvar att äta och makron bredvid, dagens fyra måltider som rutor */
+/* Mat enligt A+C: maten fyller figuren, kvar att äta och makron bredvid, dagens fyra måltider som rutor */
 function viewFood(){
   const T=dayTargets(),E=dayEaten(),kl=T.kcal-E.kcal,f=Math.min(1,E.kcal/T.kcal),now=defaultSlot();
   const mac=[['Protein',E.p,T.p,'#D93A2B','bygger musklerna'],['Kolhydrater',E.c,T.c,'#E6A100','energi till passet'],['Fett',E.f,T.f,'#2E7FD9','hormoner och leder']];
@@ -4550,7 +4556,7 @@ function setProtein(v){const n=+v;if(!n||n<40||n>300){toast('Ange 40–300 g');r
 /* ═════════ GUIDE: rundtur som pekar på de riktiga knapparna ═════════ */
 // sel = vad som lyses upp (det första som finns); end = sista steget i hela rundturen
 const GUIDE=[
- {tab:'today',t:'Hej! Jag är din tvilling',d:'Jag hjälper dig med träning och mat varje dag. Nu visar jag var allt finns. Tryck på Nästa.'},
+ {tab:'today',t:'Hej! Jag är din tränare',d:'Jag hjälper dig med träning och mat varje dag. Nu visar jag var allt finns. Tryck på Nästa.'},
  {tab:'today',sel:['.nx-card .btn','.nx-card'],t:'Den stora knappen',d:'Den gör alltid det som gäller just nu: logga maten, väga dig eller starta passet.'},
  {tab:'today',sel:['.home .ac-card'],t:'Här är jag',d:'Jag laddas med guld när du tränar. Stapeln längst ner visar hur mycket av dagen som är klart.'},
  {tab:'today',sel:['.trail'],t:'Dagens stig',d:'Längre ner står allt du ska göra idag, i tur och ordning. Tryck på ett stopp för att göra det.'},
@@ -4640,7 +4646,7 @@ function obRender(){
     body=`${OB.first?`<div class="ob-hero sky-box" ${skyBox()} aria-hidden="true"><img src="assets/twin/twin_m_wave.webp" alt=""><img src="assets/twin/twin_f_wave.webp" alt=""></div>`:''}<p class="lead">${OB.first?'Svara på några korta frågor. Då räknar appen ut hur mycket du ska äta och anpassar planen efter dig. Det tar en minut.':'Ändra det som inte stämmer. Kalorier och protein räknas om när du är klar. Dina loggar påverkas inte.'}</p>
       <label class="ob-lbl" for="ob-name">Vad heter du?</label><input class="inp ob-inp" id="ob-name" value="${(d.name||'').replace(/"/g,'&quot;')}" placeholder="Ditt förnamn" autocomplete="given-name" onkeydown="if(event.key==='Enter')obNext()">
       ${OB.first?`<div class="ob-restore"><p>Har du använt IronSplit förut, till exempel i webbläsaren?</p><button class="btn sec full" onclick="document.getElementById('ob-imp').click()">Läs in säkerhetskopia</button><input type="file" id="ob-imp" accept="application/json,.json" style="display:none" onchange="importData(this.files[0])"></div>`:''}`}
-  if(st==='sex'){q='Är du man eller kvinna?';body=`<p class="lead">Behövs för att räkna ut din förbrukning. Figuren blir din tvilling i appen.</p><div class="ob-opts ob-sex">${[['m','Man'],['f','Kvinna']].map(([v,t])=>`<button class="ob-opt" aria-pressed="${d.sex===v}" onclick="obSet('sex','${v}',true)"><img src="assets/twin/twin_${v}_idle.webp" alt=""><b>${t}</b></button>`).join('')}</div>`;next=false}
+  if(st==='sex'){q='Är du man eller kvinna?';body=`<p class="lead">Behövs för att räkna ut din förbrukning. Figuren i appen följer ditt val.</p><div class="ob-opts ob-sex">${[['m','Man'],['f','Kvinna']].map(([v,t])=>`<button class="ob-opt" aria-pressed="${d.sex===v}" onclick="obSet('sex','${v}',true)"><img src="assets/twin/twin_${v}_idle.webp" alt=""><b>${t}</b></button>`).join('')}</div>`;next=false}
   if(st==='age'){q='Hur gammal är du?';body=obStepper('age','år',1,15,95)}
   if(st==='h'){q='Hur lång är du?';body=obStepper('h','cm',1,120,220)}
   if(st==='w'){q='Vad väger du?';body=`<p class="lead">Ungefär räcker. Du kan väga dig i appen sedan.</p>`+obStepper('w','kg',.5,35,250)}
