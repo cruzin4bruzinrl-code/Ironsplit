@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://world.openfoodfacts.org" crossorigin>
 <link href="assets/fonts/fonts.css" rel="stylesheet">
-<script>try{const s=JSON.parse(localStorage.getItem('is5')||'{}');document.documentElement.dataset.size=s.textSize||'normal';document.documentElement.dataset.theme=s.theme||'dark'}catch(e){}</script>
+<script>try{const s=JSON.parse(localStorage.getItem('is5')||'{}');document.documentElement.dataset.size=s.textSize||'normal';document.documentElement.dataset.theme=(s.uiV||0)<8?'gummi':s.theme||'gummi'}catch(e){}</script>
 <style>
 /* ═════════ IronSplit 7 – en sak per skärm, en accentfärg, mjuka rörelser ═════════
    Accenten betyder alltid "det här gäller nu" eller "den här muskeln jobbar". Grönt betyder klart. */
@@ -395,7 +395,7 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
 .chart .ax{font-size:.78rem;fill:var(--muted);font-family:inherit}
 .legend{display:flex;gap:1.2rem;font-size:.9rem;color:var(--ink2);margin-top:.5rem}
-.legend span,.tip span{display:inline-flex;align-items:center;gap:.45rem}
+.legend span,.chart .tip span{display:inline-flex;align-items:center;gap:.45rem}
 .lg-dot{width:.65rem;height:.65rem;border-radius:50%;background:var(--series-2)}
 .lg-line{width:1.3rem;height:2px;background:var(--series-1)}
 .chart .tip{position:absolute;pointer-events:none;background:var(--surface2);border-radius:.9rem;padding:.5rem .8rem;font-size:.88rem;white-space:nowrap;display:none;box-shadow:var(--shadow)}
@@ -466,6 +466,8 @@ details.rec summary{cursor:pointer}
 .ring-fg{stroke:var(--accent);transition:stroke-dashoffset .35s linear}
 .ring-t{position:absolute;inset:0;display:grid;place-items:center;font-size:3.7rem;font-weight:560;letter-spacing:-.04em}
 .wm-ring{width:min(13rem,52vw)}
+.co-card+.wm-ring{width:8rem;margin:.9rem auto 0}
+.co-card+.wm-ring .ring-t{font-size:2rem!important}
 .co-tempo{color:var(--muted);margin-top:.8rem}
 .c-phase{font-size:2.5rem}
 .c-next{display:flex;justify-content:space-between;color:var(--muted);text-align:left}
@@ -548,6 +550,96 @@ details.rec summary{cursor:pointer}
 .scan-row input{min-width:0;min-height:3.3rem;padding:0 1rem;border-radius:1.1rem;border:0;background:rgba(20,23,31,.88);color:#fff}
 .scan-row button,.scan-close{min-height:3.3rem;padding:0 1.2rem;border-radius:1.1rem;background:#fff;color:#000;font-weight:700;text-align:center}
 .scan-close{background:rgba(20,23,31,.88);color:#fff}
+
+/* ═════════ GUMMIBEN – tecknad film från 1930-talet ═════════
+   Bara färger, linjer och rubriker ändras. Knappar och texter ligger på samma ställen som i de lugna utseendena. */
+[data-theme=gummi]{
+  --bg:#E6CF9C;--surface:#FBF1D9;--surface2:#F0DFB6;--line:#DCC592;--line2:#8A6B45;
+  --ink:#1B1512;--ink2:#40332A;--muted:#66503B;
+  --accent:#B92B22;--on:#FFF6E0;--soft:rgba(185,43,34,.13);
+  --ok:#1C6244;--okbg:#D5E3C0;--hard:#9C1F17;--leg:#1C6244;--cardio:#B92B22;
+  --warnbg:#F7DC97;--warnline:#1B1512;--warnink:#40290A;
+  --series-1:#B92B22;--series-2:#66503B;--grid:#E2CD9D;
+  --mb:#DDBF85;--dock:#FBF1D9;--shadow:0 4px 0 #1B1512;
+  --rays:repeating-conic-gradient(from 4.5deg at 50% 44%,#DDC48D 0 9deg,#E9D5A6 9deg 18deg);
+  color-scheme:light;
+}
+[data-theme=gummi] body{background:none}
+[data-theme=gummi] .hero-t.lng{font-size:1.55rem}
+[data-theme=gummi] .hero-a:has(.mm){width:7.4rem}
+[data-theme=gummi] .hero{gap:.7rem}
+[data-theme=gummi] .fillv:has(>.tip) .toon{max-height:5.8rem}
+[data-theme=gummi] .tip .rw small{display:none}
+.fillv:has(>.tip) .rw{min-height:2.65rem}
+[data-theme=gummi] .co-mid>.toon{height:clamp(7rem,24dvh,14rem);margin:.4rem auto}
+[data-theme=gummi] body::before{inset:0;background:var(--rays);animation:none}
+[data-theme=gummi] .coach-ov,[data-theme=gummi] .onb{background:var(--rays)}
+[data-theme=gummi] .co-foot::before,[data-theme=gummi] .hero::before{display:none}
+[data-theme=gummi] :is(h1,h2,.hero-t,.sh-t,.ob-q,.co-h,.g-t,.c-phase,.btn,.co-btn,.sh-btns button,.kr b,.stat3 b,.st-val input,.ring-t,.plan b,.co-tiles b,.macs b,.ob-res b,.rate b,.pr-b b){font-family:Ranchers,Archivo,sans-serif;font-weight:400;letter-spacing:.02em}
+[data-theme=gummi] h1{font-size:2rem}
+[data-theme=gummi] h2{font-size:1.35rem}
+[data-theme=gummi] .sh-t{font-size:1.8rem}
+/* konturen är skuggor åt åtta håll, det ser likadant ut i äldre telefoner */
+[data-theme=gummi] :is(.hero-t,.co-h,.c-phase,.ob-q){color:#D03A2F;letter-spacing:.045em;text-shadow:-2px 0 #1B1512,2px 0 #1B1512,0 -2px #1B1512,0 2px #1B1512,-1.5px -1.5px #1B1512,1.5px -1.5px #1B1512,-1.5px 1.5px #1B1512,1.5px 1.5px #1B1512,0 4px #1B1512}
+[data-theme=gummi] .hero-t{font-size:2.35rem;line-height:1.08}
+[data-theme=gummi] .co-h{font-size:2.3rem;line-height:1.08;margin-bottom:.5rem}
+[data-theme=gummi] :is(.card,.hero,.rows,.list,.wk-card,.stat3 button,.co-card,.plan,.co-tiles,.rate button,.hurt-o,.ob-opt,.ob-res div,.stepper,.vthumb,.co-video,.g-card,.fold,.co-sug,.pr-b,.co-restbar){border:3px solid #1B1512}
+[data-theme=gummi] :is(.co-sug,.pr-b,.co-restbar,.co-video){background:var(--surface)}
+[data-theme=gummi] :is(.stepper,.co-set .stepper){background:var(--surface);padding:.3rem}
+[data-theme=gummi] .stepper button{background:var(--surface2)}
+[data-theme=gummi] .co-set .stepper button{height:3.5rem}
+[data-theme=gummi] .sheet :is(.card,.list,.fold){border:0;box-shadow:none}
+[data-theme=gummi] :is(.btn.pri,.sh-btns .pri,.co-btn){border:3px solid #1B1512;box-shadow:0 4px 0 #1B1512;font-size:1.4rem}
+[data-theme=gummi] :is(.btn.pri,.sh-btns .pri,.co-btn):active{transform:translateY(4px);box-shadow:0 0 0 #1B1512}
+[data-theme=gummi] .co-btn{font-size:1.55rem}
+[data-theme=gummi] .co-foot{gap:.65rem}
+[data-theme=gummi] .co-link,[data-theme=gummi] .co-where{color:var(--ink)}
+[data-theme=gummi] .nav{border-top:3px solid #1B1512;backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-theme=gummi] .tab{color:var(--ink2)}
+[data-theme=gummi] .tab.on{font-weight:700}
+[data-theme=gummi] .sheet{border:3px solid #1B1512;border-bottom:0}
+[data-theme=gummi] :is(.co-bar,.ob-bar){height:.7rem;border:2.5px solid #1B1512;background:var(--surface)}
+[data-theme=gummi] .co-bar i,[data-theme=gummi] .ob-bar i{border-radius:0}
+[data-theme=gummi] .dots i{height:.75rem;border:2.5px solid #1B1512;background:var(--surface)}
+[data-theme=gummi] .dots i.ok{background:var(--ok)}
+[data-theme=gummi] .dots i.cur{background:var(--accent)}
+[data-theme=gummi] .bar{background:var(--line)}
+[data-theme=gummi] .ring-bg{stroke:#FBF1D9}
+[data-theme=gummi] .ring-fg{stroke-width:13}
+[data-theme=gummi] .ring-t{font-size:4.2rem}
+[data-theme=gummi] .hurt-go{color:#fff}
+[data-theme=gummi] .mm-v :is(.m,.skin){stroke:#1B1512;stroke-width:2.5}
+[data-theme=gummi] .hero-a{width:8.6rem}
+[data-theme=gummi] .hero-a small{font-weight:700;font-size:.92rem;white-space:nowrap}
+.toon{display:block;width:100%;height:auto;overflow:visible}
+.toon .arm{fill:none;stroke:#1B1512;stroke-width:11;stroke-linecap:round}
+.toon .hl,.toon-f .hl{fill:none;stroke:#F6E9C9;stroke-width:5.5;stroke-linecap:round}
+.mun *{stroke:#F6E9C9;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.mun .r{fill:#C8372D}
+.toon .star path{fill:#F2B632;stroke:#1B1512;stroke-width:4;stroke-linejoin:round}
+.toon text{font-family:Ranchers,sans-serif;fill:#1B1512}
+.toon-f{display:block;width:3.1rem;height:3.6rem}
+.hero-a .toon{max-height:9rem}
+.co-body>.toon{height:clamp(8rem,30dvh,17rem);width:100%;margin:.8rem auto}
+.co-rest>.toon{height:clamp(6rem,19dvh,11rem);margin:.4rem auto 0}
+[data-theme=gummi] .co-rest .ring{width:min(13.5rem,54vw);margin:.8rem auto}
+[data-theme=gummi] .co-set{display:flex;flex-direction:column}
+[data-theme=gummi] .co-set>*{flex:none}
+[data-theme=gummi] .co-set{padding-block:.8rem .9rem}
+[data-theme=gummi] .co-set :is(.co-h,.fold,.dots){margin-bottom:0}
+[data-theme=gummi] .co-set .st-lbl{margin:.55rem 0 .3rem}
+[data-theme=gummi] .co-set .fold summary{min-height:2.75rem}
+#co-toon{flex:1 1 0!important;min-height:5.5rem;max-height:13rem;margin-top:.5rem}
+#co-toon .toon{height:100%}
+html:not([data-size=normal]) #co-toon{display:none}
+@media (max-height:760px){#co-toon{min-height:4rem}[data-theme=gummi] .co-h{font-size:1.9rem}[data-theme=gummi] .co-set .fold{margin-top:.6rem}[data-theme=gummi] .co-set .stepper button{height:3.1rem}[data-theme=gummi] .body-h .mm{height:7rem}}
+/* tecknad film går i hack: få bilder per sekund, vilket också sparar batteri */
+.bob{animation:bob .8s steps(5) infinite alternate;transform-origin:150px 310px}
+@keyframes bob{from{transform:scale(1.025,.97)}to{transform:scale(.985,1.02)}}
+.wave{animation:wave .55s steps(4) infinite alternate;transform-origin:212px 185px}
+@keyframes wave{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
+.blink{opacity:0;animation:blink 3.6s steps(1) infinite}
+@keyframes blink{0%{opacity:0}94%{opacity:1}}
 
 /* ─── rörelse: bara tona och glida, aldrig studsa ─── */
 @keyframes fade{from{opacity:0;transform:translate3d(0,.6rem,0)}}
@@ -1492,7 +1584,7 @@ function mealStatus(){
 
 /* ═════════ LAGRING ═════════ */
 const KEY='is5';
-const DEF=()=>({textSize:'normal',theme:'dark',trainTime:'20:00',log:{},done:{},rate:{},food:{},cardio:{},eaten:{},body:{},meals:{},dayPlan:{},pantry:[],recent:[],prog:{id:'ul4',mod:{}},budget:2300,protein:145,start:null,plan:null,geminiKey:''});
+const DEF=()=>({textSize:'normal',theme:'gummi',trainTime:'20:00',log:{},done:{},rate:{},food:{},cardio:{},eaten:{},body:{},meals:{},dayPlan:{},pantry:[],recent:[],prog:{id:'ul4',mod:{}},budget:2300,protein:145,start:null,plan:null,geminiKey:''});
 let S=load();
 applyProgram();
 function load(){
@@ -2340,7 +2432,7 @@ function coIntro(st,s){
   return `<div class="co-body co-intro co-mid">
     <div class="co-h">${s.title}</div>
     <p class="co-center">${n} övningar · ungefär ${estMin(s)} minuter</p>
-    ${sessionMap(s)}
+    ${gummi()?toon('wave'):sessionMap(s)}
     <p class="co-center">${isDeload()?'<b>Lätt vecka:</b> hälften så många set med samma vikt, så att kroppen hinner återhämta sig.':'Jag visar en övning i taget och räknar vilan. Ta med vatten och handduk.'}</p>
   </div>${foot(`<button class="co-btn" onclick="coNext()">Starta uppvärmningen</button>`)}`;
 }
@@ -2411,6 +2503,7 @@ function coSetScreen(st,s){
     <div class="co-h">${st.w?'Lätt uppvärmning':`Set ${st.k+1} av ${n}`}</div>
     <div class="co-gym">${ex.sv} · ${st.w?'halva vikten, lugnt tempo':`sikta på ${lo}–${hi} ${uw(ex)}`}</div>
     <div class="dots" aria-hidden="true">${Array.from({length:n},(_,k)=>`<i class="${log[k]&&log[k].ok?'ok':!st.w&&k===st.k?'cur':''}"></i>`).join('')}</div>
+    ${gummi()?`<div id="co-toon" data-plan="${p.kg}">${toon('lift',toonF(kg,p.kg))}</div>`:''}
     <div class="st-lbl"><span>${kgLabel(ex).replace('Extra vikt (0 = bara kroppen)','Extra vikt')}</span></div>
     <div class="stepper"><button aria-label="Minska vikten" onclick="coStep('kg',-${kgStep(ex)})">−</button><div class="st-val"><input id="co-kg" type="number" inputmode="decimal" step="${kgStep(ex)}" min="0" value="${kg}" oninput="coDraft('kg',this.value)" aria-label="Vikt i kilo"><em>kg</em></div><button aria-label="Öka vikten" onclick="coStep('kg',${kgStep(ex)})">+</button></div>
     <div class="st-lbl"><span>${{m:'Meter',s:'Sekunder'}[u]||'Repetitioner du gjorde'}</span></div>
@@ -2446,7 +2539,8 @@ function hurtScreen(st){
   return `<div class="co-body"><div class="co-kicker">${icImg(H.i,'in')} ${H.t}</div><div class="co-h">${H.h}</div><p class="co-p">${H.p}</p>${k==='heart'?'<a class="hurt-go" href="tel:112">Ring 112</a>':''}</div>${acts}`;
 }
 function coSkipEx(){const C=S.coach,steps=coSteps(C),st=steps[C.i];let j=C.i+1;while(j<steps.length&&!(steps[j].t==='rate'&&steps[j].ei===st.ei))j++;C.rest=null;C.draft={};save();coGo(Math.min(j,steps.length-1));toast('Resten av övningen hoppas över')}
-function coDraft(f,v){const C=S.coach;(C.draft[C.i]=C.draft[C.i]||{})[f]=v;save()}
+function coDraft(f,v){const C=S.coach;(C.draft[C.i]=C.draft[C.i]||{})[f]=v;save();
+  const t=document.getElementById('co-toon');if(t&&f==='kg')t.innerHTML=toon('lift',toonF(+v||0,+t.dataset.plan))}
 function coStep(f,delta){
   const el=document.getElementById('co-'+f);let v=(parseFloat(el.value)||0)+delta;v=Math.max(0,Math.round(v*10)/10);
   el.value=v;coDraft(f,v);
@@ -2469,7 +2563,7 @@ function coRestScreen(s,steps){
   const ex=allEx(s)[st.ei],p=coPlan(ex),log=todaysSets(ex),prev=log[st.k-1]||{};
   const circ=2*Math.PI*108;
   return `<div class="co-body co-rest co-mid">
-    <div class="co-h">Vila</div>
+    <div class="co-h">Vila</div>${gummi()?toon('rest'):''}
     <div class="ring"><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="108" class="ring-bg"/><circle id="co-ring" cx="120" cy="120" r="108" class="ring-fg" stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-r/C.rest.dur)}"/></svg><div class="ring-t" id="co-rest">${fmt(r)}</div></div>
     ${C.flash&&C.flash.pr&&Date.now()-C.flash.at<6e4?prBanner(C.flash.pr):`<p class="co-center">${REST_TIPS[C.i%REST_TIPS.length]}</p>`}
     <p class="co-center"><b>Sedan: set ${st.k+1} av ${setsFor(ex)}</b> · ${kgTxt(prev.ok?prev.kg:p.kg)} kg</p>
@@ -2495,9 +2589,9 @@ function coRate(st,s){
     <div class="co-h">Hur kändes det?</div>
     <p class="co-p">Svaret styr vikten nästa gång.</p>
     <div class="rate">
-      <button onclick="coRated('easy')"><span>${icImg('easy','')}</span><div><b>Lätt</b><small>Jag hade orkat många fler repetitioner</small></div></button>
-      <button onclick="coRated('ok')"><span>${icImg('ok','')}</span><div><b>Lagom</b><small>Tungt på slutet, 1–2 repetitioner kvar</small></div></button>
-      <button onclick="coRated('hard')"><span>${icImg('hard','')}</span><div><b>Mycket tungt</b><small>Jag orkade knappt, eller tekniken blev sämre</small></div></button>
+      <button onclick="coRated('easy')"><span>${gummi()?toonFace('easy'):icImg('easy','')}</span><div><b>Lätt</b><small>Jag hade orkat många fler repetitioner</small></div></button>
+      <button onclick="coRated('ok')"><span>${gummi()?toonFace('ok'):icImg('ok','')}</span><div><b>Lagom</b><small>Tungt på slutet, 1–2 repetitioner kvar</small></div></button>
+      <button onclick="coRated('hard')"><span>${gummi()?toonFace('hard'):icImg('hard','')}</span><div><b>Mycket tungt</b><small>Jag orkade knappt, eller tekniken blev sämre</small></div></button>
     </div></div>${foot('',backLink())}`;
 }
 function coRated(v){
@@ -2525,7 +2619,7 @@ function sessionStats(s,d){
 function coDone(st,s){
   const C=S.coach,{sets,vol,prs}=sessionStats(s,today()),min=Math.max(1,Math.round((Date.now()-C.started)/6e4)),nx=nextSession();
   return `<div class="co-body co-mid">
-    <div class="win">${icImg('trophy')}</div><div class="co-h">Bra jobbat!</div><p class="co-center">Passet är klart.</p>
+    ${gummi()?toon('win'):`<div class="win">${icImg('trophy')}</div>`}<div class="co-h">Bra jobbat!</div><p class="co-center">Passet är klart.</p>
     <div class="co-tiles"><div><b>${min}</b><span>${min===1?'minut':'minuter'}</span></div><div><b>${sets}</b><span>set</span></div><div><b>${vol>=1000?kgTxt(Math.round(vol/100)/10):vol}</b><span>${vol>=1000?'ton':'kg'} lyft</span></div></div>
     ${prs.length?`<div class="co-sug"><b>Nya rekord</b><br>${prs.join('<br>')}</div>`:''}
     <p class="co-p">Ät protein och kolhydrater inom ett par timmar och drick vatten. Nästa pass: ${nx.title} på ${nx.day.toLowerCase()}.</p>
@@ -2676,7 +2770,7 @@ function cRender(){
   if(C.i===0){
     body=`<div class="co-body"><div class="co-h">${cName(c)}</div><p class="co-gym">${c.min} minuter · ${c.id==='int'?'6 intervaller':'jämnt tempo'}</p>
       <p class="co-p">${c.why}</p>
-      <div class="co-card"><ol class="co-steps">${c.how.map(x=>`<li><span>${x}</span></li>`).join('')}</ol></div>
+      <div class="co-card"><ol class="co-steps">${c.how.map(x=>`<li><span>${x}</span></li>`).join('')}</ol></div>${gummi()?toon('wave'):''}
       </div>${foot(`<button class="co-btn" onclick="cGo()">Starta</button>`)}`;
   }else if(C.i===1){
     const p=ph[C.p],nx=ph[C.p+1],left=Math.ceil(cLeft());
@@ -2687,7 +2781,7 @@ function cRender(){
     </div>${foot(`<button class="co-btn" onclick="cToggle()">${C.run?'Pausa':'Fortsätt'}</button>`,`<div class="co-links"><button class="co-link" onclick="cSkip()">Hoppa till nästa del</button><button class="co-link" onclick="cEnd()">Avsluta</button></div>`)}`;
   }else{
     const min=Math.max(1,Math.round(cElapsed()/60));
-    body=`<div class="co-body co-mid"><div class="win">${icImg('heart')}</div><div class="co-h">Bra jobbat!</div><p class="co-center">Konditionen är klar.</p>
+    body=`<div class="co-body co-mid">${gummi()?toon('win'):`<div class="win">${icImg('heart')}</div>`}<div class="co-h">Bra jobbat!</div><p class="co-center">Konditionen är klar.</p>
       <div class="co-tiles"><div><b>${min}</b><span>${min===1?'minut':'minuter'}</span></div><div><b>${weekDates().filter(d=>S.cardio[d]&&d!==today()).length+1} av 3</b><span>i veckan</span></div></div>
       <p class="co-p">Drick vatten och ät som vanligt.</p>
       </div>${foot(`<button class="co-btn" onclick="coSave()">Spara passet</button>`)}`;
@@ -2717,7 +2811,7 @@ const SCHOOL=[
 
 /* ═════════ IRONSPLIT 4 – partiklar, rörlig typografi, isometrisk data ═════════ */
 TRAIN_TIME=S.trainTime||'20:00';
-const UI_V=7;
+const UI_V=8;
 let dlgR=null;
 let tab='today', prevTab='today', animTab=null;
 const hm=x=>{x=Math.max(0,Math.min(23*60+59,Math.round(x)));return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
@@ -2730,15 +2824,42 @@ function shiftTime(m){
   return m.time;
 }
 function applyLook(){
-  const r=document.documentElement;r.dataset.size=S.textSize||'normal';r.dataset.theme=S.theme||'dark';r.classList.toggle('fx-off',!!S.fxOff);
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.theme==='light'?'#F5F3F0':'#0B0D12';
-  if(IS_APP&&applyLook.t!==S.theme){applyLook.t=S.theme;try{Capacitor.Plugins.SystemBars.setStyle({style:S.theme==='light'?'LIGHT':'DARK'})}catch(e){}} // klocka och batteri ska gå att läsa
+  const r=document.documentElement;r.dataset.size=S.textSize||'normal';r.dataset.theme=S.theme||'gummi';r.classList.toggle('fx-off',!!S.fxOff);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content={light:'#F5F3F0',dark:'#0B0D12'}[S.theme]||'#E6CF9C';
+  if(IS_APP&&applyLook.t!==S.theme){applyLook.t=S.theme;try{Capacitor.Plugins.SystemBars.setStyle({style:S.theme==='dark'?'DARK':'LIGHT'})}catch(e){}} // klocka och batteri ska gå att läsa
 }
 const dayName=()=>{const s=new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});return s[0].toUpperCase()+s.slice(1)};
 const kcalTxt=n=>Math.round(n).toLocaleString('sv-SE');
 const escH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const escA=s=>escH(s).replace(/\\/g,'\\\\');
 const jsA=s=>escH(JSON.stringify(String(s)));
+
+/* ─── Gummiben: kettlebellen som är tränare i det tecknade utseendet ─── */
+const gummi=()=>S.theme==='gummi';
+// hur tungt det ser ut: halva planerade vikten = lätt, planerad vikt = lagom, över = kämpigt
+const toonF=(kg,plan)=>plan>0?Math.max(0,Math.min(1,kg/plan-.5)):.4;
+const toonMouth={smile:'<path class="r" d="M112 217q38 13 76 0q-6 36-38 36t-38-36z"/>',flat:'<path d="M122 228q28 7 56 0" fill="none"/>',grit:'<path class="r" d="M118 224q32-12 64 0l-3 19q-29-10-58 0z"/>',o:'<ellipse class="r" cx="150" cy="231" rx="12" ry="10"/>'};
+function toonHead(mouth,shut){
+  const eye=x=>`<ellipse cx="${x}" cy="176" rx="17" ry="27" fill="#F6E9C9"/><path d="M${x-9} 183a9 15 0 1 0 18 0a9 15 0 0 0-3-11l-6 9z" fill="#1B1512"/>`;
+  return `<path d="M108 146C84 74 216 74 192 146" fill="none" stroke="#1B1512" stroke-width="25"/><path class="hl" d="M110 118C122 88 162 88 176 98"/><ellipse cx="150" cy="200" rx="78" ry="70" fill="#1B1512"/><path class="hl" d="M88 184c5-19 15-29 26-35"/>
+  ${eye(131)}${eye(169)}<g class="${shut?'':'blink'}"><rect x="112" y="147" width="76" height="58" fill="#1B1512"/><path class="hl" d="M116 180q14 9 28 0M156 180q14 9 28 0"/></g>
+  <ellipse cx="150" cy="205" rx="10" ry="7" fill="#C8372D"/><g class="mun">${toonMouth[mouth]}</g>`;
+}
+const toonSweat='<g fill="#8FC3C4" stroke="#1B1512" stroke-width="3"><path d="M66 128c-12 17-10 25 0 25s11-8 0-25z"/><path d="M236 122c-12 17-10 25 0 25s11-8 0-25z"/></g>';
+const toonFace=k=>`<svg class="toon-f" viewBox="66 78 168 196" aria-hidden="true">${toonHead({easy:'smile',ok:'flat',hard:'grit'}[k])}</svg>`;
+function toon(pose,f=0){
+  const arm=d=>`<path class="arm" d="${d}"/>`,hand=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s} 1)" fill="#F6E9C9" stroke="#1B1512" stroke-width="5"><path d="M-17 4c-4-16 6-22 14-20 4-9 17-6 16 3 9 1 9 14 3 19-6 12-28 12-33-2z"/><path d="M-4-6v9M5-6v9" fill="none" stroke-width="3.5"/></g>`;
+  const hip=arm('M78 208C36 214 40 256 86 246'),up=arm('M84 184C36 160 46 104 66 68')+arm('M216 184C264 160 254 104 234 68'),down=arm('M80 214C42 228 46 262 74 272')+arm('M220 214C258 228 254 262 226 272')+hand(74,270)+hand(226,270,-1);
+  let arms='',mouth='smile',shut=false,box='0 40 300 290';
+  if(pose==='lift'){
+    const h=34+f*50,plate=(x,d)=>[0,1].map(i=>{const H=i?h/1.35:h;return `<rect x="${x+d*i*17-7}" y="${54-H/2}" width="15" height="${H}" rx="6" fill="${i?'#C8372D':'#1B1512'}" stroke="#1B1512" stroke-width="4"/>`}).join('');
+    arms=`${up}<path class="arm" d="M12 54H288" style="stroke-width:9"/>${plate(40,-1)}${plate(260,1)}${hand(66,58)}${hand(234,58,-1)}${f>.62?toonSweat:''}`;mouth=f>.62?'grit':f>.3?'flat':'smile';box='0 8 300 320';
+  }else if(pose==='rest'){arms=down+toonSweat;mouth='o';shut=true;box='30 72 240 256'}
+  else if(pose==='sleep'){arms=down+'<g class="zz"><text x="226" y="120" font-size="44">Z</text><text x="256" y="84" font-size="30">z</text></g>';mouth='o';shut=true;box='30 56 260 272'}
+  else if(pose==='win'){arms=up+hand(66,58)+hand(234,58,-1)+'<g class="star"><path d="M150 14l8 18 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z"/></g>';box='0 4 300 324'}
+  else arms=`${hip}<g class="wave">${arm('M218 190C262 184 262 138 246 108')}${pose==='eat'?'<path d="M246 98V52" stroke="#1B1512" stroke-width="8" stroke-linecap="round"/><path d="M232 28v18q0 10 14 10t14-10V28M246 28v26" fill="none" stroke="#1B1512" stroke-width="6" stroke-linecap="round"/>':''}${hand(246,98)}</g>`,box=pose==='eat'?'30 18 246 312':'30 68 246 262';
+  return `<svg class="toon" viewBox="${box}" aria-hidden="true"><ellipse cx="150" cy="316" rx="92" ry="10" fill="#1B1512" opacity=".25"/><g class="bob">${arm('M126 258C118 280 122 290 116 304')}${arm('M174 258C182 280 178 290 184 304')}<path d="M126 310c0-17-44-18-45 0zM174 310c0-17 44-18 45 0z" fill="#C8372D" stroke="#1B1512" stroke-width="5"/>${toonHead(mouth,shut)}${arms}</g></svg>`;
+}
 
 /* ─── ikoner ─── */
 const sv=(p,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -2876,7 +2997,7 @@ function nextItem(items){
 }
 const go1=sv('<path d="M9 5l7 7-7 7"/>');
 // huvudkortet: det enda som gäller just nu, med en bild som säger något (kalorier kvar eller musklerna i passet)
-const heroCard=({kick,t,sub,art,btn,act,play,extra=''})=>`<section class="hero"><div class="hero-b"><div><div class="kick">${kick}</div><div class="hero-t">${escH(t)}</div><p>${sub}</p></div>${art?`<div class="hero-a" aria-hidden="true">${art}</div>`:''}</div>${btn?`<button class="btn pri" onclick="${act}">${play?IC.play:''}${btn}</button>`:''}${extra}</section>`;
+const heroCard=({kick,t,sub,art,btn,act,play,extra=''})=>`<section class="hero"><div class="hero-b"><div><div class="kick">${kick}</div><div class="hero-t${/[^\s-]{10}/.test(t)?' lng':''}">${escH(t)}</div><p>${sub}</p></div>${art?`<div class="hero-a" aria-hidden="true">${art}</div>`:''}</div>${btn?`<button class="btn pri" onclick="${act}">${play?IC.play:''}${btn}</button>`:''}${extra}</section>`;
 function kcalRing(){
   const T=dayTargets(),E=dayEaten(),kl=T.kcal-E.kcal,c=2*Math.PI*52;
   return `<div class="kr"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="kr-b"/>${E.kcal?`<circle cx="60" cy="60" r="52" class="kr-f" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,E.kcal/T.kcal))}"/>`:''}</svg><div><b>${kcalTxt(Math.abs(kl))}</b><span>${kl>=0?'kcal kvar':'kcal över'}</span></div></div>`;
@@ -2886,8 +3007,8 @@ function viewToday(){
   const items=dayItems(),nx=nextItem(items),m=nowMin(),s=sessionFor(new Date().getDay()),a=coachAdvice();
   const late=nx&&nx.t&&toMin(nx.t)+90<m;
   const hero=nx?heroCard({kick:!nx.t?'Börja med det här':late?`Planerat kl ${nx.t}`:toMin(nx.t)<=m?'Nu':`Nästa, kl ${nx.t}`,t:nx.title,sub:nx.sub,btn:nx.btn,act:nx.act,play:nx.play,
-      art:nx.k==='meal'?kcalRing():nx.k==='train'&&s?sessionMap(s):stopIcon(nx)})
-    :heroCard({kick:'Idag',t:'Allt klart',sub:'Bra jobbat. Sov 7–9 timmar, det är då musklerna växer.',art:icImg('moon')});
+      art:gummi()?(nx.k==='meal'?toon('eat')+`<small>${kcalTxt(Math.abs(dayTargets().kcal-dayEaten().kcal))} kcal ${dayTargets().kcal>=dayEaten().kcal?'kvar':'över'}</small>`:toon('wave')):nx.k==='meal'?kcalRing():nx.k==='train'&&s?sessionMap(s):stopIcon(nx)})
+    :heroCard({kick:'Idag',t:'Allt klart',sub:'Bra jobbat. Sov 7–9 timmar, det är då musklerna växer.',art:gummi()?toon('sleep'):icImg('moon')});
   return `<div class="fillv">${hero}
     ${a?`<div class="rows tip"><button class="rw" onclick="openAdvice()">${IC.chat.replace('<svg','<svg class="ic"')}<span>${escH(a.t)}<small>Förslag från din tränare</small></span>${go1.replace('<svg','<svg class="go"')}</button></div>`:''}
     <section class="rows" aria-label="Dagens saker"><div class="sec-h"><h2>Idag</h2><span>${items.filter(x=>x.ok).length} av ${items.length} klart</span></div>
@@ -3480,8 +3601,8 @@ function viewSettings(){
     <h2>Utseende</h2>
     <div class="card"><div class="set"><span class="set-t">Textstorlek</span>
       <div class="seg">${seg('textSize','normal','<span style="font-size:1rem">Normal</span>')}${seg('textSize','stor','<span style="font-size:1.15rem">Stor</span>')}${seg('textSize','xstor','<span style="font-size:1.3rem">Störst</span>')}</div></div>
-      <div class="set"><span class="set-t">Färger</span>
-      <div class="seg">${seg('theme','dark',IC.moon+'Mörkt')}${seg('theme','light',IC.sun+'Ljust')}</div></div>
+      <div class="set"><span class="set-t">Stil</span>
+      <div class="seg">${seg('theme','gummi','Tecknat')}${seg('theme','dark',IC.moon+'Mörkt')}${seg('theme','light',IC.sun+'Ljust')}</div></div>
       <div class="set"><button class="switch" role="switch" aria-checked="${!S.fxOff}" onclick="S.fxOff=!S.fxOff;save();render()"><span><span class="set-t">Mjuka rörelser</span><p>Sidor och rutor glider in. Stäng av om det stör.</p></span><i></i></button></div></div>
     <h2>Mina mål</h2>
     <div class="card"><div class="set"><label for="s-tt">När tränar du?</label><input class="inp" id="s-tt" type="time" value="${TRAIN_TIME}" onchange="setTrainTime(this.value)" style="margin-top:.5rem"></div>
@@ -3625,7 +3746,7 @@ async function installApp(){if(!installEvt)return;installEvt.prompt();await inst
 const standalone=()=>matchMedia('(display-mode: standalone)').matches;
 
 // ny form i version 7: mörkt som grund, ljust finns kvar under Inställningar
-if((S.uiV||0)<7){S.theme='dark';if(S.uiV)S.uiV=7}
+if((S.uiV||0)<8){S.theme='gummi';if(S.uiV)S.uiV=8}
 
 save();render();
 if(!S.profile){openOnb(true)}
