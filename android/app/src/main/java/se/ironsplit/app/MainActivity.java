@@ -1,6 +1,7 @@
 package se.ironsplit.app;
 
 import android.os.Bundle;
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -8,5 +9,14 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(IronWidgetPlugin.class); // appen skickar dagens steg och kalorier till hemskärmswidgeten
         super.onCreate(savedInstanceState);
+        // bakåt stänger det översta i appen (ruta, pass, flik); först på Idag läggs appen undan
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                getBridge().getWebView().evaluateJavascript("window.ironBack?ironBack():false", handled -> {
+                    if (!"true".equals(handled)) moveTaskToBack(true);
+                });
+            }
+        });
     }
 }

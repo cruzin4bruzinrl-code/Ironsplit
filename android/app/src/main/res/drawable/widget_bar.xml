@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
-        <shape><corners android:radius="6dp" /><solid android:color="#FFE8E1D6" /></shape>
+        <shape><corners android:radius="6dp" /><solid android:color="#FF242935" /></shape>
     </item>
     <item android:id="@android:id/progress">
-        <clip><shape><corners android:radius="6dp" /><solid android:color="#FF0B6E57" /></shape></clip>
+        <clip><shape><corners android:radius="6dp" /><solid android:color="#FFFF8458" /></shape></clip>
     </item>
 </layer-list>
