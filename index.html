@@ -628,6 +628,9 @@ html[data-size=xstor] :is(.co-set .gap){min-height:0}
 .mp-eq b:nth-child(2){animation-delay:-.4s!important}.mp-eq b:nth-child(3){animation-delay:-.7s!important}
 @keyframes eq{to{transform:scaleY(1)}}
 
+.upd{height:.6rem;border-radius:1rem;background:var(--surface2);overflow:hidden;margin:1.2rem 0 .6rem}
+.upd i{display:block;height:100%;background:var(--accent);border-radius:inherit;transition:width .2s}
+
 /* ─── ljusrastret: prickar av ljus läser av varan och smälter ihop till svaret ─── */
 .ras{position:fixed;inset:0;z-index:130;overflow:hidden;background:radial-gradient(75% 45% at 50% 38%,var(--glow),transparent 78%),var(--bg);visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .3s}
 .ras.show{visibility:visible;opacity:1;transition:opacity .2s}
@@ -2935,6 +2938,54 @@ function openMusic(){
 // rutan ligger ovanpå passet; vanliga rutor ligger under passet
 function dlgOver(){const bg=document.getElementById('dlg-bg');bg.classList.add('over');const off=()=>{if(!bg.classList.contains('show')){bg.classList.remove('over');document.getElementById('dlg').innerHTML='';clearInterval(t)}},t=setInterval(off,500);}
 
+/* ─── Uppdatering (bara Android-appen) ───
+   Frågar GitHub efter senaste versionen, högst var sjätte timme. IronUpdatePlugin.java laddar ner och öppnar installationen. */
+let UPD=IS_APP&&Capacitor.registerPlugin?Capacitor.registerPlugin('IronUpdate'):null;
+const upd={v:0,nw:0,st:'',pct:0}; // st: '' | access | load | ready | fail
+const updNew=()=>!!UPD&&upd.v>0&&upd.nw>upd.v;
+async function updCheck(force){
+  if(!UPD)return;
+  const get=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},old=updNew();
+  let ok=true;
+  try{
+    upd.v=(await UPD.status()).version;upd.nw=get('updV');
+    if(force||Date.now()-get('updAt')>216e5){
+      const r=await fetch('https://api.github.com/repos/cruzin4bruzinrl-code/Ironsplit/releases/tags/android',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+      const v=r.ok&&+((String((await r.json()).name).match(/version 1\.(\d+)/)||[])[1]);
+      if(!v)throw new Error('svar');
+      upd.nw=v;try{localStorage.setItem('updV',v);localStorage.setItem('updAt',Date.now())}catch(e){}
+    }
+  }catch(e){ok=false}
+  if(force){if(updNew())openUpd();else toast(ok?'Du har den senaste versionen':'Kunde inte söka. Kontrollera nätet.')}
+  if((old!==updNew()||force)&&(tab==='today'||tab==='settings')&&!coIsOpen&&!typing())render();
+}
+if(UPD)UPD.addListener('progress',p=>{upd.pct=p.pct;const b=document.getElementById('upd-p');if(b){b.textContent=p.pct+' %';document.getElementById('upd-b').style.width=p.pct+'%'}});
+setTimeout(updCheck);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(upd.st==='access')updGo(true);else updCheck()});
+function openUpd(){if(upd.st==='access'||upd.st==='fail')upd.st='';updDlg()}
+function updDlg(){
+  const T={'':['Ny version av IronSplit','Dina pass, din mat och dina inställningar ligger kvar.','<button class="pri" onclick="updGo()">Uppdatera nu</button>'],
+    access:['Tillåt uppdateringar','Det här behövs bara första gången.','<button class="pri" onclick="updAccess()">Öppna inställningen</button>'],
+    load:['Laddar ner','Låt appen vara öppen tills det är klart.',''],
+    ready:['Klar att installera','Tryck på knappen och godkänn med Uppdatera eller Installera.','<button class="pri" onclick="updInstall()">Installera</button>'],
+    fail:['Det gick inte','Kontrollera nätet och att det finns ledigt utrymme i telefonen. Appen fungerar som förut.','<button class="pri" onclick="updGo()">Försök igen</button>']}[upd.st];
+  openDlg(`<div class="sh-top" id="upd-dlg"><div><div class="sh-t">${T[0]}</div></div><button class="sh-x" onclick="closeDlg()">${upd.st==='load'?'Dölj':'Inte nu'}</button></div><p class="sh-p" role="status">${T[1]}</p>
+    ${upd.st==='access'?'<ol class="co-steps" style="margin-top:.9rem"><li><span>Tryck på knappen här under.</span></li><li><span>Slå på <b>Tillåt från den här källan</b>.</span></li><li><span>Gå tillbaka hit, så fortsätter det av sig självt.</span></li></ol>':''}
+    ${upd.st==='load'?`<div class="upd"><i id="upd-b" style="width:${upd.pct}%"></i></div><p class="center" id="upd-p">${upd.pct} %</p>`:''}
+    ${T[2]?`<div class="sh-btns">${T[2]}</div>`:''}`);
+}
+const updShow=st=>{upd.st=st;if(document.querySelector('#dlg-bg.show #upd-dlg'))updDlg()};
+async function updAccess(){try{await UPD.openAccess()}catch(e){toast('Inställningen gick inte att öppna')}}
+async function updGo(back){
+  if(upd.st==='load')return;
+  try{
+    if(!(await UPD.status()).allowed){if(!back)updShow('access');return}
+    upd.pct=0;updShow('load');await UPD.download();updShow('ready');
+    if(!document.hidden&&document.querySelector('#dlg-bg.show #upd-dlg'))updInstall();
+  }catch(e){updShow('fail')}
+}
+async function updInstall(){try{await UPD.install()}catch(e){updShow('fail')}}
+
 /* ─── Kroppen bakom skärmarna ───
    En enda kropp för hela appen: o.w = muskler (1 jobbar, mindre = hjälper), o.m = full | mid | zoom, o.o = synlighet. Utan o göms den. */
 const M_BACK=new Set(['rdelt','cuff','tri','forex','back','rhomb','traps','lowback','glute','abduct','ham','calf','soleus']);
@@ -3125,7 +3176,7 @@ function viewToday(){
       open:1})
     :heroCard({kick:'Idag',t:'Allt klart',sub:'Bra jobbat. Sov 7–9 timmar, det är då musklerna växer.',open:1});
   return `<div class="fillv">${hero}
-    ${a?`<div class="rows tip"><button class="rw" onclick="openAdvice()">${IC.chat.replace('<svg','<svg class="ic"')}<span>${escH(a.t)}<small>Förslag från din tränare</small></span>${go1.replace('<svg','<svg class="go"')}</button></div>`:''}
+    ${updNew()?`<div class="rows tip"><button class="rw" onclick="openUpd()">${icImg('install')}<span>Ny version finns<small>Tryck för att uppdatera</small></span>${go1.replace('<svg','<svg class="go"')}</button></div>`:a?`<div class="rows tip"><button class="rw" onclick="openAdvice()">${IC.chat.replace('<svg','<svg class="ic"')}<span>${escH(a.t)}<small>Förslag från din tränare</small></span>${go1.replace('<svg','<svg class="go"')}</button></div>`:''}
     <div class="rows"><button class="rw" onclick="openToday()">${icImg('done')}<span>Hela dagen</span><em>${items.filter(x=>x.ok).length} av ${items.length} klart</em>${go1.replace('<svg','<svg class="go"')}</button></div></div>`;
 }
 const kcalLeft=()=>{const k=dayTargets().kcal-dayEaten().kcal;return `<span class="kc"><b>${kcalTxt(Math.abs(k))}</b>${k>=0?'kcal kvar idag':'kcal över idag'}</span>`};
@@ -3740,6 +3791,7 @@ function viewSettings(){
       <div class="row" style="margin-top:.8rem"><button class="btn pri" onclick="exportData()">Spara kopia</button><button class="btn sec" onclick="document.getElementById('imp').click()">Läs in kopia</button></div>
       <input type="file" id="imp" accept="application/json,.json" style="display:none" onchange="importData(this.files[0])">
       ${installEvt&&!standalone()?`<button class="btn sec full" style="margin-top:.6rem" onclick="installApp()">${icImg('install','in')} Installera på hemskärmen</button>`:''}</div>
+    ${UPD?`<h2>Uppdatering</h2><button class="btn full" onclick="${updNew()?'openUpd()':'updCheck(true)'}">${updNew()?'Ny version finns – uppdatera':'Sök efter ny version'}</button><p class="small center" style="margin-top:.5rem">Du har version 1.${upd.v}</p>`:''}
     <div class="list school" style="margin-top:2rem"><details><summary>Mer inställningar</summary><div>
       <div class="set" style="padding-top:0;border-top:none"><button class="switch" role="switch" aria-checked="${!!S.voice}" onclick="S.voice=!S.voice;save();render()"><span><span class="set-t">Läs upp instruktionerna</span><p>Telefonen säger vad du ska göra under passet.</p></span><i></i></button></div>
       <div class="set"><label for="s-st">Programmet startade</label><p>Styr vilken vecka av 8 du är på.</p><input class="inp" id="s-st" type="date" value="${S.start}" onchange="if(this.value){S.start=mondayOf(parseD(this.value));save();render()}"></div>
