@@ -3923,7 +3923,8 @@ async function installApp(){if(!installEvt)return;installEvt.prompt();await inst
 const standalone=()=>matchMedia('(display-mode: standalone)').matches;
 
 // det tecknade utseendet är borta; mörkt är grunden, ljust finns kvar under Inställningar
-if(S.theme!=='light')S.theme='dark';
+if(!S.themeV){S.theme='dark';S.themeV=1} // ljust var standard förr och låg sparat; byts en gång, sedan gäller användarens val
+else if(S.theme!=='light')S.theme='dark';
 if(S.uiV&&S.uiV<8)S.uiV=8;
 
 save();render();
