@@ -3,7 +3,7 @@
   "appName": "IronSplit",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#0B0D12"
+    "backgroundColor": "#090707"
   },
   "plugins": {
     "SystemBars": {

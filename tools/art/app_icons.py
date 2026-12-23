@@ -1,67 +1,51 @@
-"""Appikonen och startskärmen av tvillingen och himlen (samma bilder som i appen).
-Skriver icon-192/512, icon-maskable-512, apple-touch-icon, Androids mipmap-ikoner och splash.png.
-Kör: python tools/art/app_icons.py"""
-import glob
-from PIL import Image, ImageDraw, ImageOps
+"""Appikonen: kroppens överkropp ur assets/body.js i appens färger.
+Skriver icon-192/512, icon-maskable-512, apple-touch-icon och Androids mipmap-ikoner.
+Startskärmen är ikonen på mörk botten (styles.xml), den behöver inga egna bilder.
+Kör: python tools/art/app_icons.py  (ritar med Chrome)"""
+import glob, json, os, subprocess, tempfile
+from PIL import Image, ImageDraw
 
-SKY = Image.open('tools/art/original/scene_day.jpg').convert('RGB')
+CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 RES = 'android/app/src/main/res/'
+BG = '#090707'
+SRC = open('assets/body.js', encoding='utf8').read()
+FRONT = json.loads(SRC[SRC.index('window.BODY=') + 12:].strip().rstrip(';'))['m']['f']
+# starkast på bröstet och axlarna, svagare ut mot armarna; samma färger som i appen
+FILL = {'chest': '#FF5A36', 'deltoids': '#FF5A36', 'abs': '#FF5A36', 'obliques': '#B53A20', 'biceps': '#B53A20',
+        'trapezius': '#B53A20', 'neck': '#5A4640', 'triceps': '#5A4640', 'forearm': '#5A4640', 'head': '#5A4640', 'hair': '#5A4640'}
 
-def bust(sex='m', pose='flex'):
-    t = Image.open(f'assets/twin/twin_{sex}_{pose}.webp').convert('RGBA')
-    return t.crop((0, 0, t.width, int(t.height * .6)))  # huvud, armar och bröst
+def torso(side, size=1024):
+    """Kvadrat runt bröst och mage; side = utsnittets bredd i kroppens koordinater."""
+    cx, cy, s, stroke = 362, 476, side, 6
+    paths = ''.join(f'<path d="{d}" fill="{FILL[k]}"/>' for k, d in FRONT.items() if k in FILL)
+    rect = f'<rect x="{cx-s/2}" y="{cy-s/2}" width="{s}" height="{s}" fill='
+    glow = f'{rect}"{BG}"/>{rect}"url(#g)"/>'
+    svg = (f'<style>*{{margin:0}}svg{{display:block}}</style><svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="{cx-s/2} {cy-s/2} {s} {s}">'
+           f'<defs><radialGradient id="g" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#4A1A10"/><stop offset="1" stop-color="{BG}"/></radialGradient></defs>'
+           f'{glow}<g stroke="{BG}" stroke-width="{stroke}">{paths}</g></svg>')
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+        h, o = os.path.join(t, 'i.html'), os.path.join(t, 'o.png'); open(h, 'w', encoding='utf8').write(svg)
+        subprocess.run([CHROME, '--headless=new', f'--user-data-dir={t}/p', '--hide-scrollbars', '--force-device-scale-factor=1',
+                        f'--window-size={size},{size}', f'--screenshot={o}', 'file:///' + h.replace('\\', '/')],
+                       check=True, capture_output=True)
+        return Image.open(o).convert('RGBA').copy()
 
-def art(size, pad=0.0, bg=True):
-    """Kvadrat: himmel och tvillingens överkropp; pad = andel kant som lämnas tom (maskerbara ikoner)."""
-    out = Image.new('RGBA', (size, size), (0, 0, 0, 0))
-    if bg: out.paste(ImageOps.fit(SKY.crop((0, 0, 1024, 760)), (size, size)), (0, 0))
-    b = bust(); inner = size * (1 - 2 * pad)
-    s = min(inner * .96 / b.width, inner * .9 / b.height)
-    b = b.resize((round(b.width * s), round(b.height * s)), Image.LANCZOS)
-    # utan bakgrund (adaptiv förgrund) står bysten på nederkanten, annars svävar den avklippt i luften
-    bottom = size if not bg else size - round(size * pad) + (round(size * .02) if not pad else 0)
-    out.alpha_composite(b, ((size - b.width) // 2, bottom - b.height))
-    return out
-
-def rounded(im, r):
-    m = Image.new('L', im.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, im.width - 1, im.height - 1), r, fill=255)
-    im = im.copy(); im.putalpha(m); return im
-
-def circle(im):
-    m = Image.new('L', im.size, 0); ImageDraw.Draw(m).ellipse((0, 0, im.width - 1, im.height - 1), fill=255)
+def masked(im, shape):
+    m = Image.new('L', im.size, 0); d = ImageDraw.Draw(m); b = (0, 0, im.width - 1, im.height - 1)
+    d.ellipse(b, fill=255) if shape == 'circle' else d.rounded_rectangle(b, im.width * .225, fill=255)
     im = im.copy(); im.putalpha(m); return im
 
 if __name__ == '__main__':
-    big = art(1024)
-    rounded(big, 230).resize((512, 512), Image.LANCZOS).save('icon-512.png')
-    rounded(big, 230).resize((192, 192), Image.LANCZOS).save('icon-192.png')
-    art(1024, pad=.1).convert('RGB').resize((512, 512), Image.LANCZOS).save('icon-maskable-512.png')
-    big.convert('RGB').resize((180, 180), Image.LANCZOS).save('apple-touch-icon.png')
+    def save(im, n, p): im.resize((n, n), Image.LANCZOS).save(p, optimize=True)
+    big, web, fg = torso(460), torso(575), torso(690)  # maskerbar: säker zon 80 %; adaptiv: telefonen visar mittersta 2/3
+    save(masked(big, 'rounded'), 512, 'icon-512.png')
+    save(masked(big, 'rounded'), 192, 'icon-192.png')
+    save(web.convert('RGB'), 512, 'icon-maskable-512.png')
+    save(big.convert('RGB'), 180, 'apple-touch-icon.png')
     for p in glob.glob(RES + 'mipmap-*dpi/ic_launcher.png'):
         n = Image.open(p).width
-        rounded(big, 230).resize((n, n), Image.LANCZOS).save(p)
-        circle(big).resize((n, n), Image.LANCZOS).save(p.replace('ic_launcher.png', 'ic_launcher_round.png'))
-    # adaptiv ikon: förgrunden ligger i mitten (säker zon 66 %), bakgrunden är himmelsfärg
+        save(masked(big, 'rounded'), n, p)
+        save(masked(big, 'circle'), n, p.replace('ic_launcher.png', 'ic_launcher_round.png'))
     for p in glob.glob(RES + 'mipmap-*dpi/ic_launcher_foreground.png'):
-        n = Image.open(p).width
-        art(1024, pad=.15, bg=False).resize((n, n), Image.LANCZOS).save(p)
-    # startskärm: himlen med tvillingen som vinkar i mitten
-    wave = Image.open('assets/twin/twin_m_wave.webp').convert('RGBA')
-    for p in glob.glob(RES + 'drawable*/splash.png'):
-        w, h = Image.open(p).size
-        sp = ImageOps.fit(SKY, (w, h), centering=(.5, .7)).convert('RGBA')
-        s = h * .42 / wave.height
-        t = wave.resize((round(wave.width * s), round(wave.height * s)), Image.LANCZOS)
-        sp.alpha_composite(t, ((w - t.width) // 2, round(h * .78) - t.height))
-        sp.convert('RGB').save(p)
-    # liten rund ansiktsbild till logotypen i appens sidhuvud
-    for sex in 'mf':
-        t = Image.open(f'assets/twin/twin_{sex}_idle.webp').convert('RGBA')
-        import numpy as np
-        al = np.asarray(t.getchannel('A')) > 128; ys, xs = np.nonzero(al); top, H = ys.min(), ys.max() - ys.min()
-        side = int(H * .27); band = al[top + int(H * .04):top + int(H * .14)]  # huvudets mitt: pixlarna i höjd med ansiktet
-        cx = int(np.nonzero(band)[1].mean())
-        head = t.crop((cx - side // 2, top - int(H * .02), cx + side // 2, top - int(H * .02) + side))
-        bg = ImageOps.fit(SKY.crop((0, 0, 1024, 700)), head.size).convert('RGBA'); bg.alpha_composite(head)
-        circle(bg).resize((128, 128), Image.LANCZOS).save(f'assets/twin/face_{sex}.webp', quality=88)
+        save(fg.convert('RGB'), Image.open(p).width, p)
     print('klart')
