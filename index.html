@@ -532,10 +532,11 @@ details.rec summary{cursor:pointer}
 .scan.show{display:flex}
 .scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .scan-box{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);width:78%;max-width:340px;height:10rem;border-radius:1.4rem;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 2000px rgba(0,0,0,.5);transition:box-shadow .2s}
-.ok-mark{position:absolute;left:50%;top:50%;width:3.4rem;height:3.4rem;margin:-1.7rem 0 0 -1.7rem;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;opacity:0}
-.scan.ok .scan-box{box-shadow:0 0 0 3px #6FD39A,0 0 0 2000px rgba(0,0,0,.5)}
-.scan.ok .ok-mark{animation:tick .3s ease-out forwards}
-@keyframes tick{from{opacity:1}to{opacity:1;stroke-dashoffset:0}}
+.scan.ok :is(.scan-box,.scan-ui){visibility:hidden}
+/* appen: kameran ligger bakom sidan, så allt utom skannern måste vara genomskinligt */
+html.cam,html.cam .scan{background:none}
+html.cam body::before,html.cam body>:not(#scan,#ras,#toast){opacity:0!important}
+html.cam :is(#scan-v,.scan-info){display:none}
 .scan-ui{position:absolute;left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));display:grid;gap:.6rem;color:#fff}
 .scan-msg{text-align:center;font-weight:700;font-size:1.1rem;text-shadow:0 1px 6px #000}
 .scan-info{display:block;font-weight:400;font-size:.88rem;opacity:.8}
@@ -633,6 +634,11 @@ html[data-size=xstor] :is(.co-set .gap){min-height:0}
 
 /* ─── ljusrastret: prickar av ljus läser av varan och smälter ihop till svaret ─── */
 .ras{position:fixed;inset:0;z-index:130;overflow:hidden;background:radial-gradient(75% 45% at 50% 38%,var(--glow),transparent 78%),var(--bg);visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .3s}
+/* över kameran: bara prickarna tills koden är läst, sedan tonas bilden ner */
+.ras{color:var(--ink)}
+.ras.live{background:rgba(9,7,7,0);pointer-events:none;transition:background-color .4s}
+.ras.live.lock{background:rgba(9,7,7,.8);pointer-events:auto}
+.ras.live:not(.lock) :is(.ras-m,.btn){display:none}
 .ras.show{visibility:visible;opacity:1;transition:opacity .2s}
 .ras img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.4}
 .ras img[hidden]{display:none}
@@ -676,7 +682,7 @@ html[data-size=xstor] .tab{font-size:.68rem}
 <div class="coach-ov" id="coach" role="dialog" aria-modal="true" aria-label="Tränarläge"></div>
 <div class="sheet-bg" id="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="sheet-bg" id="dlg-bg" onclick="if(event.target===this)closeDlg()"><div class="sheet" id="dlg" role="dialog" aria-modal="true"></div></div>
-<div class="scan" id="scan" onclick="tapFocus(event)"><video id="scan-v" playsinline muted autoplay></video><span class="scan-ring" id="scan-ring"></span><div class="scan-box" aria-hidden="true"><svg class="ok-mark" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+<div class="scan" id="scan" onclick="tapFocus(event)"><video id="scan-v" playsinline muted autoplay></video><span class="scan-ring" id="scan-ring"></span><div class="scan-box" aria-hidden="true"></div>
   <div class="scan-ui"><div class="scan-msg"><span id="scan-msg">Startar kameran…</span><small class="scan-info">Tryck på bilden för att fokusera<br><span id="scan-info"></span></small></div>
   <div class="scan-tools"><div class="scan-zoom" id="scan-zoom" hidden></div><button class="scan-lamp" id="scan-torch" hidden aria-pressed="false" onclick="setTorch(!scanTorch)">Släck lampan</button></div>
   <div class="scan-row"><input id="scan-code" type="number" inputmode="numeric" placeholder="Eller skriv streckkoden" aria-label="Streckkod"><button onclick="manualCode()">Sök</button></div>
@@ -1830,38 +1836,56 @@ function localCode(code){
   const k=codeKey(code);
   return [...(S.pantry||[]),...(S.recent||[])].find(x=>x.code&&codeKey(x.code)===k)||null;
 }
-/* I Android-appen: Googles egen skanner (ML Kit) – samma teknik som Lifesum. I webbläsaren: kameran nedan. */
+/* En enda skanner: vår egen skärm med ljusrastret. I Android-appen ligger kameran bakom sidan och ML Kit läser koden,
+   i webbläsaren används videon och startScanWeb nedan. */
 const IS_APP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 function appScanner(){const C=window.Capacitor;return C&&((C.Plugins&&C.Plugins.BarcodeScanner)||(C.registerPlugin&&C.registerPlugin('BarcodeScanner')))}
+let scanNat=null; // ML Kit-pluginen medan den kör
 async function startScan(cb){
-  if(!IS_APP)return startScanWeb(cb);
-  const BS=appScanner();if(!BS)return startScanWeb(cb);
-  scanCb=cb;
+  stopScan();
+  scanCb=cb;scanLast='';scanTorch=false;scanTick=0;detector=null;zxReader=null;camCap={};const sess=++scanSess;
+  const $=id=>document.getElementById(id);
+  $('scan-code').value='';$('scan-torch').hidden=true;$('scan-zoom').hidden=true;$('scan-info').textContent='';$('scan-msg').textContent='Startar kameran…';
+  $('scan').classList.remove('seen','ok');$('scan').classList.add('show');
+  raster({live:true,cancel:stopScan});
+  const BS=IS_APP&&appScanner();if(!BS)return startScanWeb();
+  scanNat=BS;
   try{
-    let ok=(await BS.isGoogleBarcodeScannerModuleAvailable()).available;
-    if(!ok){
-      toast('Laddar ner Googles skanner – första gången tar det en stund');
-      await BS.installGoogleBarcodeScannerModule();
-      for(let i=0;i<60&&!ok;i++){await new Promise(r=>setTimeout(r,1000));ok=(await BS.isGoogleBarcodeScannerModuleAvailable()).available}
-      if(!ok)throw new Error('module');
-    }
-    const {barcodes}=await BS.scan({formats:['EAN_13','EAN_8','UPC_A','UPC_E'],autoZoom:true});
-    const b=(barcodes||[])[0],c=String(b&&(b.rawValue||b.displayValue)||'').replace(/\D/g,'');
-    if(!c)return;
-    if(!codeOk(c)){toast('Koden lästes fel – försök igen');return}
-    const el=document.getElementById('scan');el.classList.add('show','ok');document.getElementById('scan-msg').textContent='Hämtar innehållet…';
-    gotCode(c);
-  }catch(e){
-    if(/cancel/i.test(String(e&&e.message||e)))return; // användaren stängde skannern
-    startScanWeb(cb); // reserv: kameran i appen
-  }
+    await BS.removeAllListeners();
+    await BS.addListener('barcodesScanned',e=>{if(sess===scanSess)natRead(e.barcodes||[])});
+    await BS.startScan({formats:['EAN_13','EAN_8','UPC_A','UPC_E'],lensFacing:'BACK',resolution:2}); // 1080p, små koder syns bättre
+  }catch(e){if(sess===scanSess){BS.stopScan().catch(()=>{});scanNat=null;startScanWeb()}return} // reserv: kameran i sidan
+  if(sess!==scanSess)return;
+  document.documentElement.classList.add('cam');scanOn=true;$('scan-msg').textContent=SCAN_TIP;
+  try{
+    // 2× gör att förpackningen hålls på ett avstånd där kameran hinner fokusera
+    let z=2;try{z=+localStorage.getItem('scanZoom')||2}catch(e){}
+    camCap.zoom={min:(await BS.getMinZoomRatio()).zoomRatio,max:(await BS.getMaxZoomRatio()).zoomRatio};
+    const lamp=(await BS.isTorchAvailable()).available;if(sess!==scanSess)return;
+    $('scan-torch').hidden=!lamp;torchBtn();zoomBtns(z);await setZoom(camZoom);
+  }catch(e){}
 }
-async function startScanWeb(cb){
-  scanCb=cb;scanLast='';scanTorch=false;scanTick=0;detector=null;zxReader=null;const sess=++scanSess;
-  const el=document.getElementById('scan'),msg=document.getElementById('scan-msg'),v=document.getElementById('scan-v');
-  document.getElementById('scan-code').value='';document.getElementById('scan-torch').hidden=true;document.getElementById('scan-zoom').hidden=true;
-  el.classList.remove('seen','ok');el.classList.add('show');msg.textContent='Startar kameran…';
-  document.getElementById('scan-info').textContent='';
+/* ML Kit ger koden först när den lästs lika tio gånger. Efteråt följer prickarna med om förpackningen rör sig. */
+function natRead(list){
+  const L=list.map(x=>({c:String(x.rawValue||'').replace(/\D/g,''),q:quadOf(x.cornerPoints)})).filter(x=>codeOk(x.c));
+  if(!scanOn){const t=L.find(x=>x.c===scanLast);if(t&&t.q&&RAS&&RAS.track)RAS.track(t.q);return}
+  if(!L.length)return;
+  // flera koder i bild: ta den närmast rutans mitt
+  const m=boxQuad(),off=x=>x.q?Math.hypot(x.q[0].x+x.q[2].x-m[0].x-m[2].x,x.q[0].y+x.q[2].y-m[0].y-m[2].y):1e6,b=L.sort((a,b)=>off(a)-off(b))[0];
+  scanLast=b.c;scanOn=false;navigator.vibrate&&navigator.vibrate(60);gotCode(b.c,b.q);
+}
+/* Kodens fyra hörn på skärmen, eller null om de inte går att lita på */
+function quadOf(p){
+  if(!p||p.length<4)return null;
+  const d=devicePixelRatio||1,q=p.slice(0,4).map(a=>({x:a[0]/d,y:a[1]/d})),w=Math.hypot(q[1].x-q[0].x,q[1].y-q[0].y),cx=(q[0].x+q[2].x)/2,cy=(q[0].y+q[2].y)/2;
+  if(!(w>40&&w<innerWidth*1.4&&cx>0&&cx<innerWidth&&cy>0&&cy<innerHeight))return null;
+  // ibland rapporteras bara en smal remsa: gör den minst en tredjedel så hög som bred
+  const hx=q[3].x-q[0].x,hy=q[3].y-q[0].y,h=Math.hypot(hx,hy),k=(Math.max(h,w*.35)-h)/2,nx=-(q[1].y-q[0].y)/w*k,ny=(q[1].x-q[0].x)/w*k;
+  return[{x:q[0].x-nx,y:q[0].y-ny},{x:q[1].x-nx,y:q[1].y-ny},{x:q[2].x+nx,y:q[2].y+ny},{x:q[3].x+nx,y:q[3].y+ny}];
+}
+function boxQuad(){const r=document.querySelector('.scan-box').getBoundingClientRect(),x=r.width*.08,y=r.height*.14;return[{x:r.left+x,y:r.top+y},{x:r.right-x,y:r.top+y},{x:r.right-x,y:r.bottom-y},{x:r.left+x,y:r.bottom-y}]}
+async function startScanWeb(){
+  const sess=scanSess,msg=document.getElementById('scan-msg'),v=document.getElementById('scan-v');
   /* Läsaren förbereds medan kameran startar */
   const prep=(async()=>{
     if('BarcodeDetector' in window){
@@ -1885,6 +1909,7 @@ async function startScanWeb(cb){
     {audio:false,video:{facingMode:{ideal:'environment'},...CAM_SIZE,advanced:[{focusMode:'continuous'}]}},
     {video:{facingMode:'environment'}}].filter(Boolean);
   for(const c of tries){try{scanStream=await navigator.mediaDevices.getUserMedia(c);break}catch(e){scanStream=null}}
+  if(sess!==scanSess){if(scanStream&&!document.getElementById('scan').classList.contains('show')){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}return}
   if(!scanStream){msg.textContent='Kameran gick inte att starta. Tillåt kameran eller skriv siffrorna under streckkoden.';return}
   if(!camId)await pickMainCamera();
   v.srcObject=scanStream;try{await v.play()}catch(e){}
@@ -1960,14 +1985,19 @@ async function tuneCamera(){
   let zPref=1;try{zPref=+localStorage.getItem('scanZoom')||1}catch(e){}
   if(camCap.zoom&&camCap.zoom.max>=1)camZoom=Math.max(camCap.zoom.min||1,Math.min(zPref,camCap.zoom.max));
   scanTorch=!!camCap.torch;document.getElementById('scan-torch').hidden=!camCap.torch;torchBtn();
-  const zs=camCap.zoom?[1,2,3,4].filter(z=>z>=(camCap.zoom.min||1)&&z<=camCap.zoom.max):[],zb=document.getElementById('scan-zoom');
-  zb.hidden=zs.length<2;zb.innerHTML=zs.map(z=>`<button aria-pressed="${z===camZoom}" onclick="setZoom(${z})">${z}×</button>`).join('');
+  zoomBtns(camZoom);
   await camApply();
   const st=t.getSettings?t.getSettings():{};
   document.getElementById('scan-info').textContent=[st.width&&st.height?st.width+'×'+st.height:'',st.focusMode?'fokus: '+st.focusMode:'',st.zoom?'zoom '+(Math.round(st.zoom*10)/10)+'×':''].filter(Boolean).join(' · ');
 }
+function zoomBtns(z){
+  if(camCap.zoom)camZoom=Math.max(camCap.zoom.min||1,Math.min(z,camCap.zoom.max));
+  const zs=camCap.zoom?[1,2,3,4].filter(z=>z>=(camCap.zoom.min||1)&&z<=camCap.zoom.max):[],zb=document.getElementById('scan-zoom');
+  zb.hidden=zs.length<2;zb.innerHTML=zs.map(z=>`<button aria-pressed="${z===camZoom}" onclick="setZoom(${z})">${z}×</button>`).join('');
+}
 async function setZoom(z){
   camZoom=z;try{localStorage.setItem('scanZoom',z)}catch(e){}document.querySelectorAll('#scan-zoom button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===z+'×'));
+  if(scanNat)return scanNat.setZoomRatio({zoomRatio:z}).catch(()=>{});
   scanLastFocus=0;await camApply();
 }
 /* Hittas ingen kod på en stund: be kameran fokusera om mitt i rutan (många Android-kameror fastnar annars) */
@@ -1982,7 +2012,7 @@ async function autoRefocus(){
   clearTimeout(camFocusT);camFocusT=setTimeout(()=>{if(scanOn)camApply()},1200);
 }
 function torchBtn(){const b=document.getElementById('scan-torch');b.textContent=scanTorch?'Släck lampan':'Tänd lampan';b.setAttribute('aria-pressed',scanTorch)}
-async function setTorch(on){scanTorch=!!on;torchBtn();await camApply()}
+async function setTorch(on){scanTorch=!!on;torchBtn();if(scanNat)return scanNat[on?'enableTorch':'disableTorch']().catch(()=>{});await camApply()}
 /* Tryck på bilden för att fokusera där */
 async function tapFocus(ev){
   if(!scanStream||ev.target.closest('.scan-ui'))return;
@@ -2000,44 +2030,60 @@ function onRead(raw){
   scanLastHit=Date.now();
   const el=document.getElementById('scan');
   if(c!==scanLast){scanLast=c;el.classList.add('seen');document.getElementById('scan-msg').textContent='Håll stilla…';return}
-  scanOn=false;el.classList.add('ok');navigator.vibrate&&navigator.vibrate(60);gotCode(c);
+  scanOn=false;navigator.vibrate&&navigator.vibrate(60);gotCode(c);
 }
 function manualCode(){
   const c=document.getElementById('scan-code').value.replace(/\D/g,'');
   if(c.length<8){toast('Skriv hela streckkoden');return}
   if(!codeOk(c)){toast('Siffrorna stämmer inte – kontrollera koden');return}
-  scanOn=false;gotCode(c);
+  document.activeElement.blur();scanOn=false;gotCode(c);
 }
 /* ─── Ljusrastret ───
-   raster({img|code,msg,cancel}) visar prickarna. done(t,s) låter dem smälta ihop till ett kort med svaret, stop() tonar bort.
+   raster({live}) ligger genomskinligt över kameran; lock(kod,hörn) formar prickarna till streckkodens staplar där den är i bilden och
+   track(hörn) låter dem följa med. raster({img,msg}) läser ett foto. done(t,s) låter dem smälta ihop till ett kort med svaret, stop() tonar bort.
    .off blir sant om användaren avbryter; då ska svaret kastas. */
 let RAS=null;
 function rasCancel(){const R=RAS;if(!R)return;R.off=true;R.stop();R.cancel&&R.cancel()}
-function raster({img,code,msg,cancel}){
+/* Streckkodens riktiga staplar, 1 = svart (EAN-13/UPC-A: 95 delar, EAN-8: 67) */
+function eanBars(c){
+  const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'],R=d=>L[d].replace(/./g,x=>1-x),G=d=>[...R(d)].reverse().join('');
+  if(c.length===8)return'101'+[...c.slice(0,4)].map(d=>L[d]).join('')+'01010'+[...c.slice(4)].map(R).join('')+'101';
+  c=c.padStart(13,'0').slice(-13);const P=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'][c[0]];
+  return'101'+[...c.slice(1,7)].map((d,i)=>P[i]==='L'?L[d]:G(d)).join('')+'01010'+[...c.slice(7)].map(R).join('')+'101';
+}
+function raster({img,live,msg='',cancel}){
   if(RAS)RAS.stop();
   const el=document.getElementById('ras'),im=el.querySelector('img'),cv=el.querySelector('canvas'),card=el.querySelector('.ras-r'),x=cv.getContext('2d');
   const still=document.documentElement.classList.contains('fx-off')||matchMedia('(prefers-reduced-motion:reduce)').matches;
-  el.querySelector('.ras-m').textContent=msg;card.classList.remove('on');im.hidden=!img;if(img)im.src=img;else im.removeAttribute('src');
+  el.querySelector('.ras-m').textContent=msg;card.classList.remove('on');el.classList.remove('lock');el.classList.toggle('live',!!live);live?el.dataset.theme='dark':el.removeAttribute('data-theme');im.hidden=!img;if(img)im.src=img;else im.removeAttribute('src');
   el.classList.add('show');
   const W=innerWidth,H=innerHeight,q=Math.min(2,devicePixelRatio||1),g=13,cols=Math.ceil(W/g),rows=Math.ceil(H/g),P=[];
   cv.width=W*q;cv.height=H*q;x.scale(q,q);
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)P.push({x:(i+.5)*g,y:(j+.5)*g,on:0,s:Math.random()});
-  if(code){ // siffrorna blir staplar mitt i bilden
-    const bw=Math.min(cols-4,26),x0=Math.round((cols-bw)/2),y0=Math.round(rows*.3),y1=y0+11;
-    for(let i=0;i<bw;i++)if(i===0||i===bw-1||(+code[(i>>1)%code.length]+i*3)%5<3)for(let j=y0;j<y1;j++)P[j*cols+x0+i].on=1}
+  if(live){ // sök: prickarna i rutan pulserar, inga prickar över knapparna
+    const r=document.querySelector('.scan-box').getBoundingClientRect();
+    for(const p of P)if(p.x>r.left&&p.x<r.right&&p.y>r.top&&p.y<r.bottom)p.on=.7}
   else if(img)im.decode().then(()=>{ // fotot: prickarna lyser där det finns kanter, alltså text och former
     const c=document.createElement('canvas');c.width=cols;c.height=rows;const k=c.getContext('2d'),s=Math.max(cols/im.naturalWidth,rows/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;
     k.drawImage(im,(cols-w)/2,(rows-h)/2,w,h);const d=k.getImageData(0,0,cols,rows).data,l=n=>d[n*4]*.3+d[n*4+1]*.6+d[n*4+2]*.1,e=P.map((_,n)=>n%cols<cols-1&&n<cols*(rows-1)?Math.abs(l(n)-l(n+1))+Math.abs(l(n)-l(n+cols)):0),m=[...e].sort((a,b)=>a-b)[Math.floor(e.length*.96)]||1;
     P.forEach((p,n)=>p.on=Math.min(1,e[n]/m))}).catch(()=>{});
   const rgb=c=>{x.fillStyle=c;const h=x.fillStyle;return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))},A=rgb(getComputedStyle(el).getPropertyValue('--accent').trim()),B=[255,217,201];
   const C=Array.from({length:12},(_,i)=>`rgb(${A.map((v,k)=>Math.round(v+(B[k]-v)*i/11)).join()})`),cl=v=>Math.max(0,Math.min(1,v)),es=v=>v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2;
-  const t0=performance.now();let raf=0,tm=0;
+  let t0=performance.now(),raf=0,tm=0,lk=0,Q=null,T=null,rb=1.4;
   const R={off:false,cancel,
+    lock(code,q){
+      el.querySelector('.ras-m').textContent='Hämtar varan';el.classList.add('lock');
+      const b=eanBars(code),on=[...b].map((v,i)=>v==='1'?i:-1).filter(i=>i>=0),n=on.length,N=P.length;
+      T=q;Q=q.map(p=>({...p}));rb=Math.max(.8,Math.hypot(q[1].x-q[0].x,q[1].y-q[0].y)/b.length*.6);
+      const o=P.map((_,i)=>i).sort((a,b)=>P[a].x-P[b].x); // vänster prick till vänster stapel, så att de inte korsar varandra
+      o.forEach((k,i)=>{const j=Math.floor(i*n/N),i0=Math.ceil(j*N/n),m=Math.ceil((j+1)*N/n)-i0;P[k].u=(on[j]+.5)/b.length;P[k].v=(i-i0+.5)/m});
+      lk=t0=performance.now()},
+    track(q){T=q},
     async done(t,s){
       const wait=ms=>new Promise(r=>setTimeout(r,ms));
       card.querySelector('b').textContent=t;card.querySelector('span').textContent=s;
       if(!still){
-        await wait(Math.max(0,700-(performance.now()-t0)));if(R.off)return;
+        await wait(Math.max(0,(lk?1100:700)-(performance.now()-t0)));if(R.off)return;
         const b=card.getBoundingClientRect(),n=Math.ceil(Math.sqrt(P.length*b.width/b.height)),m=Math.ceil(P.length/n);
         P.forEach((p,i)=>{p.tx=b.left+(i%n+.5)/n*b.width;p.ty=b.top+(Math.floor(i/n)+.5)/m*b.height});tm=performance.now();await wait(650);if(R.off)return}
       el.querySelector('.ras-m').textContent='Klart';card.classList.add('on');navigator.vibrate&&navigator.vibrate(15);await wait(800)},
@@ -2046,18 +2092,24 @@ function raster({img,code,msg,cancel}){
   const f=now=>{
     const s=(now-t0)/1000,u=tm?(now-tm)/650:0,pos=(s*.7%1.3-.15)*(W+H);x.clearRect(0,0,W,H);
     if(u<1.6){
+      const lim=live&&!Q?document.querySelector('.scan-ui').getBoundingClientRect().top-8:H;
+      if(Q)Q.forEach((p,i)=>{p.x+=(T[i].x-p.x)*.2;p.y+=(T[i].y-p.y)*.2});
       for(const p of P){
-        const d=(p.x*.45+p.y-pos)/75,w=Math.exp(-d*d),pu=.5+.5*Math.sin(s*5-p.y/22),m=tm?es(cl(u*1.3-p.s*.3)):0;
-        let a=.07+w*.75+p.on*(.45+.4*pu),r=1.2+w*2.6+p.on*(1.6+pu*1.4);
+        const d=(p.x*.45+p.y-pos)/75,hide=!Q&&p.y>lim,w=hide?0:Math.exp(-d*d),pu=.5+.5*Math.sin(s*5-p.y/22),m=tm?es(cl(u*1.3-p.s*.3)):0;
+        let X=p.x,Y=p.y,a=hide?0:.07+w*.75+p.on*(.45+.4*pu),r=1.2+w*2.6+p.on*(1.6+pu*1.4),c=cl(p.x/W*.4+w*.6);
+        if(Q){ // från rutnätet till platsen i streckkoden
+          const l=es(cl((now-lk)/600*1.3-p.s*.3)),g=Math.exp(-(((p.u-(s*.9%1.5-.25))/.12)**2)),q=(k,h)=>Q[k][h]*(1-p.u)*(1-p.v)+Q[k+1][h]*p.u*(1-p.v),z=(k,h)=>Q[k][h]*p.u*p.v+Q[k+1][h]*(1-p.u)*p.v;
+          X+=(q(0,'x')+z(2,'x')-X)*l;Y+=(q(0,'y')+z(2,'y')-Y)*l;a+=(.8+.2*g-a)*l;r+=(rb*(1+.35*g)-r)*l;c+=(.15+g*.85-c)*l}
+        if(tm){X+=(p.tx-X)*m;Y+=(p.ty-Y)*m-Math.sin(m*Math.PI)*30*p.s}
         a=a*(1-m)+m*.9;r=r*(1-m)+m*3.6;if(u>1)a*=1-(u-1)/.6;
-        x.globalAlpha=Math.min(1,a);x.fillStyle=C[Math.floor(cl(p.x/W*.4+w*.6)*11)];
-        x.beginPath();x.arc(tm?p.x+(p.tx-p.x)*m:p.x,tm?p.y+(p.ty-p.y)*m-Math.sin(m*Math.PI)*30*p.s:p.y,r,0,7);x.fill()}
+        if(a<.01)continue;
+        x.globalAlpha=Math.min(1,a);x.fillStyle=C[Math.floor(c*11)];x.beginPath();x.arc(X,Y,r,0,7);x.fill()}
       raf=requestAnimationFrame(f)}};
   if(!still)raf=requestAnimationFrame(f);
   return R;
 }
-async function gotCode(code){
-  const R=raster({code,msg:'Hämtar varan',cancel:stopScan});
+async function gotCode(code,quad){
+  const R=RAS;document.getElementById('scan').classList.add('ok');R.lock(code,quad||boxQuad());
   let prod=localCode(code),name='';
   if(prod)prod={...prod,code:prod.code||code};
   else{
@@ -2071,7 +2123,7 @@ async function gotCode(code){
     if(prod)addToPantry(prod);
   }
   if(prod){await R.done(prod.n,fdPer(itemOf(prod)));if(R.off)return}
-  stopScan();R.stop();
+  stopScan();
   if(prod){if(prod.generic)toast(`Näringsvärde saknades – visar standardvärden för ${prod.generic}. Jämför gärna med förpackningen.`);scanCb&&scanCb(prod,code)}
   else{toast(name?'Näringsvärde saknas – fyll i eller fotografera det':'Varan hittades inte – fyll i eller fotografera näringsvärdet');scanCb&&scanCb(null,code,name?{n:name}:null)}
 }
@@ -2080,7 +2132,10 @@ function stopScan(){
   if(zxReader){try{zxReader.reset()}catch(e){}zxReader=null}
   document.getElementById('scan').classList.remove('seen','ok');
   if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}
+  if(scanNat){scanNat.stopScan().catch(()=>{});scanNat=null}
+  document.documentElement.classList.remove('cam');
   document.getElementById('scan').classList.remove('show');
+  if(RAS){RAS.off=true;RAS.stop()}
 }
 
 /* ═════════ MÅLTIDSREDIGERARE ═════════ */
